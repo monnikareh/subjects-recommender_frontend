@@ -10,6 +10,10 @@ export default function Home() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [tShapeData, setTShapeData] = useState<any>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [facultyFilter, setFacultyFilter] = useState('all');
+  const [difficultyFilter, setDifficultyFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [creditRange, setCreditRange] = useState({ min: 1, max: 10 });
 
   const handleFileUpload = async (file: File) => {
     setUploadedFile(file);
@@ -56,60 +60,141 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column - Upload & T-Shape */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* File Upload Section */}
-            <div className="bg-white rounded-lg shadow-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                📄 Upload Syllabus (Optional)
-              </h2>
-              <p className="text-gray-600 mb-4 text-sm">
-                Upload your PDF syllabus to automatically generate a T-shape, or skip this step to create your own.
-              </p>
-              <FileUpload onFileUpload={handleFileUpload} />
-              {uploadedFile && (
-                <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                  <p className="text-green-700 text-sm">
-                    ✅ Syllabus uploaded: {uploadedFile.name}
-                  </p>
+        {/* Upload and T-Shape Side by Side */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          {/* File Upload Section */}
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              📄 Upload Syllabus (Optional)
+            </h2>
+            <p className="text-gray-600 mb-4 text-sm">
+              Upload your PDF syllabus to automatically generate a T-shape, or skip this step to create your own.
+            </p>
+            <FileUpload onFileUpload={handleFileUpload} />
+            {uploadedFile && (
+              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                <p className="text-green-700 text-sm">
+                  ✅ Syllabus uploaded: {uploadedFile.name}
+                </p>
+              </div>
+            )}
+            {isGenerating && (
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center space-x-2">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                  <p className="text-blue-700 text-sm">Generating T-shape from syllabus...</p>
                 </div>
-              )}
-              {isGenerating && (
-                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <div className="flex items-center space-x-2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                    <p className="text-blue-700 text-sm">Generating T-shape from syllabus...</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* T-Shape Visualizer */}
-            <div className="bg-white rounded-lg shadow-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                🎨 Your T-Shape Profile
-              </h2>
-              <TShapeVisualizer 
-                initialData={tShapeData}
-                onUpdate={handleTShapeUpdate}
-                showCompleteButton={false}
-              />
-            </div>
+              </div>
+            )}
           </div>
 
-          {/* Right Column - Recommendations */}
-          <div className="space-y-6">
-            {/* Quick Actions */}
+          {/* T-Shape Visualizer */}
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              🎨 Your T-Shape Profile
+            </h2>
+            <TShapeVisualizer 
+              initialData={tShapeData}
+              onUpdate={handleTShapeUpdate}
+              showCompleteButton={false}
+            />
+          </div>
+        </div>
+
+        {/* Subject Recommender Below */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+          {/* Subject Recommender with Filters */}
+          <div className="xl:col-span-2">
             <div className="bg-white rounded-lg shadow-lg p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">🎯 Subject Recommender</h3>
+              
+              {/* Faculty Filter */}
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Faculty/Department</label>
+                <select 
+                  value={facultyFilter}
+                  onChange={(e) => setFacultyFilter(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all">All Faculties</option>
+                  <option value="computer-science">Computer Science</option>
+                  <option value="engineering">Engineering</option>
+                  <option value="mathematics">Mathematics</option>
+                  <option value="physics">Physics</option>
+                  <option value="business">Business</option>
+                  <option value="design">Design</option>
+                  <option value="humanities">Humanities</option>
+                  <option value="medicine">Medicine</option>
+                  <option value="law">Law</option>
+                </select>
+              </div>
+
+              {/* Additional Filters */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Difficulty Level</label>
+                  <select 
+                    value={difficultyFilter}
+                    onChange={(e) => setDifficultyFilter(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="all">All Levels</option>
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Subject Type</label>
+                  <select 
+                    value={typeFilter}
+                    onChange={(e) => setTypeFilter(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="all">All Types</option>
+                    <option value="core">Core Subjects</option>
+                    <option value="elective">Electives</option>
+                    <option value="specialization">Specializations</option>
+                    <option value="prerequisite">Prerequisites</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Credit Range */}
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Credit Range</label>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="number"
+                    placeholder="Min"
+                    min="1"
+                    max="10"
+                    value={creditRange.min}
+                    onChange={(e) => setCreditRange({...creditRange, min: parseInt(e.target.value) || 1})}
+                    className="w-20 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <span className="text-gray-500">to</span>
+                  <input
+                    type="number"
+                    placeholder="Max"
+                    min="1"
+                    max="10"
+                    value={creditRange.max}
+                    onChange={(e) => setCreditRange({...creditRange, max: parseInt(e.target.value) || 10})}
+                    className="w-20 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <span className="text-gray-500 text-sm">credits</span>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
               <div className="space-y-3">
                 <button
                   onClick={handleGetRecommendations}
                   disabled={!tShapeData}
                   className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
                 >
-                  🎯 Get Recommendations
+                  🔍 Find Recommendations
                 </button>
                 <button
                   onClick={() => setTShapeData(null)}
@@ -119,7 +204,10 @@ export default function Home() {
                 </button>
               </div>
             </div>
+          </div>
 
+          {/* Right Column - Summary and Instructions */}
+          <div className="space-y-6">
             {/* T-Shape Summary */}
             {tShapeData && (
               <div className="bg-white rounded-lg shadow-lg p-6">
@@ -153,7 +241,7 @@ export default function Home() {
                 <li>• Upload your syllabus to auto-generate a T-shape</li>
                 <li>• Or create your own by adding subjects manually</li>
                 <li>• Drag subjects between breadth and depth areas</li>
-                <li>• Adjust credits based on importance (1-10)</li>
+                <li>• Use filters to find relevant subjects</li>
                 <li>• Get personalized recommendations</li>
               </ul>
             </div>
@@ -175,7 +263,13 @@ export default function Home() {
                   ×
                 </button>
               </div>
-              <SubjectRecommendations tShapeData={tShapeData} />
+              <SubjectRecommendations 
+                tShapeData={tShapeData}
+                facultyFilter={facultyFilter}
+                difficultyFilter={difficultyFilter}
+                typeFilter={typeFilter}
+                creditRange={creditRange}
+              />
             </div>
           </div>
         )}
