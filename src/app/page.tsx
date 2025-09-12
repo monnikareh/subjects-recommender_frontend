@@ -1,103 +1,185 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useCallback } from 'react';
+import TShapeVisualizer from './components/TShapeVisualizer';
+import FileUpload from './components/FileUpload';
+import SubjectRecommendations from './components/SubjectRecommendations';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [showRecommendations, setShowRecommendations] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [tShapeData, setTShapeData] = useState<any>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const handleFileUpload = async (file: File) => {
+    setUploadedFile(file);
+    setIsGenerating(true);
+    
+    // Simulate API call to generate T-shape from syllabus
+    setTimeout(() => {
+      const mockSubjects = [
+        { id: 1, name: 'Mathematics', category: 'Core', credits: 6, position: 'top' },
+        { id: 2, name: 'Physics', category: 'Core', credits: 6, position: 'top' },
+        { id: 3, name: 'Programming', category: 'Core', credits: 6, position: 'top' },
+        { id: 4, name: 'Data Structures', category: 'Core', credits: 6, position: 'top' },
+        { id: 5, name: 'Machine Learning', category: 'Specialization', credits: 4, position: 'bottom' },
+        { id: 6, name: 'Web Development', category: 'Specialization', credits: 4, position: 'bottom' },
+        { id: 7, name: 'Database Systems', category: 'Specialization', credits: 4, position: 'bottom' },
+      ];
+      
+      setTShapeData({
+        topSubjects: mockSubjects.filter(s => s.position === 'top'),
+        bottomSubjects: mockSubjects.filter(s => s.position === 'bottom')
+      });
+      setIsGenerating(false);
+    }, 2000);
+  };
+
+  const handleTShapeUpdate = useCallback((updatedData: any) => {
+    setTShapeData(updatedData);
+  }, []);
+
+  const handleGetRecommendations = () => {
+    setShowRecommendations(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            T-Shape Subject Recommender
+          </h1>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Create your personalized T-shaped skill profile and get subject recommendations. 
+            Upload your syllabus or build from scratch!
+          </p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Column - Upload & T-Shape */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* File Upload Section */}
+            <div className="bg-white rounded-lg shadow-lg p-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                📄 Upload Syllabus (Optional)
+              </h2>
+              <p className="text-gray-600 mb-4 text-sm">
+                Upload your PDF syllabus to automatically generate a T-shape, or skip this step to create your own.
+              </p>
+              <FileUpload onFileUpload={handleFileUpload} />
+              {uploadedFile && (
+                <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <p className="text-green-700 text-sm">
+                    ✅ Syllabus uploaded: {uploadedFile.name}
+                  </p>
+                </div>
+              )}
+              {isGenerating && (
+                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="flex items-center space-x-2">
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                    <p className="text-blue-700 text-sm">Generating T-shape from syllabus...</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* T-Shape Visualizer */}
+            <div className="bg-white rounded-lg shadow-lg p-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                🎨 Your T-Shape Profile
+              </h2>
+              <TShapeVisualizer 
+                initialData={tShapeData}
+                onUpdate={handleTShapeUpdate}
+                showCompleteButton={false}
+              />
+            </div>
+          </div>
+
+          {/* Right Column - Recommendations */}
+          <div className="space-y-6">
+            {/* Quick Actions */}
+            <div className="bg-white rounded-lg shadow-lg p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+              <div className="space-y-3">
+                <button
+                  onClick={handleGetRecommendations}
+                  disabled={!tShapeData}
+                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
+                >
+                  🎯 Get Recommendations
+                </button>
+                <button
+                  onClick={() => setTShapeData(null)}
+                  className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-4 rounded-lg transition-colors"
+                >
+                  🔄 Reset T-Shape
+                </button>
+              </div>
+            </div>
+
+            {/* T-Shape Summary */}
+            {tShapeData && (
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">T-Shape Summary</h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium text-blue-700">Breadth Skills:</span>
+                    <span className="text-sm text-gray-600">{tShapeData.topSubjects?.length || 0}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium text-green-700">Depth Skills:</span>
+                    <span className="text-sm text-gray-600">{tShapeData.bottomSubjects?.length || 0}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium text-gray-700">Total Credits:</span>
+                    <span className="text-sm text-gray-600">
+                      {[
+                        ...(tShapeData.topSubjects || []),
+                        ...(tShapeData.bottomSubjects || [])
+                      ].reduce((sum, s) => sum + s.credits, 0)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Instructions */}
+            <div className="bg-blue-50 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-blue-900 mb-3">💡 How to Use</h3>
+              <ul className="text-sm text-blue-800 space-y-2">
+                <li>• Upload your syllabus to auto-generate a T-shape</li>
+                <li>• Or create your own by adding subjects manually</li>
+                <li>• Drag subjects between breadth and depth areas</li>
+                <li>• Adjust credits based on importance (1-10)</li>
+                <li>• Get personalized recommendations</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Recommendations Section */}
+        {showRecommendations && (
+          <div className="mt-8">
+            <div className="bg-white rounded-lg shadow-lg p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-semibold text-gray-900">
+                  🎯 Subject Recommendations
+                </h2>
+                <button
+                  onClick={() => setShowRecommendations(false)}
+                  className="text-gray-500 hover:text-gray-700 text-2xl"
+                >
+                  ×
+                </button>
+              </div>
+              <SubjectRecommendations tShapeData={tShapeData} />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
