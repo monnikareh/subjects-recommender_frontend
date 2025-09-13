@@ -3,7 +3,6 @@
 import { useState, useCallback } from 'react';
 import TShapeVisualizer from './components/TShapeVisualizer';
 import FileUpload from './components/FileUpload';
-import SubjectRecommendations from './components/SubjectRecommendations';
 
 export default function Home() {
   const [showRecommendations, setShowRecommendations] = useState(false);
@@ -11,11 +10,10 @@ export default function Home() {
   const [tShapeData, setTShapeData] = useState<any>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [facultyFilter, setFacultyFilter] = useState('all');
-  const [difficultyFilter, setDifficultyFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState('all');
-  const [creditRange, setCreditRange] = useState({ min: 1, max: 10 });
+  const [startYear, setStartYear] = useState<number | ''>('');
 
-  const handleFileUpload = async (file: File) => {
+
+    const handleFileUpload = async (file: File) => {
     setUploadedFile(file);
     setIsGenerating(true);
     
@@ -116,7 +114,7 @@ export default function Home() {
                     <select
                         value={facultyFilter}
                         onChange={(e) => setFacultyFilter(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 border text-gray-700 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                         <option value="all">All Faculties</option>
                         <option value="LF">LF (Faculty of Medicine)</option>
@@ -130,63 +128,22 @@ export default function Home() {
                     </select>
                 </div>
 
-
                 {/* Additional Filters */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Difficulty Level</label>
-                  <select 
-                    value={difficultyFilter}
-                    onChange={(e) => setDifficultyFilter(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="all">All Levels</option>
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Subject Type</label>
-                  <select 
-                    value={typeFilter}
-                    onChange={(e) => setTypeFilter(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="all">All Types</option>
-                    <option value="core">Core Subjects</option>
-                    <option value="elective">Electives</option>
-                    <option value="specialization">Specializations</option>
-                    <option value="prerequisite">Prerequisites</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Credit Range */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Credit Range</label>
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="number"
-                    placeholder="Min"
-                    min="1"
-                    max="10"
-                    value={creditRange.min}
-                    onChange={(e) => setCreditRange({...creditRange, min: parseInt(e.target.value) || 1})}
-                    className="w-20 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <span className="text-gray-500">to</span>
-                  <input
-                    type="number"
-                    placeholder="Max"
-                    min="1"
-                    max="10"
-                    value={creditRange.max}
-                    onChange={(e) => setCreditRange({...creditRange, max: parseInt(e.target.value) || 10})}
-                    className="w-20 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <span className="text-gray-500 text-sm">credits</span>
-                </div>
+                  <div className="mb-4">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Year of Starting Studies
+                      </label>
+                      <input
+                          type="number"
+                          min="1990"
+                          max={new Date().getFullYear()}
+                          value={startYear}
+                          onChange={(e) => setStartYear(parseInt(e.target.value) || '')}
+                          placeholder="e.g., 2023"
+                          className="w-full text-gray-700 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                  </div>
               </div>
 
               {/* Action Buttons */}
@@ -265,13 +222,6 @@ export default function Home() {
                   ×
                 </button>
               </div>
-              <SubjectRecommendations 
-                tShapeData={tShapeData}
-                facultyFilter={facultyFilter}
-                difficultyFilter={difficultyFilter}
-                typeFilter={typeFilter}
-                creditRange={creditRange}
-              />
             </div>
           </div>
         )}
