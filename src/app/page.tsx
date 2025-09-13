@@ -107,29 +107,31 @@ export default function Home() {
           <div className="xl:col-span-2">
             <div className="bg-white rounded-lg shadow-lg p-6">
               <h3 className="text-xl font-semibold text-gray-900 mb-4">🎯 Subject Recommender</h3>
-              
-              {/* Faculty Filter */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Faculty/Department</label>
-                <select 
-                  value={facultyFilter}
-                  onChange={(e) => setFacultyFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="all">All Faculties</option>
-                  <option value="computer-science">Computer Science</option>
-                  <option value="engineering">Engineering</option>
-                  <option value="mathematics">Mathematics</option>
-                  <option value="physics">Physics</option>
-                  <option value="business">Business</option>
-                  <option value="design">Design</option>
-                  <option value="humanities">Humanities</option>
-                  <option value="medicine">Medicine</option>
-                  <option value="law">Law</option>
-                </select>
-              </div>
 
-              {/* Additional Filters */}
+                {/* Faculty Filter */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Faculty
+                    </label>
+                    <select
+                        value={facultyFilter}
+                        onChange={(e) => setFacultyFilter(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        <option value="all">All Faculties</option>
+                        <option value="LF">LF (Faculty of Medicine)</option>
+                        <option value="FF">FF (Faculty of Arts)</option>
+                        <option value="FSS">FSS (Faculty of Social Studies)</option>
+                        <option value="FI">FI (Faculty of Informatics)</option>
+                        <option value="PřF">PřF (Faculty of Science)</option>
+                        <option value="PrF">PrF (Faculty of Law)</option>
+                        <option value="PdF">PdF (Faculty of Education)</option>
+                        <option value="ESF">ESF (Faculty of Economics and Administration)</option>
+                    </select>
+                </div>
+
+
+                {/* Additional Filters */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Difficulty Level</label>
