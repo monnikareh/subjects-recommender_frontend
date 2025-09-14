@@ -150,10 +150,10 @@ export async function POST(request: NextRequest) {
       let matchScore = 50; // Base score
       
       // Increase score based on existing subjects
-      const hasCoreSkills = tShapeData.topSubjects?.some(s => 
+      const hasCoreSkills = tShapeData.topSubjects?.some((s: any) => 
         s.category === 'Core' || s.category === 'Programming' || s.category === 'Mathematics'
       );
-      const hasSpecialization = tShapeData.bottomSubjects?.some(s => 
+      const hasSpecialization = tShapeData.bottomSubjects?.some((s: any) => 
         s.category === 'Specialization' || s.category === 'Machine Learning'
       );
 

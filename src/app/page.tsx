@@ -7,7 +7,13 @@ import FileUpload from './components/FileUpload';
 export default function Home() {
   const [showRecommendations, setShowRecommendations] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [tShapeData, setTShapeData] = useState<any>(null);
+  const [tShapeData, setTShapeData] = useState<{
+    topSubjects: Array<{id: number; name: string; description?: string; credits: number; category: string; position: 'top' | 'bottom'}>;
+    bottomSubjects: Array<{id: number; name: string; description?: string; credits: number; category: string; position: 'top' | 'bottom'}>;
+    studyField?: string;
+    totalCredits?: number;
+  } | null>(null);
+  const [tshapeAnalysis, setTshapeAnalysis] = useState<any>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [facultyFilter, setFacultyFilter] = useState('all');
   const [startYear, setStartYear] = useState<number | ''>('');
@@ -17,32 +23,109 @@ export default function Home() {
     setUploadedFile(file);
     setIsGenerating(true);
     
-    // Simulate API call to generate T-shape from syllabus
-    setTimeout(() => {
-      const mockSubjects = [
-        { id: 1, name: 'Mathematics', category: 'Core', credits: 6, position: 'top' },
-        { id: 2, name: 'Physics', category: 'Core', credits: 6, position: 'top' },
-        { id: 3, name: 'Programming', category: 'Core', credits: 6, position: 'top' },
-        { id: 4, name: 'Data Structures', category: 'Core', credits: 6, position: 'top' },
-        { id: 5, name: 'Machine Learning', category: 'Specialization', credits: 4, position: 'bottom' },
-        { id: 6, name: 'Web Development', category: 'Specialization', credits: 4, position: 'bottom' },
-        { id: 7, name: 'Database Systems', category: 'Specialization', credits: 4, position: 'bottom' },
-      ];
+    try {
+      // Create FormData for file upload
+      const formData = new FormData();
+      formData.append('file', file);
       
-      setTShapeData({
-        topSubjects: mockSubjects.filter(s => s.position === 'top'),
-        bottomSubjects: mockSubjects.filter(s => s.position === 'bottom')
+      // Call the upload API
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
       });
+      
+      const result = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(result.details || result.error || 'Upload failed');
+      }
+      
+      if (result.success && result.extractedData) {
+        const { subjects } = result.extractedData;
+        console.log("Extracted subjects", subjects);
+        
+        // Convert parsed subjects to T-shape format
+        const tShapeSubjects = subjects.map((subject: {name: string; description: string; credits: number}, index: number) => ({
+          id: index + 1,
+          name: subject.name,
+          description: subject.description,
+          credits: subject.credits,
+          category: subject.credits >= 6 ? 'Core' : 'Specialization',
+          position: (subject.credits >= 6 ? 'top' : 'bottom') as 'top' | 'bottom'
+        }));
+        
+        setTShapeData({
+          topSubjects: tShapeSubjects.filter((s: any) => s.position === 'top'),
+          bottomSubjects: tShapeSubjects.filter((s: any) => s.position === 'bottom'),
+          studyField: result.extractedData.studyField,
+          totalCredits: result.extractedData.totalCredits
+        });
+
+        // Store T-shape analysis if available
+        if (result.tshapeAnalysis) {
+          setTshapeAnalysis(result.tshapeAnalysis);
+        }
+      } else {
+        throw new Error(result.details || result.error || 'Failed to parse PDF data');
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      alert(`Upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
       setIsGenerating(false);
-    }, 2000);
+    }
   };
 
-  const handleTShapeUpdate = useCallback((updatedData: any) => {
+  const handleTShapeUpdate = useCallback((updatedData: typeof tShapeData) => {
     setTShapeData(updatedData);
   }, []);
 
   const handleGetRecommendations = () => {
     setShowRecommendations(true);
+  };
+
+  const handleAnalyzeTShape = async () => {
+    if (!tShapeData) return;
+    
+    setIsGenerating(true);
+    try {
+      const allSubjects = [
+        ...(tShapeData.topSubjects || []),
+        ...(tShapeData.bottomSubjects || [])
+      ];
+      
+      const response = await fetch('/api/analyze-tshape', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          subjects: allSubjects.map(s => ({
+            name: s.name,
+            description: s.description || '',
+            credits: s.credits
+          })),
+          facultyFilter: facultyFilter === 'all' ? null : facultyFilter,
+          minPercentage: null
+        }),
+      });
+
+      const result = await response.json();
+      
+      if (response.ok && result.success) {
+        setTshapeAnalysis(result);
+      } else {
+        // Display detailed error message from the API
+        const errorMessage = result.details || result.error || 'Analysis failed';
+        alert(`T-shape analysis failed: ${errorMessage}`);
+        console.error('T-shape analysis error:', result);
+      }
+    } catch (error) {
+      console.error('T-shape analysis error:', error);
+      alert(`T-shape analysis failed: ${error instanceof Error ? error.message : 'Network error'}`);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -58,46 +141,42 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Upload and T-Shape Side by Side */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          {/* File Upload Section */}
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              📄 Upload Syllabus (Optional)
-            </h2>
-            <p className="text-gray-600 mb-4 text-sm">
-              Upload your PDF syllabus to automatically generate a T-shape, or skip this step to create your own.
-            </p>
-            <FileUpload onFileUpload={handleFileUpload} />
-            {uploadedFile && (
-              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-green-700 text-sm">
-                  ✅ Syllabus uploaded: {uploadedFile.name}
-                </p>
-              </div>
-            )}
-            {isGenerating && (
-              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                  <p className="text-blue-700 text-sm">Generating T-shape from syllabus...</p>
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* T-Shape Visualizer */}
           <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                  <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                      📄 Upload Syllabus (Optional)
+                  </h2>
+                  <p className="text-gray-600 mb-4 text-sm">
+                      Upload your PDF syllabus to automatically generate a T-shape, or skip this step to create your own.
+                  </p>
+                  <FileUpload onFileUpload={handleFileUpload} />
+                  {uploadedFile && (
+                      <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                          <p className="text-green-700 text-sm">
+                              ✅ Syllabus uploaded: {uploadedFile.name}
+                          </p>
+                      </div>
+                  )}
+                  {isGenerating && (
+                      <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                          <div className="flex items-center space-x-2">
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                              <p className="text-blue-700 text-sm">Generating T-shape from syllabus...</p>
+                          </div>
+                      </div>
+                  )}
+              </div>
+            <h2 className="text-xl font-semibold text-gray-900 my-4">
               🎨 Your T-Shape Profile
             </h2>
-            <TShapeVisualizer 
+            <TShapeVisualizer
               initialData={tShapeData}
               onUpdate={handleTShapeUpdate}
               showCompleteButton={false}
+              tshapeAnalysis={tshapeAnalysis}
             />
           </div>
-        </div>
 
         {/* Subject Recommender Below */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
@@ -149,6 +228,13 @@ export default function Home() {
               {/* Action Buttons */}
               <div className="space-y-3">
                 <button
+                  onClick={handleAnalyzeTShape}
+                  disabled={!tShapeData || isGenerating}
+                  className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
+                >
+                  {isGenerating ? '⏳ Analyzing...' : '📊 Analyze T-Shape'}
+                </button>
+                <button
                   onClick={handleGetRecommendations}
                   disabled={!tShapeData}
                   className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
@@ -156,7 +242,10 @@ export default function Home() {
                   🔍 Find Recommendations
                 </button>
                 <button
-                  onClick={() => setTShapeData(null)}
+                  onClick={() => {
+                    setTShapeData(null);
+                    setTshapeAnalysis(null);
+                  }}
                   className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-4 rounded-lg transition-colors"
                 >
                   🔄 Reset T-Shape
@@ -172,6 +261,12 @@ export default function Home() {
               <div className="bg-white rounded-lg shadow-lg p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">T-Shape Summary</h3>
                 <div className="space-y-3">
+                  {tShapeData.studyField && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium text-purple-700">Study Field:</span>
+                      <span className="text-sm text-gray-600">{tShapeData.studyField}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-medium text-blue-700">Breadth Skills:</span>
                     <span className="text-sm text-gray-600">{tShapeData.topSubjects?.length || 0}</span>
@@ -183,7 +278,7 @@ export default function Home() {
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-medium text-gray-700">Total Credits:</span>
                     <span className="text-sm text-gray-600">
-                      {[
+                      {tShapeData.totalCredits || [
                         ...(tShapeData.topSubjects || []),
                         ...(tShapeData.bottomSubjects || [])
                       ].reduce((sum, s) => sum + s.credits, 0)}
@@ -192,6 +287,7 @@ export default function Home() {
                 </div>
               </div>
             )}
+
 
             {/* Instructions */}
             <div className="bg-blue-50 rounded-lg p-6">

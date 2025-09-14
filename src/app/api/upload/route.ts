@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { parsePdfSyllabus } from '@/utils/pdf-parser';
+import { API_CONFIG } from '@/config/api';
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,37 +19,66 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'File size too large' }, { status: 400 });
     }
 
-    // Mock processing - in real implementation, you would:
-    // 1. Save the file to storage
-    // 2. Extract text from PDF
-    // 3. Parse syllabus content
-    // 4. Extract subject information
+    // Convert file to buffer for PDF parsing
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    
+    // Parse the PDF and extract syllabus information
+    const parseResult = await parsePdfSyllabus(fileBuffer);
+    
+    if (!parseResult.success || !parseResult.data) {
+      return NextResponse.json({ 
+        error: parseResult.error || 'Failed to parse PDF' 
+      }, { status: 400 });
+    }
 
-    const mockResponse = {
+    // Call the analyze-tshape endpoint with the parsed data
+    let tshapeAnalysis = null;
+    try {
+      const analysisResponse = await fetch(`${API_CONFIG.NEXT_PUBLIC_API_URL}/api/analyze-tshape`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          subjects: parseResult.data.subjects,
+          facultyFilter: null, // Could be extracted from PDF or user input
+          minPercentage: null // Use dynamic threshold
+        }),
+      });
+
+      if (analysisResponse.ok) {
+        tshapeAnalysis = await analysisResponse.json();
+      } else {
+        const errorData = await analysisResponse.json();
+        console.error('T-shape analysis failed:', errorData);
+        return NextResponse.json({ 
+          error: 'T-shape analysis failed', 
+          details: errorData.details || 'Analysis service returned an error',
+          success: false
+        }, { status: 500 });
+      }
+    } catch (error) {
+      console.error('T-shape analysis error:', error);
+      return NextResponse.json({ 
+        error: 'T-shape analysis failed', 
+        details: error instanceof Error ? error.message : 'Failed to connect to analysis service',
+        success: false
+      }, { status: 500 });
+    }
+
+    const response = {
       success: true,
-      message: 'File uploaded successfully',
+      message: 'File uploaded and parsed successfully',
       fileInfo: {
         name: file.name,
         size: file.size,
         type: file.type
       },
-      extractedData: {
-        subjects: [
-          { name: 'Mathematics', category: 'Core', credits: 6 },
-          { name: 'Physics', category: 'Core', credits: 6 },
-          { name: 'Programming', category: 'Core', credits: 6 },
-          { name: 'Data Structures', category: 'Core', credits: 6 },
-          { name: 'Machine Learning', category: 'Specialization', credits: 4 },
-          { name: 'Web Development', category: 'Specialization', credits: 4 },
-          { name: 'Database Systems', category: 'Specialization', credits: 4 },
-        ],
-        totalCredits: 36,
-        studyField: 'Computer Science',
-        degreeLevel: 'Bachelor'
-      }
+      extractedData: parseResult.data,
+      tshapeAnalysis: tshapeAnalysis
     };
-
-    return NextResponse.json(mockResponse);
+    console.log(response.extractedData)
+    return NextResponse.json(response);
   } catch (error) {
     console.error('Upload error:', error);
     return NextResponse.json({ error: 'Upload failed' }, { status: 500 });
