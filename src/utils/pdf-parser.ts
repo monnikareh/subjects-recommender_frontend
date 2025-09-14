@@ -256,7 +256,7 @@ export function extractSubjects(text: string): ParsedSubject[] {
     const nextSubjectIndex = nextSubjectMatch ? afterSubject.indexOf(nextSubjectMatch[0]) : afterSubject.length;
     
     // Extract description text
-    let descriptionText = afterSubject.substring(0, nextSubjectIndex).trim();
+    const descriptionText = afterSubject.substring(0, nextSubjectIndex).trim();
     
     // Try to find the actual course description/objectives
     const courseObjectivePatterns = [

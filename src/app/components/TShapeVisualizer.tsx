@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import {TShape, TShapeData, Subject} from "@/types/t-shape";
+import {TShape, Subject} from "@/types/t-shape";
 
 interface TShapeVisualizerProps {
-  initialData: TShapeData | null;
   onUpdate: (data: {topSubjects: Subject[]; bottomSubjects: Subject[]}) => void;
   showCompleteButton?: boolean;
   tshapeAnalysis: TShape | null;
@@ -23,7 +22,7 @@ const categories = [
   'Research'
 ];
 
-export default function TShapeVisualizer({ initialData, onUpdate, showCompleteButton = true, tshapeAnalysis }: TShapeVisualizerProps) {
+export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, tshapeAnalysis }: TShapeVisualizerProps) {
   const [topSubjects, setTopSubjects] = useState<Subject[]>([]);
   const [bottomSubjects, setBottomSubjects] = useState<Subject[]>([]);
   const [availableSubjects, setAvailableSubjects] = useState<Subject[]>([]);
@@ -32,28 +31,17 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
   const [newSubjectName, setNewSubjectName] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
 
+  console.log('TShapeVisualizer render with tshapeAnalysis:', tshapeAnalysis);
+
+  // Debug effect to log when tshapeAnalysis changes
   useEffect(() => {
-    if (initialData) {
-      setTopSubjects(initialData.topSubjects || []);
-      setBottomSubjects(initialData.bottomSubjects || []);
-      
-      // If we have initial data, don't show available subjects (they're already placed)
-      setAvailableSubjects([]);
-    } else {
-      // Add some sample subjects to get started
-      const sampleSubjects: Subject[] = [
-        { id: 1, name: 'Mathematics', category: 'Core', credits: 6, position: 'top' as const },
-        { id: 2, name: 'Programming', category: 'Core', credits: 6, position: 'top' as const },
-        { id: 3, name: 'Machine Learning', category: 'Specialization', credits: 4, position: 'bottom' as const },
-        { id: 4, name: 'Web Development', category: 'Specialization', credits: 4, position: 'bottom' as const },
-      ];
-      setAvailableSubjects(sampleSubjects);
-    }
-  }, [initialData]);
+    console.log('TShapeVisualizer: tshapeAnalysis prop changed:', tshapeAnalysis);
+  }, [tshapeAnalysis]);
 
   // Effect to generate T-shape from analysis categories
   useEffect(() => {
     if (tshapeAnalysis && tshapeAnalysis.all_categories) {
+      console.log('TShapeVisualizer: Processing tshapeAnalysis', tshapeAnalysis);
       const categories = tshapeAnalysis.all_categories;
       
       // Convert categories to subjects for T-shape display
@@ -65,8 +53,7 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
           id: Date.now() + index,
           name: category.name,
           category: category.name,
-          credits: category.credits,
-          position: category.is_depth ? 'bottom' : 'top'
+          credits: category.credits
         };
         
         if (category.is_depth) {
@@ -76,12 +63,27 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
         }
       });
       
+      console.log('TShapeVisualizer: Generated subjects', { topSubjectsFromAnalysis, bottomSubjectsFromAnalysis });
+      
       // Update the T-shape with analysis data
       setTopSubjects(topSubjectsFromAnalysis);
       setBottomSubjects(bottomSubjectsFromAnalysis);
       
+      console.log('TShapeVisualizer: State updated with analysis data');
+      
       // Clear available subjects since we're using analysis data
       setAvailableSubjects([]);
+    } else if (!tshapeAnalysis) {
+      // If no analysis data, show sample subjects
+      const sampleSubjects: Subject[] = [
+        { id: 1, name: 'Mathematics', category: 'Core', credits: 6 },
+        { id: 2, name: 'Programming', category: 'Core', credits: 6 },
+        { id: 3, name: 'Machine Learning', category: 'Specialization', credits: 4 },
+        { id: 4, name: 'Web Development', category: 'Specialization', credits: 4 },
+      ];
+      setAvailableSubjects(sampleSubjects);
+      setTopSubjects([]);
+      setBottomSubjects([]);
     }
   }, [tshapeAnalysis]);
 
@@ -91,8 +93,7 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
         id: Date.now(),
         name: newSubjectName.trim(),
         category: selectedCategory,
-        credits: 3,
-        position: 'top'
+        credits: 3
       };
       setAvailableSubjects([...availableSubjects, newSubject]);
       setNewSubjectName('');
@@ -179,6 +180,7 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
 
   // Update parent component whenever T-shape changes
   useEffect(() => {
+    console.log('TShapeVisualizer: Current state', { topSubjects, bottomSubjects, availableSubjects });
     onUpdate({
       topSubjects,
       bottomSubjects
@@ -187,23 +189,6 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
 
   return (
     <div className="space-y-6">
-      {/* PDF Generated T-Shape Header */}
-      {initialData && initialData.studyField && (
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-4">
-          <div className="flex items-center space-x-2">
-            <div className="text-2xl">📄</div>
-            <div>
-              <h3 className="text-lg font-semibold text-green-800">PDF-Generated T-Shape</h3>
-              <p className="text-sm text-green-600">
-                Study Field: <span className="font-medium">{initialData.studyField}</span>
-                {initialData.totalCredits && (
-                  <span className="ml-2">• {initialData.totalCredits} Total Credits</span>
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Analysis-Generated T-Shape Header */}
       {tshapeAnalysis && (
@@ -238,13 +223,13 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
             <button
               onClick={() => {
                 const quickStartSubjects: Subject[] = [
-                  { id: Date.now() + 1, name: 'Data Structures', category: 'Core', credits: 6, position: 'top' as const },
-                  { id: Date.now() + 2, name: 'Algorithms', category: 'Core', credits: 6, position: 'top' as const },
-                  { id: Date.now() + 3, name: 'Database Systems', category: 'Core', credits: 4, position: 'top' as const },
-                  { id: Date.now() + 4, name: 'Software Engineering', category: 'Core', credits: 4, position: 'top' as const },
-                  { id: Date.now() + 5, name: 'Artificial Intelligence', category: 'Specialization', credits: 6, position: 'bottom' as const },
-                  { id: Date.now() + 6, name: 'Cybersecurity', category: 'Specialization', credits: 4, position: 'bottom' as const },
-                  { id: Date.now() + 7, name: 'Cloud Computing', category: 'Specialization', credits: 4, position: 'bottom' as const },
+                  { id: Date.now() + 1, name: 'Data Structures', category: 'Core', credits: 6 },
+                  { id: Date.now() + 2, name: 'Algorithms', category: 'Core', credits: 6 },
+                  { id: Date.now() + 3, name: 'Database Systems', category: 'Core', credits: 4 },
+                  { id: Date.now() + 4, name: 'Software Engineering', category: 'Core', credits: 4 },
+                  { id: Date.now() + 5, name: 'Artificial Intelligence', category: 'Specialization', credits: 6 },
+                  { id: Date.now() + 6, name: 'Cybersecurity', category: 'Specialization', credits: 4 },
+                  { id: Date.now() + 7, name: 'Cloud Computing', category: 'Specialization', credits: 4 },
                 ];
                 setAvailableSubjects([...availableSubjects, ...quickStartSubjects]);
               }}
@@ -332,7 +317,7 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
                         Credits: {subject.credits}
                       </div>
                       <button
-                        onClick={() => removeSubject(subject.id, 'top')}
+                        onClick={() => subject.id && removeSubject(subject.id, 'top')}
                         className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-3 h-3 text-xs hover:bg-red-600 flex items-center justify-center"
                       >
                         ×
@@ -340,7 +325,7 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
                       <input
                         type="number"
                         value={subject.credits}
-                        onChange={(e) => updateCredits(subject.id, 'top', parseInt(e.target.value) || 1)}
+                        onChange={(e) => subject.id && updateCredits(subject.id, 'top', parseInt(e.target.value) || 1)}
                         className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 w-6 text-xs text-center border rounded"
                         min="1"
                         max="10"
@@ -380,7 +365,7 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
                           Credits: {subject.credits}
                         </div>
                         <button
-                          onClick={() => removeSubject(subject.id, 'bottom')}
+                          onClick={() => subject.id && removeSubject(subject.id, 'bottom')}
                           className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-3 h-3 text-xs hover:bg-red-600 flex items-center justify-center"
                         >
                           ×
@@ -388,7 +373,7 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
                         <input
                           type="number"
                           value={subject.credits}
-                          onChange={(e) => updateCredits(subject.id, 'bottom', parseInt(e.target.value) || 1)}
+                          onChange={(e) => subject.id && updateCredits(subject.id, 'bottom', parseInt(e.target.value) || 1)}
                           className="absolute -right-6 top-1/2 transform -translate-y-1/2 w-6 text-xs text-center border rounded"
                           min="1"
                           max="10"

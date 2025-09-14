@@ -6,8 +6,19 @@ export interface Category {
 }
 
 export interface Subject {
+    id?: number;
     name: string;
     description?: string;
+    credits: number;
+    category?: string;
+    position?: 'top' | 'bottom';
+    x?: number;
+    y?: number;
+}
+
+export interface RequestSubject {
+    name: string;
+    description: string;
     credits: number;
 }
 

@@ -3,7 +3,7 @@ import { API_CONFIG, TSHAPE_CONFIG } from '@/config/api';
 
 // Define the types based on the FastAPI models
 interface SubjectData {
-  subject: string;
+  name: string;
   description?: string;
   credits: number;
 }
@@ -44,14 +44,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid subjects data' }, { status: 400 });
     }
 
-    const subjectData: SubjectData[] = subjects.map((subject: any) => ({
-      subject: subject.name,
-      description: subject.description || '',
-      credits: subject.credits || 0
-    }));
-
     const tshapeRequest: TShapeRequest = {
-      subjects: subjectData,
+      subjects: subjects,
       faculty_filter: facultyFilter || null,
       min_percentage: minPercentage || null
     };

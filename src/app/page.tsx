@@ -3,16 +3,51 @@
 import { useState, useCallback } from 'react';
 import TShapeVisualizer from './components/TShapeVisualizer';
 import FileUpload from './components/FileUpload';
-import {Subject, TShape} from '@/types/t-shape';
+import {RequestSubject, Subject, TShape} from '@/types/t-shape';
 
 export default function Home() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [tshapeAnalysis, setTshapeAnalysis] = useState<TShape | null>(null);
-  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [subjects, setSubjects] = useState<RequestSubject[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [facultyFilter, setFacultyFilter] = useState('all');
   const [startYear, setStartYear] = useState<number | ''>('');
 
+  const handleTShapeUpdate = useCallback((data: {topSubjects: Subject[]; bottomSubjects: Subject[]}) => {
+    // This function can be used to handle T-shape updates if needed
+    console.log('T-shape updated:', data);
+  }, []);
+
+  const analyzeTShapeFromSubjects = async (subjectsToAnalyze: RequestSubject[]) => {
+    try {
+      const response = await fetch('/api/analyze-tshape', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          subjects: subjectsToAnalyze,
+          facultyFilter: facultyFilter === 'all' ? null : facultyFilter,
+          minPercentage: null
+        }),
+      });
+
+      if (response.ok) {
+        const result: TShape = await response.json();
+        console.log('T-shape analysis completed:', result);
+        console.log('Setting tshapeAnalysis state with:', result);
+        setTshapeAnalysis(result);
+        console.log(result);
+      } else {
+        const errorData = await response.json();
+        console.error('T-shape analysis error:', errorData);
+        // Don't show alert for automatic analysis, just log the error
+      }
+    } catch (error) {
+      console.error('T-shape analysis error:', error);
+      // Don't show alert for automatic analysis, just log the error
+    }
+  };
 
   const handleFileUpload = async (file: File) => {
     setUploadedFile(file);
@@ -35,7 +70,11 @@ export default function Home() {
 
       if (result.success && result.extractedData) {
           setSubjects(result.extractedData);
-          console.log("Extracted subjects", subjects);
+          setFacultyFilter(result.facultyFilter);
+          console.log("Extracted subjects", result.extractedData);
+          
+          // Automatically trigger T-shape analysis after successful upload
+          await analyzeTShapeFromSubjects(result.extractedData.subjects);
       } else {
         throw new Error(result.details || result.error || 'Failed to parse PDF data');
       }
@@ -116,7 +155,7 @@ export default function Home() {
                       <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                           <div className="flex items-center space-x-2">
                               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                              <p className="text-blue-700 text-sm">Generating T-shape from syllabus...</p>
+                              <p className="text-blue-700 text-sm">Uploading and analyzing syllabus...</p>
                           </div>
                       </div>
                   )}
@@ -125,7 +164,6 @@ export default function Home() {
               🎨 Your T-Shape Profile
             </h2>
             <TShapeVisualizer
-              initialData={tshapeAnalysis}
               onUpdate={handleTShapeUpdate}
               showCompleteButton={false}
               tshapeAnalysis={tshapeAnalysis}
@@ -183,10 +221,10 @@ export default function Home() {
               <div className="space-y-3">
                 <button
                   onClick={handleAnalyzeTShape}
-                  disabled={!tshapeAnalysis || isGenerating}
+                  disabled={!subjects || isGenerating}
                   className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
                 >
-                  {isGenerating ? '⏳ Analyzing...' : '📊 Analyze T-Shape'}
+                  {isGenerating ? '⏳ Analyzing...' : '📊 Re-analyze T-Shape'}
                 </button>
                 <button
                   disabled={!tshapeAnalysis}
