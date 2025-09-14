@@ -5,12 +5,22 @@ export interface Category {
     is_depth: boolean;    // whether it belongs to depth
 }
 
-export interface T_Shape {
+export interface Subject {
+    name: string;
+    description?: string;
+    credits: number;
+}
+
+export interface TShape {
     depth: number;                       // e.g., 0.75
     breadth: number;                     // e.g., 3
     depth_categories: string[];          // ["algorithms", "programming"]
     breadth_categories: string[];        // ["networks", "databases"]
     category_percentages: Record<string, number>; // legacy format (e.g., { programming: 0.4 })
-    all_categories: Category[];          // sorted by percentage
-    [key: string]: unknown;              // allow other fields the API might return
+    all_categories: Category[];
+    threshold_used: number;
+    matched_subjects: number;
+    total_subjects: number;
+    total_credits: number;
+    database_courses_used: number;
 }

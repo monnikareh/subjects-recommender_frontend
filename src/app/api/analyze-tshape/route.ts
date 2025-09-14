@@ -44,14 +44,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid subjects data' }, { status: 400 });
     }
 
-    // Convert the subjects to the format expected by the FastAPI endpoint
     const subjectData: SubjectData[] = subjects.map((subject: any) => ({
       subject: subject.name,
       description: subject.description || '',
       credits: subject.credits || 0
     }));
 
-    // Prepare the request body for the FastAPI endpoint
     const tshapeRequest: TShapeRequest = {
       subjects: subjectData,
       faculty_filter: facultyFilter || null,
@@ -72,11 +70,11 @@ export async function POST(request: NextRequest) {
         const errorText = await response.text();
         console.error('FastAPI error:', errorText);
         return NextResponse.json(
-          { 
-            error: 'T-shape analysis failed', 
+          {
+            error: 'T-shape analysis failed',
             details: `FastAPI returned ${response.status}: ${errorText}`,
             success: false
-          }, 
+          },
           { status: 500 }
         );
       }
@@ -84,18 +82,8 @@ export async function POST(request: NextRequest) {
       const analysisResult = await response.json();
       console.log('T-shape analysis successful:', analysisResult);
 
-      // Transform the response to match our frontend expectations
-      const transformedResponse = {
-        success: true,
-        message: 'T-shape analysis completed successfully',
-        analysis: analysisResult,
-        metadata: {
-          analyzedAt: new Date().toISOString(),
-          facultyFilter: facultyFilter || 'all',
-          minPercentage: minPercentage || 'dynamic'
-        }
-      };
-      return NextResponse.json(transformedResponse);
+      // Return the backend response structure directly
+      return NextResponse.json(analysisResult);
     } catch (error) {
       console.error('FastAPI connection error:', error);
       return NextResponse.json(
@@ -110,11 +98,11 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('T-shape analysis error:', error);
     return NextResponse.json(
-      { 
-        error: 'T-shape analysis failed', 
+      {
+        error: 'T-shape analysis failed',
         details: error instanceof Error ? error.message : 'Unknown error',
         success: false
-      }, 
+      },
       { status: 500 }
     );
   }

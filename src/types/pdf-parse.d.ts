@@ -11,3 +11,4 @@ declare module 'pdf-parse' {
   function pdfParse(buffer: Buffer, options?: any): Promise<PDFData>;
   export = pdfParse;
 }
+

@@ -1,27 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-
-interface Subject {
-  id: number;
-  name: string;
-  category: string;
-  credits: number;
-  position: 'top' | 'bottom';
-  x?: number;
-  y?: number;
-}
+import {TShape, TShapeData, Subject} from "@/types/t-shape";
 
 interface TShapeVisualizerProps {
-  initialData: {
-    topSubjects: Subject[];
-    bottomSubjects: Subject[];
-    studyField?: string;
-    totalCredits?: number;
-  } | null;
+  initialData: TShapeData | null;
   onUpdate: (data: {topSubjects: Subject[]; bottomSubjects: Subject[]}) => void;
   showCompleteButton?: boolean;
-  tshapeAnalysis?: any; // Add T-shape analysis data
+  tshapeAnalysis: TShape | null;
 }
 
 const categories = [
@@ -67,8 +53,8 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
 
   // Effect to generate T-shape from analysis categories
   useEffect(() => {
-    if (tshapeAnalysis && tshapeAnalysis.analysis && tshapeAnalysis.analysis.all_categories) {
-      const categories = tshapeAnalysis.analysis.all_categories;
+    if (tshapeAnalysis && tshapeAnalysis.all_categories) {
+      const categories = tshapeAnalysis.all_categories;
       
       // Convert categories to subjects for T-shape display
       const topSubjectsFromAnalysis: Subject[] = [];
@@ -220,16 +206,16 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
       )}
 
       {/* Analysis-Generated T-Shape Header */}
-      {tshapeAnalysis && tshapeAnalysis.analysis && (
+      {tshapeAnalysis && (
         <div className="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg p-4">
           <div className="flex items-center space-x-2">
             <div className="text-2xl">🤖</div>
             <div>
               <h3 className="text-lg font-semibold text-purple-800">AI-Generated T-Shape</h3>
               <p className="text-sm text-purple-600">
-                Depth: <span className="font-medium">{tshapeAnalysis.analysis.depth?.toFixed(2) || 'N/A'}</span>
-                <span className="ml-2">• Breadth: {tshapeAnalysis.analysis.breadth || 'N/A'}</span>
-                <span className="ml-2">• Categories: {tshapeAnalysis.analysis.all_categories?.length || 0}</span>
+                Depth: <span className="font-medium">{tshapeAnalysis.depth?.toFixed(2) || 'N/A'}</span>
+                <span className="ml-2">• Breadth: {tshapeAnalysis.breadth || 'N/A'}</span>
+                <span className="ml-2">• Categories: {tshapeAnalysis.all_categories?.length || 0}</span>
               </p>
             </div>
           </div>
@@ -458,13 +444,13 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
               <div className="grid grid-cols-2 gap-4">
                 <div className="text-center p-4 bg-blue-100 rounded-lg">
                   <div className="text-2xl font-bold text-blue-700">
-                    {tshapeAnalysis.analysis?.depth?.toFixed(2) || 'N/A'}
+                    {tshapeAnalysis.depth?.toFixed(2) || 'N/A'}
                   </div>
                   <div className="text-sm text-blue-600">Depth Score</div>
                 </div>
                 <div className="text-center p-4 bg-green-100 rounded-lg">
                   <div className="text-2xl font-bold text-green-700">
-                    {tshapeAnalysis.analysis?.breadth || 'N/A'}
+                    {tshapeAnalysis.breadth || 'N/A'}
                   </div>
                   <div className="text-sm text-green-600">Breadth Count</div>
                 </div>
@@ -474,28 +460,28 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
                 <div className="flex justify-between items-center">
                   <span className="font-medium text-gray-700">Matched Subjects:</span>
                   <span className="text-gray-600">
-                    {tshapeAnalysis.analysis?.matchedSubjects || 0} / {tshapeAnalysis.analysis?.totalSubjects || 0}
+                    {tshapeAnalysis.matched_subjects || 0} / {tshapeAnalysis.total_subjects || 0}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="font-medium text-gray-700">Threshold Used:</span>
                   <span className="text-gray-600">
-                    {(tshapeAnalysis.analysis?.thresholdUsed * 100)?.toFixed(1) || 'N/A'}%
+                    {(tshapeAnalysis.threshold_used * 100).toFixed(1)}%
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="font-medium text-gray-700">Database Courses:</span>
-                  <span className="text-gray-600">{tshapeAnalysis.analysis?.databaseCoursesUsed || 0}</span>
+                  <span className="text-gray-600">{tshapeAnalysis.database_courses_used || 0}</span>
                 </div>
               </div>
             </div>
 
             {/* Category Breakdown */}
-            {tshapeAnalysis.analysis?.allCategories && tshapeAnalysis.analysis.allCategories.length > 0 && (
+            {tshapeAnalysis.all_categories && tshapeAnalysis.all_categories.length > 0 && (
               <div>
                 <h4 className="text-sm font-semibold text-gray-800 mb-3">Category Breakdown</h4>
                 <div className="space-y-2 max-h-48 overflow-y-auto">
-                  {tshapeAnalysis.analysis.allCategories.slice(0, 8).map((category: any, index: number) => (
+                  {tshapeAnalysis.all_categories.slice(0, 8).map((category: any, index: number) => (
                     <div key={index} className="flex items-center justify-between p-2 bg-white rounded-lg border">
                       <div className="flex items-center space-x-2">
                         <div className={`w-3 h-3 rounded-full ${category.is_depth ? 'bg-green-500' : 'bg-blue-500'}`}></div>
@@ -509,9 +495,9 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
                       </div>
                     </div>
                   ))}
-                  {tshapeAnalysis.analysis.allCategories.length > 8 && (
+                  {tshapeAnalysis.all_categories.length > 8 && (
                     <div className="text-center text-xs text-gray-500 py-2">
-                      +{tshapeAnalysis.analysis.allCategories.length - 8} more categories
+                      +{tshapeAnalysis.all_categories.length - 8} more categories
                     </div>
                   )}
                 </div>
@@ -520,12 +506,12 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
           </div>
 
           {/* Depth vs Breadth Categories */}
-          {(tshapeAnalysis.analysis?.depth_categories?.length > 0 || tshapeAnalysis.analysis?.breadth_categories?.length > 0) && (
+          {(tshapeAnalysis.depth_categories?.length > 0 || tshapeAnalysis.breadth_categories?.length > 0) && (
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <h5 className="text-sm font-semibold text-green-700 mb-2">🎯 Depth Categories</h5>
                 <div className="flex flex-wrap gap-1">
-                  {tshapeAnalysis.analysis.depth_categories?.map((cat: string, index: number) => (
+                  {tshapeAnalysis.depth_categories?.map((cat: string, index: number) => (
                     <span key={index} className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
                       {cat}
                     </span>
@@ -535,7 +521,7 @@ export default function TShapeVisualizer({ initialData, onUpdate, showCompleteBu
               <div>
                 <h5 className="text-sm font-semibold text-blue-700 mb-2">📚 Breadth Categories</h5>
                 <div className="flex flex-wrap gap-1">
-                  {tshapeAnalysis.analysis.breadth_categories?.map((cat: string, index: number) => (
+                  {tshapeAnalysis.breadth_categories?.map((cat: string, index: number) => (
                     <span key={index} className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
                       {cat}
                     </span>
