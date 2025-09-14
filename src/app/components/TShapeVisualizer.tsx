@@ -55,10 +55,10 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
           category: category.name,
           credits: category.credits
         };
-        
-        if (category.is_depth) {
+
+        if (category.name != "Uncategorized" && category.is_depth) {
           bottomSubjectsFromAnalysis.push(subject);
-        } else {
+        } else if (category.name != "Uncategorized" && !category.is_depth) {
           topSubjectsFromAnalysis.push(subject);
         }
       });
@@ -185,7 +185,7 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
       topSubjects,
       bottomSubjects
     });
-  }, [topSubjects, bottomSubjects, onUpdate]);
+  }, [topSubjects, bottomSubjects, onUpdate, availableSubjects]);
 
   return (
     <div className="space-y-6">
