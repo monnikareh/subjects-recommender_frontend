@@ -2,36 +2,61 @@
 
 import { useState, useEffect } from 'react';
 import {TShape, Subject} from "@/types/t-shape";
+import CategorySelector from './CategorySelector';
 
 interface TShapeVisualizerProps {
-  onUpdate: (data: {topSubjects: Subject[]; bottomSubjects: Subject[]}) => void;
+  onUpdate: (data: {
+    topSubjects: Subject[]; 
+    bottomSubjects: Subject[];
+    breadthCategories?: string[];
+    depthCategories?: string[];
+  }) => void;
   showCompleteButton?: boolean;
   tshapeAnalysis: TShape | null;
+  facultyFilter?: string;
+  onFacultyFilterChange?: (faculty: string) => void;
 }
 
-const categories = [
-  'Core',
-  'Specialization',
-  'Elective',
-  'Mathematics',
-  'Programming',
-  'Science',
-  'Humanities',
-  'Business',
-  'Design',
-  'Research'
-];
+// Removed predefined categories - now using only API categories
 
-export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, tshapeAnalysis }: TShapeVisualizerProps) {
+export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, tshapeAnalysis, facultyFilter = 'all', onFacultyFilterChange }: TShapeVisualizerProps) {
   const [topSubjects, setTopSubjects] = useState<Subject[]>([]);
   const [bottomSubjects, setBottomSubjects] = useState<Subject[]>([]);
-  const [availableSubjects, setAvailableSubjects] = useState<Subject[]>([]);
-  const [draggedSubject, setDraggedSubject] = useState<Subject | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState('Core');
-  const [newSubjectName, setNewSubjectName] = useState('');
-  const [showAddForm, setShowAddForm] = useState(false);
+  const [availableCategories, setAvailableCategories] = useState<string[]>([]);
+  const [draggedCategory, setDraggedCategory] = useState<string | null>(null);
+  const [selectedCategoryFromAPI, setSelectedCategoryFromAPI] = useState('');
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
 
   console.log('TShapeVisualizer render with tshapeAnalysis:', tshapeAnalysis);
+
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    setIsLoadingCategories(true);
+    try {
+      const queryParams = new URLSearchParams();
+      if (facultyFilter && facultyFilter !== 'all') {
+        queryParams.append('faculty', facultyFilter);
+      }
+      
+      const response = await fetch(`/api/categories?${queryParams.toString()}`);
+      const data = await response.json();
+      
+      if (data.success && data.categories) {
+        setAvailableCategories(data.categories);
+      } else {
+        console.error('Failed to fetch categories:', data.error);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
+
+  // Fetch categories when faculty filter changes
+  useEffect(() => {
+    fetchCategories();
+  }, [facultyFilter]);
 
   // Debug effect to log when tshapeAnalysis changes
   useEffect(() => {
@@ -70,39 +95,37 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
       setBottomSubjects(bottomSubjectsFromAnalysis);
       
       console.log('TShapeVisualizer: State updated with analysis data');
-      
-      // Clear available subjects since we're using analysis data
-      setAvailableSubjects([]);
     } else if (!tshapeAnalysis) {
-      // If no analysis data, show sample subjects
-      const sampleSubjects: Subject[] = [
-        { id: 1, name: 'Mathematics', category: 'Core', credits: 6 },
-        { id: 2, name: 'Programming', category: 'Core', credits: 6 },
-        { id: 3, name: 'Machine Learning', category: 'Specialization', credits: 4 },
-        { id: 4, name: 'Web Development', category: 'Specialization', credits: 4 },
-      ];
-      setAvailableSubjects(sampleSubjects);
+      // If no analysis data, clear T-shape
       setTopSubjects([]);
       setBottomSubjects([]);
     }
   }, [tshapeAnalysis]);
 
-  const addNewSubject = () => {
-    if (newSubjectName.trim()) {
-      const newSubject: Subject = {
-        id: Date.now(),
-        name: newSubjectName.trim(),
-        category: selectedCategory,
-        credits: 3
-      };
-      setAvailableSubjects([...availableSubjects, newSubject]);
-      setNewSubjectName('');
-      setShowAddForm(false);
-    }
+  const handleCategorySelect = (category: string) => {
+    setSelectedCategoryFromAPI(category);
   };
 
-  const handleDragStart = (subject: Subject) => {
-    setDraggedSubject(subject);
+  const addCategoryToTShape = (category: string, position: 'top' | 'bottom') => {
+    const newSubject: Subject = {
+      id: Date.now(),
+      name: category,
+      category: category, // Always provide category when creating from API
+      credits: 3
+    };
+
+    if (position === 'top') {
+      setTopSubjects([...topSubjects, newSubject]);
+    } else {
+      setBottomSubjects([...bottomSubjects, newSubject]);
+    }
+
+    // Remove from available categories
+    setAvailableCategories(availableCategories.filter(cat => cat !== category));
+  };
+
+  const handleCategoryDragStart = (category: string) => {
+    setDraggedCategory(category);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -111,7 +134,7 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
 
   const handleDrop = (e: React.DragEvent, position: 'top' | 'bottom') => {
     e.preventDefault();
-    if (!draggedSubject) return;
+    if (!draggedCategory) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -124,36 +147,40 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
     const creditMultiplier = 1 - (distanceFromCenter / maxDistance);
     const credits = Math.max(1, Math.round(6 * creditMultiplier));
 
-    const updatedSubject = {
-      ...draggedSubject,
-      position,
+    const newSubject: Subject = {
+      id: Date.now(),
+      name: draggedCategory,
+      category: draggedCategory, // Always provide category when creating from drag
       credits,
+      position,
       x: x / rect.width * 100, // Store as percentage
       y: y / rect.height * 100
     };
 
     if (position === 'top') {
-      setTopSubjects([...topSubjects, updatedSubject]);
+      setTopSubjects([...topSubjects, newSubject]);
     } else {
-      setBottomSubjects([...bottomSubjects, updatedSubject]);
+      setBottomSubjects([...bottomSubjects, newSubject]);
     }
 
-    // Remove from available subjects if it was there
-    setAvailableSubjects(availableSubjects.filter(s => s.id !== draggedSubject.id));
-    setDraggedSubject(null);
+    // Remove from available categories
+    setAvailableCategories(availableCategories.filter(cat => cat !== draggedCategory));
+    setDraggedCategory(null);
   };
 
   const removeSubject = (subjectId: number, position: 'top' | 'bottom') => {
     if (position === 'top') {
       const subject = topSubjects.find(s => s.id === subjectId);
-      if (subject) {
-        setAvailableSubjects([...availableSubjects, { ...subject, position: 'top' }]);
+      if (subject && subject.category) {
+        // Add category back to available categories
+        setAvailableCategories([...availableCategories, subject.category]);
         setTopSubjects(topSubjects.filter(s => s.id !== subjectId));
       }
     } else {
       const subject = bottomSubjects.find(s => s.id === subjectId);
-      if (subject) {
-        setAvailableSubjects([...availableSubjects, { ...subject, position: 'bottom' }]);
+      if (subject && subject.category) {
+        // Add category back to available categories
+        setAvailableCategories([...availableCategories, subject.category]);
         setBottomSubjects(bottomSubjects.filter(s => s.id !== subjectId));
       }
     }
@@ -180,12 +207,19 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
 
   // Update parent component whenever T-shape changes
   useEffect(() => {
-    console.log('TShapeVisualizer: Current state', { topSubjects, bottomSubjects, availableSubjects });
+    console.log('TShapeVisualizer: Current state', { topSubjects, bottomSubjects, availableCategories });
+    
+    // Extract categories for recommendations API
+    const breadthCategories = topSubjects.map(subject => subject.category).filter((category): category is string => Boolean(category));
+    const depthCategories = bottomSubjects.map(subject => subject.category).filter((category): category is string => Boolean(category));
+    
     onUpdate({
       topSubjects,
-      bottomSubjects
+      bottomSubjects,
+      breadthCategories,
+      depthCategories
     });
-  }, [topSubjects, bottomSubjects, onUpdate, availableSubjects]);
+  }, [topSubjects, bottomSubjects, onUpdate, availableCategories]);
 
   return (
     <div className="space-y-6">
@@ -207,78 +241,94 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
         </div>
       )}
 
-      {/* Available Subjects */}
+      {/* Available Categories */}
       <div className="bg-gray-50 rounded-lg p-4">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Available Subjects</h3>
+        <h3 className="text-lg font-semibold text-gray-800 mb-4">Category Selection</h3>
+        <p className="text-sm text-gray-600 mb-4">
+          Search and select categories to add to your T-shape profile. Use the faculty filter to narrow down categories.
+          {isLoadingCategories && <span className="text-blue-600 ml-2">(Loading...)</span>}
+        </p>
         
-        {/* Quick Start and Add Subject */}
-        <div className="mb-4 p-4 bg-white rounded-lg border">
-          <div className="flex gap-2 flex-wrap">
-            <button
-              onClick={() => setShowAddForm(!showAddForm)}
-              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium"
-            >
-              + Add New Subject
-            </button>
-            <button
-              onClick={() => {
-                const quickStartSubjects: Subject[] = [
-                  { id: Date.now() + 1, name: 'Data Structures', category: 'Core', credits: 6 },
-                  { id: Date.now() + 2, name: 'Algorithms', category: 'Core', credits: 6 },
-                  { id: Date.now() + 3, name: 'Database Systems', category: 'Core', credits: 4 },
-                  { id: Date.now() + 4, name: 'Software Engineering', category: 'Core', credits: 4 },
-                  { id: Date.now() + 5, name: 'Artificial Intelligence', category: 'Specialization', credits: 6 },
-                  { id: Date.now() + 6, name: 'Cybersecurity', category: 'Specialization', credits: 4 },
-                  { id: Date.now() + 7, name: 'Cloud Computing', category: 'Specialization', credits: 4 },
-                ];
-                setAvailableSubjects([...availableSubjects, ...quickStartSubjects]);
-              }}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium"
-            >
-              🚀 Quick Start
-            </button>
-          </div>
-          
-          {showAddForm && (
-            <div className="mt-4 flex gap-2">
-              <input
-                type="text"
-                value={newSubjectName}
-                onChange={(e) => setNewSubjectName(e.target.value)}
-                placeholder="Subject name"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-              <button
-                onClick={addNewSubject}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium"
-              >
-                Add
-              </button>
+        {/* Category Selection */}
+        <div className="mb-4 p-4 bg-white rounded-lg border text-gray-800">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-gray-700">Add Category to T-Shape:</span>
+              <div className="flex items-center gap-2">
+                <label className="text-xs text-gray-600">Filter by Faculty:</label>
+                {facultyFilter !== 'all' && (
+                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                    {facultyFilter}
+                  </span>
+                )}
+                <select
+                  value={facultyFilter}
+                  onChange={(e) => {
+                    const newFaculty = e.target.value;
+                    if (onFacultyFilterChange) {
+                      onFacultyFilterChange(newFaculty);
+                    }
+                  }}
+                  className="text-xs px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+                  <option value="all">All Faculties</option>
+                  <option value="LF">LF (Medicine)</option>
+                  <option value="FF">FF (Arts)</option>
+                  <option value="FSS">FSS (Social Studies)</option>
+                  <option value="FI">FI (Informatics)</option>
+                  <option value="PřF">PřF (Science)</option>
+                  <option value="PrF">PrF (Law)</option>
+                  <option value="PdF">PdF (Education)</option>
+                  <option value="ESF">ESF (Economics)</option>
+                </select>
+              </div>
             </div>
-          )}
+            
+            <CategorySelector
+              onCategorySelect={handleCategorySelect}
+              facultyFilter={facultyFilter}
+              onCategoryDragStart={handleCategoryDragStart}
+            />
+            
+            {selectedCategoryFromAPI && (
+              <div className="flex gap-2">
+                <button
+                  onClick={() => addCategoryToTShape(selectedCategoryFromAPI, 'top')}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                >
+                  Add to Breadth (Top)
+                </button>
+                <button
+                  onClick={() => addCategoryToTShape(selectedCategoryFromAPI, 'bottom')}
+                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                >
+                  Add to Depth (Bottom)
+                </button>
+                <button
+                  onClick={() => setSelectedCategoryFromAPI('')}
+                  className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                >
+                  Clear
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Available Subjects List */}
-        <div className="flex flex-wrap gap-1.5">
-          {availableSubjects.map(subject => (
-            <div
-              key={subject.id}
-              draggable
-              onDragStart={() => handleDragStart(subject)}
-              className="bg-white border border-gray-300 rounded-lg px-2 py-1.5 cursor-move hover:bg-gray-50 text-xs"
-            >
-              {subject.name} ({subject.category})
-            </div>
-          ))}
+        {/* Category Selection Info */}
+        <div className="text-sm text-gray-600 bg-gray-100 rounded-lg p-3">
+          <div className="flex items-center space-x-2">
+            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+            <span>
+              {isLoadingCategories 
+                ? "Loading categories..." 
+                : `${availableCategories.length} categories available${facultyFilter !== 'all' ? ` for ${facultyFilter}` : ''}`
+              }
+            </span>
+          </div>
+          <p className="text-xs text-gray-500 mt-1">
+            Use the search above to find and select categories. You can also drag categories from the search results directly to the T-shape below.
+          </p>
         </div>
       </div>
 
@@ -394,19 +444,19 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="flex items-center justify-center space-x-2">
                 <div className="w-3 h-3 bg-blue-500 rounded"></div>
-                <span><strong>Top bar (Breadth):</strong> Drag subjects here for broad knowledge</span>
+                <span><strong>Top bar (Breadth):</strong> Drag categories here for broad knowledge</span>
               </div>
               <div className="flex items-center justify-center space-x-2">
                 <div className="w-3 h-3 bg-green-500 rounded"></div>
-                <span><strong>Vertical stem (Depth):</strong> Drag subjects here for deep expertise</span>
+                <span><strong>Vertical stem (Depth):</strong> Drag categories here for deep expertise</span>
+              </div>
+              <div className="flex items-center justify-center space-x-2">
+                <div className="w-3 h-3 bg-purple-500 rounded"></div>
+                <span>Search and select from real university course categories</span>
               </div>
               <div className="flex items-center justify-center space-x-2">
                 <div className="w-3 h-3 bg-gray-500 rounded"></div>
-                <span>Use &quot;Quick Start&quot; to add common subjects instantly</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-3 h-3 bg-gray-500 rounded"></div>
-                <span>Adjust credits based on importance (1-10 scale)</span>
+                <span>Use buttons or drag from search results to add categories</span>
               </div>
             </div>
           </div>
