@@ -34,4 +34,5 @@ export interface TShape {
     total_subjects: number;
     total_credits: number;
     database_courses_used: number;
+    original_subjects?: RequestSubject[]; // Original subjects with course codes for completed_courses
 }

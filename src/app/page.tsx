@@ -16,6 +16,7 @@ export default function Home() {
   const [recommendations, setRecommendations] = useState<any>(null);
   const [breadthCategories, setBreadthCategories] = useState<string[]>([]);
   const [depthCategories, setDepthCategories] = useState<string[]>([]);
+  const [tshapeSubjects, setTshapeSubjects] = useState<Subject[]>([]);
 
   const handleTShapeUpdate = useCallback((data: {
     topSubjects: Subject[]; 
@@ -39,6 +40,10 @@ export default function Home() {
     setRecommendations(recommendations);
   }, []);
 
+  const handleTshapeSubjectsChange = useCallback((subjects: Subject[]) => {
+    setTshapeSubjects(subjects);
+  }, []);
+
   const analyzeTShapeFromSubjects = async (subjectsToAnalyze: RequestSubject[]) => {
     try {
       const response = await fetch('/api/analyze-tshape', {
@@ -57,8 +62,15 @@ export default function Home() {
         const result: TShape = await response.json();
         console.log('T-shape analysis completed:', result);
         console.log('Setting tshapeAnalysis state with:', result);
-        setTshapeAnalysis(result);
-        console.log(result);
+        
+        // Add original subjects to the result for completed courses extraction
+        const resultWithOriginalSubjects = {
+          ...result,
+          original_subjects: subjectsToAnalyze
+        };
+        
+        setTshapeAnalysis(resultWithOriginalSubjects);
+        console.log(resultWithOriginalSubjects);
       } else {
         const errorData = await response.json();
         console.error('T-shape analysis error:', errorData);
@@ -127,7 +139,14 @@ export default function Home() {
 
       if (response.ok) {
         const result: TShape = await response.json();
-        setTshapeAnalysis(result);
+        
+        // Add original subjects to the result for completed courses extraction
+        const resultWithOriginalSubjects = {
+          ...result,
+          original_subjects: subjects
+        };
+        
+        setTshapeAnalysis(resultWithOriginalSubjects);
       } else {
         const errorData = await response.json();
         const errorMessage = errorData.details || errorData.error || 'Analysis failed';
@@ -230,6 +249,7 @@ export default function Home() {
               tshapeAnalysis={tshapeAnalysis}
               facultyFilter={facultyFilter}
               onFacultyFilterChange={setFacultyFilter}
+              onSubjectsChange={handleTshapeSubjectsChange}
             />
           </div>
 
@@ -277,19 +297,20 @@ export default function Home() {
         </div>
 
         {/* Recommendations Section */}
-          <div className="mt-8">
-            <div className="bg-white rounded-lg shadow-lg p-6">
-              <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-                🎯 Get Course Recommendations
-              </h2>
-              <RecommendationForm 
-                tshapeAnalysis={tshapeAnalysis}
-                breadthCategories={breadthCategories}
-                depthCategories={depthCategories}
-                onRecommendationsGenerated={handleRecommendationsGenerated}
-              />
-            </div>
+        <div className="mt-8">
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+              🎯 Get Course Recommendations
+            </h2>
+            <RecommendationForm 
+              tshapeAnalysis={tshapeAnalysis}
+              breadthCategories={breadthCategories}
+              depthCategories={depthCategories}
+              submittedSubjects={tshapeSubjects}
+              onRecommendationsGenerated={handleRecommendationsGenerated}
+            />
           </div>
+        </div>
 
       </div>
     </div>

@@ -15,11 +15,12 @@ interface TShapeVisualizerProps {
   tshapeAnalysis: TShape | null;
   facultyFilter?: string;
   onFacultyFilterChange?: (faculty: string) => void;
+  onSubjectsChange?: (subjects: Subject[]) => void;
 }
 
 // Removed predefined categories - now using only API categories
 
-export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, tshapeAnalysis, facultyFilter = 'all', onFacultyFilterChange }: TShapeVisualizerProps) {
+export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, tshapeAnalysis, facultyFilter = 'all', onFacultyFilterChange, onSubjectsChange }: TShapeVisualizerProps) {
   const [topSubjects, setTopSubjects] = useState<Subject[]>([]);
   const [bottomSubjects, setBottomSubjects] = useState<Subject[]>([]);
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
@@ -219,7 +220,13 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
       breadthCategories,
       depthCategories
     });
-  }, [topSubjects, bottomSubjects, onUpdate, availableCategories]);
+
+    // Notify parent of all subjects for completed courses
+    if (onSubjectsChange) {
+      const allSubjects = [...topSubjects, ...bottomSubjects];
+      onSubjectsChange(allSubjects);
+    }
+  }, [topSubjects, bottomSubjects, onUpdate, availableCategories, onSubjectsChange]);
 
   return (
     <div className="space-y-6">
