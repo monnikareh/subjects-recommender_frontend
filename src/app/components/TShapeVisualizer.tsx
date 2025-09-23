@@ -111,7 +111,7 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
     const newSubject: Subject = {
       id: Date.now(),
       name: category,
-      category: category, // Always provide category when creating from API
+      category: category,
       credits: 3
     };
 
@@ -343,98 +343,75 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
       <div className="bg-white rounded-lg p-6 md:p-8 border-2 border-gray-200">
         <h3 className="text-xl font-semibold text-gray-800 mb-6 text-center">Your T-Shape Profile</h3>
         
-        <div className="relative flex justify-center">
+        <div className="relative flex flex-col items-center">
           {/* T-Shape Container */}
           <div className="relative">
-            {/* Intersection point indicator */}
-            <div className="absolute top-24 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-gray-400 rounded-full z-10"></div>
             {/* Top Horizontal Bar (Breadth) */}
             <div
-              className="bg-gradient-to-r from-blue-100 to-blue-200 border-2 border-blue-300 rounded-lg p-6 w-full max-w-[600px] h-32 transition-colors hover:from-blue-200 hover:to-blue-300"
+              className="bg-gradient-to-r from-blue-100 to-blue-200 border-2 border-blue-300 rounded-lg p-8 w-full max-w-[800px] h-48 transition-colors hover:from-blue-200 hover:to-blue-300 relative z-20"
               onDragOver={handleDragOver}
               onDrop={(e) => handleDrop(e, 'top')}
             >
-              <div className="text-center mb-3">
-                <span className="text-base font-semibold text-blue-700">📚 Breadth (Core Skills)</span>
+              <div className="text-center mb-0">
+                <span className="text-lg font-semibold text-blue-700">📚 Breadth (Core Skills)</span>
                 <p className="text-sm text-blue-600 mt-1">Drag subjects here for broad knowledge</p>
               </div>
-              <div className="flex flex-wrap gap-1.5 justify-center items-center h-full">
+              <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
                 {topSubjects.map(subject => {
                   // Calculate width based on credits (more credits = wider)
-                  const width = Math.max(60, Math.min(120, subject.credits * 12));
+                  const width = Math.max(100, Math.min(180, subject.credits * 18));
                   return (
                     <div
                       key={subject.id}
-                      className="bg-blue-500 text-white px-2 py-1.5 rounded text-xs relative group shadow-sm hover:shadow-md transition-all"
+                      className="bg-blue-500 text-white px-4 py-3 rounded-lg text-sm relative group shadow-sm transition-all flex-shrink-0"
                       style={{ minWidth: `${width}px` }}
                     >
                       <div className="font-medium truncate">{subject.name}</div>
                       <div className="text-blue-100 text-xs">{subject.credits}cr</div>
-                      <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                        Credits: {subject.credits}
-                      </div>
                       <button
                         onClick={() => subject.id && removeSubject(subject.id, 'top')}
-                        className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-3 h-3 text-xs hover:bg-red-600 flex items-center justify-center"
+                        className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
                       >
                         ×
                       </button>
-                      <input
-                        type="number"
-                        value={subject.credits}
-                        onChange={(e) => subject.id && updateCredits(subject.id, 'top', parseInt(e.target.value) || 1)}
-                        className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 w-6 text-xs text-center border rounded"
-                        min="1"
-                        max="10"
-                      />
                     </div>
                   );
                 })}
               </div>
             </div>
 
+            {/* Connection point indicator */}
+            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-gray-400 rounded-full z-30"></div>
+
             {/* Vertical Stem (Depth) */}
-            <div className="flex justify-center">
+            <div className="flex justify-center mt-8">
               <div
-                className="bg-gradient-to-b from-green-100 to-green-200 border-2 border-green-300 rounded-lg p-4 w-40 min-h-[300px] max-w-[160px] transition-colors hover:from-green-200 hover:to-green-300 relative"
+                className="bg-gradient-to-b from-green-100 to-green-200 border-2 border-green-300 rounded-lg p-6 w-56 min-h-[400px] max-w-[200px] transition-colors hover:from-green-200 hover:to-green-300 relative"
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, 'bottom')}
               >
-                {/* Connection line to horizontal bar */}
-                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-1 h-2 bg-green-300"></div>
-                <div className="text-center mb-3">
-                  <span className="text-base font-semibold text-green-700" style={{writingMode: 'vertical-rl', textOrientation: 'mixed'}}>🎯 Depth</span>
+                <div className="text-center mb-4">
+                  <span className="text-lg font-semibold text-green-700" style={{writingMode: 'vertical-rl', textOrientation: 'mixed'}}>🎯 Depth</span>
                   <p className="text-sm text-green-600 mt-1">Specialization</p>
                 </div>
-                <div className="flex flex-col gap-1.5 justify-center items-center h-full">
+                <div className="flex flex-col gap-2 justify-start items-center h-full">
                   {bottomSubjects.map(subject => {
                     // Calculate width based on credits (more credits = wider)
-                    const width = Math.max(60, Math.min(120, subject.credits * 12));
+                    const width = Math.max(80, Math.min(150, subject.credits * 15));
                     return (
                       <div
                         key={subject.id}
-                        className="bg-green-500 text-white px-2 py-1.5 rounded text-xs relative group shadow-sm hover:shadow-md transition-all"
+                        className="bg-green-500 text-white px-3 py-2 rounded-lg text-sm relative group shadow-sm hover:shadow-md transition-all"
                         style={{ minWidth: `${width}px` }}
                       >
                         <div className="font-medium truncate">{subject.name}</div>
                         <div className="text-green-100 text-xs">{subject.credits}cr</div>
-                        <div className="absolute -left-40 top-1/2 transform -translate-y-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                          Credits: {subject.credits}
-                        </div>
                         <button
                           onClick={() => subject.id && removeSubject(subject.id, 'bottom')}
-                          className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-3 h-3 text-xs hover:bg-red-600 flex items-center justify-center"
+                          className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
                         >
                           ×
                         </button>
-                        <input
-                          type="number"
-                          value={subject.credits}
-                          onChange={(e) => subject.id && updateCredits(subject.id, 'bottom', parseInt(e.target.value) || 1)}
-                          className="absolute -right-6 top-1/2 transform -translate-y-1/2 w-6 text-xs text-center border rounded"
-                          min="1"
-                          max="10"
-                        />
                       </div>
                     );
                   })}

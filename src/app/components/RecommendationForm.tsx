@@ -87,7 +87,6 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
 
     setIsLoading(true);
     
-    // Extract completed courses from submitted subjects
     const completedCourses: string[] = [];
 
     console.log('T-shape analysis for completed courses:', tshapeAnalysis);
