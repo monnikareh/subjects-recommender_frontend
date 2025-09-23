@@ -17,8 +17,10 @@ export default function Home() {
   const [breadthCategories, setBreadthCategories] = useState<string[]>([]);
   const [depthCategories, setDepthCategories] = useState<string[]>([]);
   const [tshapeSubjects, setTshapeSubjects] = useState<Subject[]>([]);
+  const [showInstructions, setShowInstructions] = useState(false);
 
-  const handleTShapeUpdate = useCallback((data: {
+
+    const handleTShapeUpdate = useCallback((data: {
     topSubjects: Subject[]; 
     bottomSubjects: Subject[];
     breadthCategories?: string[];
@@ -118,50 +120,7 @@ export default function Home() {
       setIsGenerating(false);
     }
   };
-
-  const handleAnalyzeTShape = async () => {
-    if (!subjects) return;
-    
-    setIsGenerating(true);
-    try {
-
-      const response = await fetch('/api/analyze-tshape', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          subjects: subjects,
-          facultyFilter: facultyFilter === 'all' ? null : facultyFilter,
-          minPercentage: null
-        }),
-      });
-
-      if (response.ok) {
-        const result: TShape = await response.json();
-        
-        // Add original subjects to the result for completed courses extraction
-        const resultWithOriginalSubjects = {
-          ...result,
-          original_subjects: subjects
-        };
-        
-        setTshapeAnalysis(resultWithOriginalSubjects);
-      } else {
-        const errorData = await response.json();
-        const errorMessage = errorData.details || errorData.error || 'Analysis failed';
-        alert(`T-shape analysis failed: ${errorMessage}`);
-        console.error('T-shape analysis error:', errorData);
-      }
-    } catch (error) {
-      console.error('T-shape analysis error:', error);
-      alert(`T-shape analysis failed: ${error instanceof Error ? error.message : 'Network error'}`);
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  return (
+    return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-8">
@@ -180,7 +139,7 @@ export default function Home() {
             🎯 Create T-Shape Manually
           </h2>
           <p className="text-gray-600 mb-4">
-            Don't have a syllabus? No problem! You can create your T-shape profile manually by searching and selecting from real course categories in the university database.
+            Don&#39;t have a syllabus? No problem! You can create your T-shape profile manually by searching and selecting from real course categories in the university database.
           </p>
           <div className="flex flex-wrap gap-3">
             <button
@@ -211,7 +170,27 @@ export default function Home() {
             >
               📚 Quick Start with Sample
             </button>
+              <button
+                  onClick={() => setShowInstructions(!showInstructions)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+              >
+                  💡 Help
+              </button>
+
           </div>
+            {showInstructions && (
+                <div className="bg-blue-50 rounded-lg p-6 mt-2">
+                    <h3 className="text-lg font-semibold text-blue-900 mb-3">💡 How to Use</h3>
+                    <ul className="text-sm text-blue-800 space-y-2">
+                        <li>• Upload your syllabus to auto-generate a T-shape</li>
+                        <li>• Or create manually using real university course categories</li>
+                        <li>• Search and select from actual course categories</li>
+                        <li>• Drag subjects between breadth and depth areas</li>
+                        <li>• Use faculty filters to narrow down categories</li>
+                        <li>• Get personalized recommendations</li>
+                    </ul>
+                </div>
+            )}
         </div>
 
           {/* T-Shape Visualizer */}
@@ -252,49 +231,6 @@ export default function Home() {
               onSubjectsChange={handleTshapeSubjectsChange}
             />
           </div>
-
-        {/* Subject Recommender Below */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-          {/* Right Column - Summary and Instructions */}
-          <div className="space-y-6">
-            {/* T-Shape Summary */}
-            {tshapeAnalysis && (
-              <div className="bg-white rounded-lg shadow-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">T-Shape Summary</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium text-blue-700">Breadth Skills:</span>
-                    <span className="text-sm text-gray-600">{tshapeAnalysis.breadth || 0}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium text-green-700">Depth Skills:</span>
-                    <span className="text-sm text-gray-600">{tshapeAnalysis.depth || 0}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium text-gray-700">Total Credits:</span>
-                    <span className="text-sm text-gray-600">
-                      {tshapeAnalysis.total_credits}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-
-            {/* Instructions */}
-            <div className="bg-blue-50 rounded-lg p-6">
-              <h3 className="text-lg font-semibold text-blue-900 mb-3">💡 How to Use</h3>
-              <ul className="text-sm text-blue-800 space-y-2">
-                <li>• Upload your syllabus to auto-generate a T-shape</li>
-                <li>• Or create manually using real university course categories</li>
-                <li>• Search and select from actual course categories</li>
-                <li>• Drag subjects between breadth and depth areas</li>
-                <li>• Use faculty filters to narrow down categories</li>
-                <li>• Get personalized recommendations</li>
-              </ul>
-            </div>
-          </div>
-        </div>
 
         {/* Recommendations Section */}
         <div className="mt-8">
