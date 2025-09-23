@@ -214,7 +214,7 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
           </label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto border border-gray-200 rounded-lg p-3">
             {availableCategories.map((category: string) => (
-              <label key={category} className="flex items-center space-x-2 text-sm">
+              <label key={category} className="flex items-center text-gray-600 space-x-2 text-sm">
                 <input
                   type="checkbox"
                   checked={formData.breadth_categories.includes(category)}
@@ -239,10 +239,10 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
             <input
               type="number"
               min="1"
-              max="120"
+              max="360"
               value={formData.max_credits}
               onChange={(e) => setFormData(prev => ({ ...prev, max_credits: parseInt(e.target.value) || 30 }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -253,7 +253,7 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
             <select
               value={formData.study_type}
               onChange={(e) => setFormData(prev => ({ ...prev, study_type: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               {studyTypes.map(type => (
                 <option key={type} value={type}>{type}</option>
@@ -268,7 +268,7 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
             <select
               value={formData.faculty}
               onChange={(e) => setFormData(prev => ({ ...prev, faculty: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               {faculties.map(faculty => (
                 <option key={faculty.value} value={faculty.value}>{faculty.label}</option>

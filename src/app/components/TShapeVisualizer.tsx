@@ -380,9 +380,6 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
               </div>
             </div>
 
-            {/* Connection point indicator */}
-            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-gray-400 rounded-full z-30"></div>
-
             {/* Vertical Stem (Depth) */}
             <div className="flex justify-center mt-8">
               <div
