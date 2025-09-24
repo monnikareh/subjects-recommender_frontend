@@ -92,10 +92,7 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
     console.log('T-shape analysis for completed courses:', tshapeAnalysis);
     console.log('Submitted subjects for completed courses:', submittedSubjects);
 
-    // Extract course codes and credits by category from T-shape analysis
-    const currentCredits: Record<string, number> = {};
-    
-    // First, get course codes from original subjects
+    // Extract course codes from original subjects
     if (tshapeAnalysis?.original_subjects && Array.isArray(tshapeAnalysis.original_subjects)) {
       tshapeAnalysis.original_subjects.forEach((subject: any) => {
         if (subject.name && subject.name !== "Uncategorized") {
@@ -108,22 +105,11 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
       });
     }
 
-    // Then, get credits by category from T-shape analysis categories
-    if (tshapeAnalysis?.all_categories && Array.isArray(tshapeAnalysis.all_categories)) {
-      tshapeAnalysis.all_categories.forEach((category: any) => {
-        if (category.name && category.name !== "Uncategorized") {
-          currentCredits[category.name] = category.credits || 0;
-        }
-      });
-    }
-
     console.log('Extracted course codes:', completedCourses);
-    console.log('Current credits by category:', currentCredits);
 
     const requestData = {
       ...formData,
-      completed_courses: completedCourses,
-      current_credits: currentCredits
+      completed_courses: completedCourses
     };
     
     console.log('Sending recommendation request with completed courses:', completedCourses);
