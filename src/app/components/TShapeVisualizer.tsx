@@ -187,17 +187,6 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
     }
   };
 
-  const updateCredits = (subjectId: number, position: 'top' | 'bottom', credits: number) => {
-    if (position === 'top') {
-      setTopSubjects(topSubjects.map(s => 
-        s.id === subjectId ? { ...s, credits } : s
-      ));
-    } else {
-      setBottomSubjects(bottomSubjects.map(s => 
-        s.id === subjectId ? { ...s, credits } : s
-      ));
-    }
-  };
 
   const handleComplete = () => {
     onUpdate({
@@ -231,118 +220,9 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
   return (
     <div className="space-y-6">
 
-      {/* Analysis-Generated T-Shape Header */}
-      {tshapeAnalysis && (
-        <div className="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg p-4">
-          <div className="flex items-center space-x-2">
-            <div className="text-2xl">🤖</div>
-            <div>
-              <h3 className="text-lg font-semibold text-purple-800">AI-Generated T-Shape</h3>
-              <p className="text-sm text-purple-600">
-                Depth: <span className="font-medium">{tshapeAnalysis.depth?.toFixed(2) || 'N/A'}</span>
-                <span className="ml-2">• Breadth: {tshapeAnalysis.breadth || 'N/A'}</span>
-                <span className="ml-2">• Categories: {tshapeAnalysis.all_categories?.length || 0}</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Available Categories */}
-      <div className="bg-gray-50 rounded-lg p-4">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Category Selection</h3>
-        <p className="text-sm text-gray-600 mb-4">
-          Search and select categories to add to your T-shape profile. Use the faculty filter to narrow down categories.
-          {isLoadingCategories && <span className="text-blue-600 ml-2">(Loading...)</span>}
-        </p>
-        
-        {/* Category Selection */}
-        <div className="mb-4 p-4 bg-white rounded-lg border text-gray-800">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-gray-700">Add Category to T-Shape:</span>
-              <div className="flex items-center gap-2">
-                <label className="text-xs text-gray-600">Filter by Faculty:</label>
-                {facultyFilter !== 'all' && (
-                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                    {facultyFilter}
-                  </span>
-                )}
-                <select
-                  value={facultyFilter}
-                  onChange={(e) => {
-                    const newFaculty = e.target.value;
-                    if (onFacultyFilterChange) {
-                      onFacultyFilterChange(newFaculty);
-                    }
-                  }}
-                  className="text-xs px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                >
-                  <option value="all">All Faculties</option>
-                  <option value="LF">LF (Medicine)</option>
-                  <option value="FF">FF (Arts)</option>
-                  <option value="FSS">FSS (Social Studies)</option>
-                  <option value="FI">FI (Informatics)</option>
-                  <option value="PřF">PřF (Science)</option>
-                  <option value="PrF">PrF (Law)</option>
-                  <option value="PdF">PdF (Education)</option>
-                  <option value="ESF">ESF (Economics)</option>
-                </select>
-              </div>
-            </div>
-            
-            <CategorySelector
-              onCategorySelect={handleCategorySelect}
-              facultyFilter={facultyFilter}
-              onCategoryDragStart={handleCategoryDragStart}
-            />
-            
-            {selectedCategoryFromAPI && (
-              <div className="flex gap-2">
-                <button
-                  onClick={() => addCategoryToTShape(selectedCategoryFromAPI, 'top')}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
-                >
-                  Add to Breadth (Top)
-                </button>
-                <button
-                  onClick={() => addCategoryToTShape(selectedCategoryFromAPI, 'bottom')}
-                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
-                >
-                  Add to Depth (Bottom)
-                </button>
-                <button
-                  onClick={() => setSelectedCategoryFromAPI('')}
-                  className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-2 rounded-lg text-sm font-medium"
-                >
-                  Clear
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Category Selection Info */}
-        <div className="text-sm text-gray-600 bg-gray-100 rounded-lg p-3">
-          <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-            <span>
-              {isLoadingCategories 
-                ? "Loading categories..." 
-                : `${availableCategories.length} categories available${facultyFilter !== 'all' ? ` for ${facultyFilter}` : ''}`
-              }
-            </span>
-          </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Use the search above to find and select categories. You can also drag categories from the search results directly to the T-shape below.
-          </p>
-        </div>
-      </div>
-
       {/* T-Shape Visualization */}
       <div className="bg-white rounded-lg p-6 md:p-8 border-2 border-gray-200">
-        <h3 className="text-xl font-semibold text-gray-800 mb-6 text-center">Your T-Shape Profile</h3>
-        
+
         <div className="relative flex flex-col items-center">
           {/* T-Shape Container */}
           <div className="relative">
@@ -418,6 +298,96 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
           </div>
         </div>
 
+          {/* Available Categories */}
+          <div className="bg-gray-50 rounded-lg p-4">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">Category Selection</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                  Search and select categories to add to your T-shape profile. Use the faculty filter to narrow down categories.
+                  {isLoadingCategories && <span className="text-blue-600 ml-2">(Loading...)</span>}
+              </p>
+
+              {/* Category Selection */}
+              <div className="mb-4 p-4 bg-white rounded-lg border text-gray-800">
+                  <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-gray-700">Add Category to T-Shape:</span>
+                          <div className="flex items-center gap-2">
+                              <label className="text-xs text-gray-600">Filter by Faculty:</label>
+                              {facultyFilter !== 'all' && (
+                                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                    {facultyFilter}
+                  </span>
+                              )}
+                              <select
+                                  value={facultyFilter}
+                                  onChange={(e) => {
+                                      const newFaculty = e.target.value;
+                                      if (onFacultyFilterChange) {
+                                          onFacultyFilterChange(newFaculty);
+                                      }
+                                  }}
+                                  className="text-xs px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              >
+                                  <option value="all">All Faculties</option>
+                                  <option value="LF">LF (Medicine)</option>
+                                  <option value="FF">FF (Arts)</option>
+                                  <option value="FSS">FSS (Social Studies)</option>
+                                  <option value="FI">FI (Informatics)</option>
+                                  <option value="PřF">PřF (Science)</option>
+                                  <option value="PrF">PrF (Law)</option>
+                                  <option value="PdF">PdF (Education)</option>
+                                  <option value="ESF">ESF (Economics)</option>
+                              </select>
+                          </div>
+                      </div>
+
+                      <CategorySelector
+                          onCategorySelect={handleCategorySelect}
+                          facultyFilter={facultyFilter}
+                          onCategoryDragStart={handleCategoryDragStart}
+                      />
+
+                      {selectedCategoryFromAPI && (
+                          <div className="flex gap-2">
+                              <button
+                                  onClick={() => addCategoryToTShape(selectedCategoryFromAPI, 'top')}
+                                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                              >
+                                  Add to Breadth (Top)
+                              </button>
+                              <button
+                                  onClick={() => addCategoryToTShape(selectedCategoryFromAPI, 'bottom')}
+                                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                              >
+                                  Add to Depth (Bottom)
+                              </button>
+                              <button
+                                  onClick={() => setSelectedCategoryFromAPI('')}
+                                  className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                              >
+                                  Clear
+                              </button>
+                          </div>
+                      )}
+                  </div>
+              </div>
+
+              {/* Category Selection Info */}
+              <div className="text-sm text-gray-600 bg-gray-100 rounded-lg p-3">
+                  <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <span>
+              {isLoadingCategories
+                  ? "Loading categories..."
+                  : `${availableCategories.length} categories available${facultyFilter !== 'all' ? ` for ${facultyFilter}` : ''}`
+              }
+            </span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                      Use the search above to find and select categories. You can also drag categories from the search results directly to the T-shape below.
+                  </p>
+              </div>
+          </div>
         {/* Instructions */}
         <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
           <div className="text-center text-sm text-yellow-800">
@@ -448,10 +418,7 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
       {tshapeAnalysis && (
         <div className="mt-6 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-6">
           <h3 className="text-lg font-semibold text-purple-900 mb-4 flex items-center">
-            📊 Advanced T-Shape Analysis
-            <span className="ml-2 text-sm bg-purple-100 text-purple-700 px-2 py-1 rounded-full">
-              AI-Powered
-            </span>
+            📊 T-Shape Analysis
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -466,7 +433,7 @@ export default function TShapeVisualizer({ onUpdate, showCompleteButton = true, 
                 </div>
                 <div className="text-center p-4 bg-green-100 rounded-lg">
                   <div className="text-2xl font-bold text-green-700">
-                    {tshapeAnalysis.breadth || 'N/A'}
+                      {tshapeAnalysis.breadth?.toFixed(2) || 'N/A'}
                   </div>
                   <div className="text-sm text-green-600">Breadth Count</div>
                 </div>
