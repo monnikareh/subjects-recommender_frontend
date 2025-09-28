@@ -120,7 +120,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
 
     const requestData = {
       ...formData,
-      completed_courses: completedCourses,
+      completed_courses: [],
       category_target_texts: mergedCategoryTargetTexts,
       database_courses_used: tshapeAnalysis?.database_courses_used || 0
     };
@@ -158,7 +158,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     setFormData({
       depth_categories: [],
       breadth_categories: [],
-      max_credits: 30,
+      max_credits: 0,
       study_type: '',
       max_depth_cats: 4,
       faculty: '',
@@ -222,9 +222,9 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             <input
               type="number"
               min="1"
-              max="360"
+              max="500"
               value={formData.max_credits}
-              onChange={(e) => setFormData(prev => ({ ...prev, max_credits: parseInt(e.target.value) || 30 }))}
+              onChange={(e) => setFormData(prev => ({ ...prev, max_credits: parseInt(e.target.value) || 0 }))}
               className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, useMemo } from 'react';
+
 interface Course {
   id: number;
   course_code: string;
@@ -39,7 +41,80 @@ interface RecommendationDisplayProps {
   recommendations: RecommendationData;
 }
 
+const COURSES_PER_PAGE = 5;
+
 export default function RecommendationDisplay({ recommendations }: RecommendationDisplayProps) {
+  const [activeTab, setActiveTab] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  // Group courses by category
+  const coursesByCategory = useMemo(() => {
+    if (!recommendations?.recommended_courses || !Array.isArray(recommendations.recommended_courses)) {
+      return {};
+    }
+
+    const grouped = recommendations.recommended_courses.reduce((acc, course) => {
+      const category = course.category || 'Uncategorized';
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(course);
+      return acc;
+    }, {} as Record<string, Course[]>);
+
+    // Add missing categories with target credits
+    const allExpectedCategories = [
+      ...(recommendations.depth_categories || []),
+      ...(recommendations.breadth_categories || [])
+    ];
+    
+    allExpectedCategories.forEach(category => {
+      if (!grouped[category] && recommendations.targets?.[category]) {
+        grouped[category] = []; // Empty array for missing courses
+      }
+    });
+
+    return grouped;
+  }, [recommendations?.recommended_courses, recommendations?.depth_categories, recommendations?.breadth_categories, recommendations?.targets]);
+
+  // Calculate credits per category
+  const creditsByCategory = useMemo(() => {
+    return Object.entries(coursesByCategory).reduce((acc, [category, courses]) => {
+      acc[category] = courses.reduce((sum, course) => sum + course.credits, 0);
+      return acc;
+    }, {} as Record<string, number>);
+  }, [coursesByCategory]);
+
+  // Create ordered categories: depth first, then breadth
+  const orderedCategories = useMemo(() => {
+    if (!recommendations?.depth_categories || !recommendations?.breadth_categories) {
+      return [];
+    }
+
+    const depthCategories = recommendations.depth_categories
+      .filter(cat => coursesByCategory[cat])
+      .sort((a, b) => creditsByCategory[b] - creditsByCategory[a]);
+    
+    const breadthCategories = recommendations.breadth_categories
+      .filter(cat => coursesByCategory[cat])
+      .sort((a, b) => creditsByCategory[b] - creditsByCategory[a]);
+    
+    return [...depthCategories, ...breadthCategories];
+  }, [recommendations?.depth_categories, recommendations?.breadth_categories, coursesByCategory, creditsByCategory]);
+
+  // Helper functions
+  const isDepthCategory = (category: string) => 
+    recommendations?.depth_categories?.includes(category) || false;
+  
+  const isBreadthCategory = (category: string) => 
+    recommendations?.breadth_categories?.includes(category) || false;
+
+  // Reset page when changing tabs
+  const handleTabChange = (category: string) => {
+    setActiveTab(category);
+    setCurrentPage(1);
+  };
+
   // Check if recommendations is null or undefined
   if (!recommendations) {
     return <div className="text-center text-gray-500">No recommendations available</div>;
@@ -50,63 +125,18 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     console.error('Invalid recommendations structure:', recommendations);
     return <div className="text-center text-red-500">Invalid recommendations data structure</div>;
   }
-  
-  // Debug: Log the recommended courses to see their categories
-  console.log('=== RECOMMENDATION DISPLAY DEBUG ===');
-  console.log('Total courses:', recommendations.recommended_courses.length);
-  console.log('Expected depth categories:', recommendations.depth_categories);
-  console.log('Expected breadth categories:', recommendations.breadth_categories);
-  console.log('Targets:', recommendations.targets);
-  
-  // Log unique categories found in courses
-  const uniqueCategories = [...new Set(recommendations.recommended_courses.map(course => course.category))];
-  console.log('Unique categories in courses:', uniqueCategories);
 
-  // Group courses by category
-  const coursesByCategory = recommendations.recommended_courses.reduce((acc, course) => {
-    const category = course.category || 'Uncategorized';
-    if (!acc[category]) {
-      acc[category] = [];
-    }
-    acc[category].push(course);
-    return acc;
-  }, {} as Record<string, Course[]>);
+  // Set initial active tab
+  if (!activeTab && orderedCategories.length > 0) {
+    setActiveTab(orderedCategories[0]);
+  }
 
-  // Calculate credits per category from actual courses
-  const creditsByCategory = Object.entries(coursesByCategory).reduce((acc, [category, courses]) => {
-    acc[category] = courses.reduce((sum, course) => sum + course.credits, 0);
-    return acc;
-  }, {} as Record<string, number>);
-
-  // Merge with targets data to show expected credits for missing categories
-  const allExpectedCategories = [
-    ...recommendations.depth_categories,
-    ...recommendations.breadth_categories
-  ];
-  
-  // Add missing categories with target credits
-  allExpectedCategories.forEach(category => {
-    if (!creditsByCategory[category] && recommendations.targets[category]) {
-      creditsByCategory[category] = recommendations.targets[category];
-      coursesByCategory[category] = []; // Empty array for missing courses
-    }
-  });
-
-  console.log('Courses grouped by category:', coursesByCategory);
-  console.log('Credits calculated per category:', creditsByCategory);
-
-
-  // Sort categories by credits (descending)
-  const sortedCategories = Object.entries(coursesByCategory).sort(
-    ([a], [b]) => creditsByCategory[b] - creditsByCategory[a]
-  );
-
-  // Determine if a category is depth or breadth
-  const isDepthCategory = (category: string) => 
-    recommendations.depth_categories.includes(category);
-  
-  const isBreadthCategory = (category: string) => 
-    recommendations.breadth_categories.includes(category);
+  // Get current category courses and pagination
+  const currentCourses = activeTab ? coursesByCategory[activeTab] || [] : [];
+  const totalPages = Math.ceil(currentCourses.length / COURSES_PER_PAGE);
+  const startIndex = (currentPage - 1) * COURSES_PER_PAGE;
+  const endIndex = startIndex + COURSES_PER_PAGE;
+  const paginatedCourses = currentCourses.slice(startIndex, endIndex);
 
   return (
     <div className="space-y-6">
@@ -133,27 +163,34 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
         </div>
       </div>
 
-      {/* Courses Grouped by Category */}
-      <div className="space-y-6">
-        <h3 className="text-xl font-semibold text-gray-900">📚 Recommended Courses by Category</h3>
-        
-        {sortedCategories.map(([category, courses]) => {
-          const totalCredits = creditsByCategory[category];
-          const isDepth = isDepthCategory(category);
-          const isBreadth = isBreadthCategory(category);
-          
-          return (
-            <div key={category} className="bg-white border border-gray-200 rounded-lg shadow-sm">
-              {/* Category Header */}
-              <div className={`px-6 py-4 border-b border-gray-200 ${
-                isDepth ? 'bg-green-50 border-green-200' : 
-                isBreadth ? 'bg-blue-50 border-blue-200' : 
-                'bg-gray-50 border-gray-200'
-              }`}>
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center space-x-3">
-                    <h4 className="text-lg font-semibold text-gray-900">{category}</h4>
-                    <div className="flex space-x-2">
+      {/* Category Tabs */}
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
+        <div className="border-b border-gray-200">
+          <nav className="flex space-x-8 px-6 overflow-x-auto" aria-label="Tabs">
+            {orderedCategories.map((category) => {
+              const isDepth = isDepthCategory(category);
+              const isBreadth = isBreadthCategory(category);
+              const isActive = activeTab === category;
+              const courseCount = coursesByCategory[category]?.length || 0;
+              const totalCredits = creditsByCategory[category] || 0;
+
+              return (
+                <button
+                  key={category}
+                  onClick={() => handleTabChange(category)}
+                  className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+                    isActive
+                      ? isDepth
+                        ? 'border-green-500 text-green-600'
+                        : isBreadth
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-gray-500 text-gray-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <span className="truncate">{category}</span>
+                    <div className="flex space-x-1 flex-shrink-0">
                       {isDepth && (
                         <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
                           Depth
@@ -165,135 +202,166 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                         </span>
                       )}
                     </div>
+                    <span className="text-xs text-gray-500 flex-shrink-0">
+                      ({courseCount} courses, {totalCredits} credits)
+                    </span>
                   </div>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Tab Content */}
+        <div className="p-6">
+          {activeTab && (
+            <>
+              {/* Category Header */}
+              <div className="mb-6">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    {activeTab}
+                  </h3>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-gray-900">{totalCredits}</div>
+                    <div className="text-2xl font-bold text-gray-900">
+                      {creditsByCategory[activeTab] || 0}
+                    </div>
                     <div className="text-sm text-gray-600">credits</div>
                   </div>
                 </div>
-                <div className="mt-2 text-sm text-gray-600">
-                  {courses.length} course{courses.length !== 1 ? 's' : ''}
+                <div className="text-sm text-gray-600">
+                  {currentCourses.length} course{currentCourses.length !== 1 ? 's' : ''}
                 </div>
               </div>
 
               {/* Courses List */}
-              <div className="divide-y divide-gray-200">
-                {courses.length === 0 ? (
-                  <div className="px-6 py-4 text-center text-gray-500 italic">
-                    No specific courses recommended for this category. 
-                    Target credits: {totalCredits}
-                  </div>
-                ) : (
-                  courses.map((course, index) => (
-                  <div key={course.id || index} className="px-6 py-4 hover:bg-gray-50 transition-colors">
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="flex-1">
-                        <h5 className="font-semibold text-gray-900 text-lg">{course.course_name}</h5>
-                        {course.course_name_en && (
-                          <p className="text-sm text-gray-600 italic mt-1">{course.course_name_en}</p>
+              {currentCourses.length === 0 ? (
+                <div className="text-center text-gray-500 italic py-8">
+                  No specific courses recommended for this category.
+                  {creditsByCategory[activeTab] > 0 && (
+                    <div className="mt-2">
+                      Target credits: {creditsByCategory[activeTab]}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-4">
+                    {paginatedCourses.map((course, index) => (
+                      <div key={course.id || index} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                        <div className="flex justify-between items-start mb-3">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-900 text-lg">{course.course_name}</h4>
+                            {course.course_name_en && (
+                              <p className="text-sm text-gray-600 italic mt-1">{course.course_name_en}</p>
+                            )}
+                          </div>
+                          <div className="text-right ml-4">
+                            <div className="text-lg font-bold text-blue-600">{course.credits}</div>
+                            <div className="text-xs text-gray-500">credits</div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-gray-600 mb-3">
+                          <div>
+                            <span className="font-medium">Code:</span> {course.course_code}
+                          </div>
+                          <div>
+                            <span className="font-medium">Faculty:</span> {course.faculty}
+                          </div>
+                          <div>
+                            <span className="font-medium">Semester:</span> {course.semester}
+                          </div>
+                          <div>
+                            <span className="font-medium">Language:</span> {course.teaching_language}
+                          </div>
+                          <div>
+                            <span className="font-medium">Completion:</span> {course.completion}
+                          </div>
+                          <div>
+                            <span className="font-medium">Scope:</span> {course.scope}
+                          </div>
+                        </div>
+
+                        {course.goals && (
+                          <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                            {course.goals.substring(0, 200)}...
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap gap-2 text-xs mb-3">
+                          <span className="px-2 py-1 bg-gray-100 text-gray-800 rounded">
+                            {course.study_type}
+                          </span>
+                          {course.schedule && (
+                            <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded">
+                              {course.schedule}
+                            </span>
+                          )}
+                          {course.guarantor && (
+                            <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded">
+                              {course.guarantor}
+                            </span>
+                          )}
+                        </div>
+
+                        {course.prerequisites_text && (
+                          <details className="mt-3">
+                            <summary className="text-sm font-medium text-gray-700 cursor-pointer hover:text-gray-900">
+                              Prerequisites
+                            </summary>
+                            <p className="text-sm text-gray-600 mt-1 pl-4">
+                              {course.prerequisites_text.substring(0, 300)}...
+                            </p>
+                          </details>
                         )}
                       </div>
-                      <div className="text-right ml-4">
-                        <div className="text-lg font-bold text-blue-600">{course.credits}</div>
-                        <div className="text-xs text-gray-500">credits</div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600 mb-3">
-                      <div>
-                        <span className="font-medium">Code:</span> {course.course_code}
-                      </div>
-                      <div>
-                        <span className="font-medium">Faculty:</span> {course.faculty}
-                      </div>
-                      <div>
-                        <span className="font-medium">Semester:</span> {course.semester}
-                      </div>
-                      <div>
-                        <span className="font-medium">Language:</span> {course.teaching_language}
-                      </div>
-                      <div>
-                        <span className="font-medium">Completion:</span> {course.completion}
-                      </div>
-                      <div>
-                        <span className="font-medium">Scope:</span> {course.scope}
-                      </div>
-                    </div>
-
-                    {course.goals && (
-                      <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                        {course.goals.substring(0, 200)}...
-                      </p>
-                    )}
-
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="px-2 py-1 bg-gray-100 text-gray-800 rounded">
-                        {course.study_type}
-                      </span>
-                      {course.schedule && (
-                        <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded">
-                          {course.schedule}
-                        </span>
-                      )}
-                      {course.guarantor && (
-                        <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded">
-                          {course.guarantor}
-                        </span>
-                      )}
-                    </div>
-
-                    {course.prerequisites_text && (
-                      <details className="mt-3">
-                        <summary className="text-sm font-medium text-gray-700 cursor-pointer hover:text-gray-900">
-                          Prerequisites
-                        </summary>
-                        <p className="text-sm text-gray-600 mt-1 pl-4">
-                          {course.prerequisites_text.substring(0, 300)}...
-                        </p>
-                      </details>
-                    )}
+                    ))}
                   </div>
-                ))
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
 
-      {/* Category Credits Summary */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">📈 Credits by Category</h3>
-        <div className="space-y-3">
-          {sortedCategories.map(([category, courses]) => {
-            const totalCredits = creditsByCategory[category];
-            const isDepth = isDepthCategory(category);
-            const isBreadth = isBreadthCategory(category);
-            
-            return (
-              <div key={category} className="flex justify-between items-center py-2 px-3 rounded-lg bg-gray-50">
-                <div className="flex items-center space-x-3">
-                  <span className="font-medium text-gray-900">{category}</span>
-                  <div className="flex space-x-1">
-                    {isDepth && (
-                      <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded">
-                        Depth
-                      </span>
-                    )}
-                    {isBreadth && (
-                      <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
-                        Breadth
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="font-bold text-gray-900">{totalCredits} credits</span>
-                  <span className="text-sm text-gray-500 ml-2">({courses.length} courses)</span>
-                </div>
-              </div>
-            );
-          })}
+                  {/* Pagination */}
+                  {totalPages > 1 && (
+                    <div className="mt-6 flex items-center justify-between">
+                      <div className="text-sm text-gray-700">
+                        Showing {startIndex + 1} to {Math.min(endIndex, currentCourses.length)} of {currentCourses.length} courses
+                      </div>
+                      <div className="flex space-x-2">
+                        <button
+                          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                          disabled={currentPage === 1}
+                          className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Previous
+                        </button>
+                        
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                          <button
+                            key={page}
+                            onClick={() => setCurrentPage(page)}
+                            className={`px-3 py-2 text-sm font-medium rounded-md ${
+                              page === currentPage
+                                ? 'bg-blue-600 text-white'
+                                : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        ))}
+                        
+                        <button
+                          onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                          disabled={currentPage === totalPages}
+                          className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>
