@@ -40,6 +40,28 @@ interface RecommendationDisplayProps {
 }
 
 export default function RecommendationDisplay({ recommendations }: RecommendationDisplayProps) {
+  // Check if recommendations is null or undefined
+  if (!recommendations) {
+    return <div className="text-center text-gray-500">No recommendations available</div>;
+  }
+  
+  // Check if recommendations has the expected structure
+  if (!recommendations.recommended_courses || !Array.isArray(recommendations.recommended_courses)) {
+    console.error('Invalid recommendations structure:', recommendations);
+    return <div className="text-center text-red-500">Invalid recommendations data structure</div>;
+  }
+  
+  // Debug: Log the recommended courses to see their categories
+  console.log('=== RECOMMENDATION DISPLAY DEBUG ===');
+  console.log('Total courses:', recommendations.recommended_courses.length);
+  console.log('Expected depth categories:', recommendations.depth_categories);
+  console.log('Expected breadth categories:', recommendations.breadth_categories);
+  console.log('Targets:', recommendations.targets);
+  
+  // Log unique categories found in courses
+  const uniqueCategories = [...new Set(recommendations.recommended_courses.map(course => course.category))];
+  console.log('Unique categories in courses:', uniqueCategories);
+
   // Group courses by category
   const coursesByCategory = recommendations.recommended_courses.reduce((acc, course) => {
     const category = course.category || 'Uncategorized';
@@ -50,11 +72,29 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     return acc;
   }, {} as Record<string, Course[]>);
 
-  // Calculate credits per category
+  // Calculate credits per category from actual courses
   const creditsByCategory = Object.entries(coursesByCategory).reduce((acc, [category, courses]) => {
     acc[category] = courses.reduce((sum, course) => sum + course.credits, 0);
     return acc;
   }, {} as Record<string, number>);
+
+  // Merge with targets data to show expected credits for missing categories
+  const allExpectedCategories = [
+    ...recommendations.depth_categories,
+    ...recommendations.breadth_categories
+  ];
+  
+  // Add missing categories with target credits
+  allExpectedCategories.forEach(category => {
+    if (!creditsByCategory[category] && recommendations.targets[category]) {
+      creditsByCategory[category] = recommendations.targets[category];
+      coursesByCategory[category] = []; // Empty array for missing courses
+    }
+  });
+
+  console.log('Courses grouped by category:', coursesByCategory);
+  console.log('Credits calculated per category:', creditsByCategory);
+
 
   // Sort categories by credits (descending)
   const sortedCategories = Object.entries(coursesByCategory).sort(
@@ -138,7 +178,13 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
 
               {/* Courses List */}
               <div className="divide-y divide-gray-200">
-                {courses.map((course, index) => (
+                {courses.length === 0 ? (
+                  <div className="px-6 py-4 text-center text-gray-500 italic">
+                    No specific courses recommended for this category. 
+                    Target credits: {totalCredits}
+                  </div>
+                ) : (
+                  courses.map((course, index) => (
                   <div key={course.id || index} className="px-6 py-4 hover:bg-gray-50 transition-colors">
                     <div className="flex justify-between items-start mb-2">
                       <div className="flex-1">
@@ -207,7 +253,8 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                       </details>
                     )}
                   </div>
-                ))}
+                ))
+                )}
               </div>
             </div>
           );

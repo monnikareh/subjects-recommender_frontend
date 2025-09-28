@@ -5,37 +5,26 @@ import TShapeVisualizer from './components/TShapeVisualizer';
 import FileUpload from './components/FileUpload';
 import RecommendationForm from './components/RecommendationForm';
 import { RequestSubject, Subject, TShape } from '@/types/t-shape';
+import { useTShape } from '@/contexts/TShapeContext';
 
 export default function Home() {
+    const {
+        tshapeAnalysis,
+        setTshapeAnalysis,
+        setOriginalSubjects,
+        clearTShape
+    } = useTShape();
+
     const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-    const [tshapeAnalysis, setTshapeAnalysis] = useState<TShape | null>(null);
     const [subjects, setSubjects] = useState<RequestSubject[]>([]);
     const [isGenerating, setIsGenerating] = useState(false);
-    const [facultyFilter, setFacultyFilter] = useState('all');
     const [startYear, setStartYear] = useState<number | ''>('');
     const [recommendations, setRecommendations] = useState<any>(null);
-    const [breadthCategories, setBreadthCategories] = useState<string[]>([]);
-    const [depthCategories, setDepthCategories] = useState<string[]>([]);
-    const [tshapeSubjects, setTshapeSubjects] = useState<Subject[]>([]);
     const [showInstructions, setShowInstructions] = useState(false);
-    const [showUpload, setShowUpload] = useState(false); // 👈 new state
-
-    const handleTShapeUpdate = useCallback((data: {
-        topSubjects: Subject[];
-        bottomSubjects: Subject[];
-        breadthCategories?: string[];
-        depthCategories?: string[];
-    }) => {
-        if (data.breadthCategories) setBreadthCategories(data.breadthCategories);
-        if (data.depthCategories) setDepthCategories(data.depthCategories);
-    }, []);
+    const [showUpload, setShowUpload] = useState(false);
 
     const handleRecommendationsGenerated = useCallback((recommendations: any) => {
         setRecommendations(recommendations);
-    }, []);
-
-    const handleTshapeSubjectsChange = useCallback((subjects: Subject[]) => {
-        setTshapeSubjects(subjects);
     }, []);
 
     const analyzeTShapeFromSubjects = async (subjectsToAnalyze: RequestSubject[]) => {
@@ -45,7 +34,7 @@ export default function Home() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     subjects: subjectsToAnalyze,
-                    facultyFilter: facultyFilter === 'all' ? null : facultyFilter,
+                    facultyFilter: null, // Will be handled by context
                     minPercentage: null,
                 }),
             });
@@ -53,6 +42,7 @@ export default function Home() {
             if (response.ok) {
                 const result: TShape = await response.json();
                 setTshapeAnalysis({ ...result, original_subjects: subjectsToAnalyze });
+                setOriginalSubjects(subjectsToAnalyze);
             } else {
                 const errorData = await response.json();
                 console.error('T-shape analysis error:', errorData);
@@ -77,7 +67,6 @@ export default function Home() {
 
             if (result.success && result.extractedData) {
                 setSubjects(result.extractedData);
-                setFacultyFilter(result.facultyFilter);
                 await analyzeTShapeFromSubjects(result.extractedData.subjects);
             } else {
                 throw new Error(result.details || result.error || 'Failed to parse PDF data');
@@ -115,7 +104,7 @@ export default function Home() {
                         </button>
                         <button
                             onClick={() => {
-                                setTshapeAnalysis(null);
+                                clearTShape();
                                 setSubjects([]);
                                 setRecommendations(null);
                             }}
@@ -125,7 +114,7 @@ export default function Home() {
                         </button>
                         <button
                             onClick={() => {
-                                setTshapeAnalysis(null);
+                                clearTShape();
                                 setSubjects([]);
                                 setRecommendations(null);
                                 const sampleSubjects = [
@@ -193,12 +182,7 @@ export default function Home() {
                         🎨 Your T-Shape Profile
                     </h2>
                     <TShapeVisualizer
-                        onUpdate={handleTShapeUpdate}
                         showCompleteButton={false}
-                        tshapeAnalysis={tshapeAnalysis}
-                        facultyFilter={facultyFilter}
-                        onFacultyFilterChange={setFacultyFilter}
-                        onSubjectsChange={handleTshapeSubjectsChange}
                     />
                 </div>
 
@@ -209,10 +193,6 @@ export default function Home() {
                             🎯 Get Course Recommendations
                         </h2>
                         <RecommendationForm
-                            tshapeAnalysis={tshapeAnalysis}
-                            breadthCategories={breadthCategories}
-                            depthCategories={depthCategories}
-                            submittedSubjects={tshapeSubjects}
                             onRecommendationsGenerated={handleRecommendationsGenerated}
                         />
                     </div>

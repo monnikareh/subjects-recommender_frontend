@@ -2,12 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import RecommendationDisplay from './RecommendationDisplay';
+import { useTShape } from '@/contexts/TShapeContext';
 
 interface RecommendationFormProps {
-  tshapeAnalysis: any;
-  breadthCategories?: string[];
-  depthCategories?: string[];
-  submittedSubjects?: any[];
   onRecommendationsGenerated: (recommendations: any) => void;
 }
 
@@ -21,16 +18,24 @@ interface RecommendationData {
   max_credits: number;
 }
 
-export default function RecommendationForm({ tshapeAnalysis, breadthCategories = [], depthCategories = [], submittedSubjects = [], onRecommendationsGenerated }: RecommendationFormProps) {
+export default function RecommendationForm({ onRecommendationsGenerated }: RecommendationFormProps) {
+  const {
+    tshapeAnalysis,
+    breadthCategories,
+    depthCategories,
+    categoryTargetTexts,
+    originalSubjects
+  } = useTShape();
   const [isLoading, setIsLoading] = useState(false);
   const [recommendations, setRecommendations] = useState<RecommendationData | null>(null);
   const [formData, setFormData] = useState({
     depth_categories: [] as string[],
     breadth_categories: [] as string[],
     max_credits: 30,
-    study_type: 'magisterský navazující',
+    study_type: '',
     max_depth_cats: 4,
-    faculty: 'FI'
+    faculty: '',
+      category_target_texts: {} as Record<string, string>
   });
 
   // Available study types
@@ -38,7 +43,6 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
     'magisterský navazující',
     'bakalářský',
     'doktorský',
-    'magisterský'
   ];
 
   // Available faculties
@@ -53,8 +57,6 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
     { value: 'ESF', label: 'ESF (Faculty of Economics and Administration)' }
   ];
 
-  // Get available categories from T-shape analysis or from props
-  const availableCategories = tshapeAnalysis?.all_categories?.map((cat: any) => cat.name) || [];
 
   // Update form data when categories from T-shape change
   useEffect(() => {
@@ -67,17 +69,20 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
     }
   }, [breadthCategories, depthCategories]);
 
-  const handleCategoryToggle = (category: string, type: 'depth' | 'breadth') => {
-    setFormData(prev => ({
-      ...prev,
-      [type === 'depth' ? 'depth_categories' : 'breadth_categories']: 
-        prev[type === 'depth' ? 'depth_categories' : 'breadth_categories'].includes(category)
-          ? prev[type === 'depth' ? 'depth_categories' : 'breadth_categories'].filter(c => c !== category)
-          : [...prev[type === 'depth' ? 'depth_categories' : 'breadth_categories'], category]
-    }));
-  };
+  // Update form data when category target texts change
+  useEffect(() => {
+    if (Object.keys(categoryTargetTexts).length > 0) {
+      setFormData(prev => ({
+        ...prev,
+        category_target_texts: {
+          ...prev.category_target_texts,
+          ...categoryTargetTexts
+        }
+      }));
+    }
+  }, [categoryTargetTexts]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (formData.depth_categories.length === 0 || formData.breadth_categories.length === 0) {
@@ -90,11 +95,11 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
     const completedCourses: string[] = [];
 
     console.log('T-shape analysis for completed courses:', tshapeAnalysis);
-    console.log('Submitted subjects for completed courses:', submittedSubjects);
+    console.log('Submitted subjects for completed courses:', completedCourses);
 
     // Extract course codes from original subjects
-    if (tshapeAnalysis?.original_subjects && Array.isArray(tshapeAnalysis.original_subjects)) {
-      tshapeAnalysis.original_subjects.forEach((subject: any) => {
+    if (originalSubjects && Array.isArray(originalSubjects)) {
+      originalSubjects.forEach((subject: any) => {
         if (subject.name && subject.name !== "Uncategorized") {
           // Extract course code from subject name (e.g., "PA212 Advanced Search..." -> "PA212")
           const courseCode = subject.name.split(' ')[0];
@@ -107,12 +112,22 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
 
     console.log('Extracted course codes:', completedCourses);
 
+    // Merge category target texts from both sources
+    const mergedCategoryTargetTexts = {
+      ...categoryTargetTexts,
+      ...formData.category_target_texts
+    };
+
     const requestData = {
       ...formData,
-      completed_courses: completedCourses
+      completed_courses: completedCourses,
+      category_target_texts: mergedCategoryTargetTexts,
+      database_courses_used: tshapeAnalysis?.database_courses_used || 0
     };
     
     console.log('Sending recommendation request with completed courses:', completedCourses);
+    console.log('Category target texts being sent:', mergedCategoryTargetTexts);
+    console.log('Full request data:', requestData);
     
     try {
       const response = await fetch('/api/recommendations/simple', {
@@ -144,9 +159,10 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
       depth_categories: [],
       breadth_categories: [],
       max_credits: 30,
-      study_type: 'magisterský navazující',
+      study_type: '',
       max_depth_cats: 4,
-      faculty: 'FI'
+      faculty: '',
+        category_target_texts: {} as Record<string, string>,
     });
     setRecommendations(null);
   };
@@ -183,51 +199,18 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Depth Categories */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-3">
-            Depth Categories (Specialization Areas) - Select {formData.max_depth_cats} or fewer
-          </label>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto border border-gray-200 rounded-lg p-3">
-            {availableCategories.map((category: string) => (
-              <label key={category} className="flex items-center space-x-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={formData.depth_categories.includes(category)}
-                  onChange={() => handleCategoryToggle(category, 'depth')}
-                  disabled={!formData.depth_categories.includes(category) && formData.depth_categories.length >= formData.max_depth_cats}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span className="text-gray-700">{category}</span>
-              </label>
-            ))}
+        {/* Category Selection Notice */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="flex items-center space-x-2">
+            <div className="text-blue-600">ℹ️</div>
+            <div>
+              <h4 className="text-sm font-medium text-blue-800">Category Selection</h4>
+              <p className="text-sm text-blue-700 mt-1">
+                Please select your depth and breadth categories using the T-Shape visualizer above. 
+                The selected categories will automatically appear here.
+              </p>
+            </div>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Selected: {formData.depth_categories.length}/{formData.max_depth_cats}
-          </p>
-        </div>
-
-        {/* Breadth Categories */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-3">
-            Breadth Categories (General Knowledge Areas)
-          </label>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto border border-gray-200 rounded-lg p-3">
-            {availableCategories.map((category: string) => (
-              <label key={category} className="flex items-center text-gray-600 space-x-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={formData.breadth_categories.includes(category)}
-                  onChange={() => handleCategoryToggle(category, 'breadth')}
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500"
-                />
-                <span className="text-gray-700">{category}</span>
-              </label>
-            ))}
-          </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Selected: {formData.breadth_categories.length}
-          </p>
         </div>
 
         {/* Form Controls */}
@@ -250,15 +233,20 @@ export default function RecommendationForm({ tshapeAnalysis, breadthCategories =
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Study Type
             </label>
-            <select
-              value={formData.study_type}
-              onChange={(e) => setFormData(prev => ({ ...prev, study_type: e.target.value }))}
-              className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {studyTypes.map(type => (
-                <option key={type} value={type}>{type}</option>
-              ))}
-            </select>
+              <select
+                  value={formData.study_type}
+                  onChange={(e) => setFormData(prev => ({ ...prev, study_type: e.target.value }))}
+                  className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                  {/* Empty option for "no study type" */}
+                  <option value="">-- None --</option>
+
+                  {studyTypes.map(type => (
+                      <option key={type} value={type}>
+                          {type}
+                      </option>
+                  ))}
+              </select>
           </div>
 
           <div>
