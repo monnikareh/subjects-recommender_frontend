@@ -20,6 +20,10 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
     setBottomSubjects,
     setBreadthCategories,
     setDepthCategories,
+    breadthSentences,
+    depthSentences,
+    setBreadthSentences,
+    setDepthSentences,
     categoryTargetTexts,
     updateCategoryTargetText,
     facultyFilter,
@@ -32,6 +36,11 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
   const [draggedCategory, setDraggedCategory] = useState<string | null>(null);
   const [selectedCategoryFromAPI, setSelectedCategoryFromAPI] = useState('');
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  const [customBreadthInput, setCustomBreadthInput] = useState('');
+  const [customDepthInput, setCustomDepthInput] = useState('');
+  const [showCustomBreadthInput, setShowCustomBreadthInput] = useState(false);
+  const [showCustomDepthInput, setShowCustomDepthInput] = useState(false);
+  const [customCategories, setCustomCategories] = useState<string[]>([]);
 
 
     console.log('TShapeVisualizer render with tshapeAnalysis:', tshapeAnalysis);
@@ -114,6 +123,15 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
   };
 
   const addCategoryToTShape = (category: string, position: 'top' | 'bottom') => {
+    // Check if category already exists in the target position
+    const targetSubjects = position === 'top' ? topSubjects : bottomSubjects;
+    const categoryExists = targetSubjects.some(subject => subject.category === category);
+    
+    if (categoryExists) {
+      console.log('Category already exists in T-shape:', category);
+      return;
+    }
+
     const newSubject: Subject = {
       id: Date.now(),
       name: category,
@@ -138,6 +156,16 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
   const handleDrop = (e: React.DragEvent, position: 'top' | 'bottom') => {
     e.preventDefault();
     if (!draggedCategory) return;
+
+    // Check if category already exists in the target position
+    const targetSubjects = position === 'top' ? topSubjects : bottomSubjects;
+    const categoryExists = targetSubjects.some(subject => subject.category === draggedCategory);
+    
+    if (categoryExists) {
+      console.log('Category already exists in T-shape:', draggedCategory);
+      setDraggedCategory(null);
+      return;
+    }
 
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -171,9 +199,46 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
     const subjects = position === 'top' ? topSubjects : bottomSubjects;
     const subject = subjects.find(s => s.id === subjectId);
     if (subject && subject.category) {
-      // Add category back to available categories
-      setAvailableCategories([...availableCategories, subject.category]);
+      // Only add back to available categories if it's not a custom category
+      if (!customCategories.includes(subject.category)) {
+        setAvailableCategories([...availableCategories, subject.category]);
+      } else {
+        // If it's a custom category, remove it from customCategories array
+        setCustomCategories(customCategories.filter(cat => cat !== subject.category));
+      }
+      
       removeSubjectFromTShape(subjectId, position);
+    }
+  };
+
+  const addCustomBreadthSentence = () => {
+    if (customBreadthInput.trim()) {
+      setBreadthSentences([...breadthSentences, customBreadthInput.trim()]);
+      setCustomBreadthInput('');
+      setShowCustomBreadthInput(false);
+    }
+  };
+
+  const addCustomDepthSentence = () => {
+    if (customDepthInput.trim()) {
+      setDepthSentences([...depthSentences, customDepthInput.trim()]);
+      setCustomDepthInput('');
+      setShowCustomDepthInput(false);
+    }
+  };
+
+  const removeBreadthSentence = (index: number) => {
+    setBreadthSentences(breadthSentences.filter((_, i) => i !== index));
+  };
+
+  const removeDepthSentence = (index: number) => {
+    setDepthSentences(depthSentences.filter((_, i) => i !== index));
+  };
+
+  const handleCustomCategoryAdd = (category: string) => {
+    if (!customCategories.includes(category)) {
+      setCustomCategories([...customCategories, category]);
+      setAvailableCategories([...availableCategories, category]);
     }
   };
 
@@ -191,10 +256,36 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
     const newBreadthCategories = topSubjects.map(subject => subject.category).filter((category): category is string => Boolean(category));
     const newDepthCategories = bottomSubjects.map(subject => subject.category).filter((category): category is string => Boolean(category));
     
-    // Update context with new categories
-    setBreadthCategories(newBreadthCategories);
-    setDepthCategories(newDepthCategories);
-  }, [topSubjects, bottomSubjects, setBreadthCategories, setDepthCategories, availableCategories]);
+    // Separate custom categories from regular categories
+    const newRegularBreadthCategories: string[] = [];
+    const newRegularDepthCategories: string[] = [];
+    const newBreadthSentences: string[] = [];
+    const newDepthSentences: string[] = [];
+    
+    // Process breadth categories
+    newBreadthCategories.forEach((category) => {
+      if (customCategories.includes(category)) {
+        newBreadthSentences.push(category);
+      } else {
+        newRegularBreadthCategories.push(category);
+      }
+    });
+    
+    // Process depth categories
+    newDepthCategories.forEach((category) => {
+      if (customCategories.includes(category)) {
+        newDepthSentences.push(category);
+      } else {
+        newRegularDepthCategories.push(category);
+      }
+    });
+    
+    // Update context with new categories and sentences
+    setBreadthCategories(newRegularBreadthCategories);
+    setDepthCategories(newRegularDepthCategories);
+    setBreadthSentences(newBreadthSentences);
+    setDepthSentences(newDepthSentences);
+  }, [topSubjects, bottomSubjects, customCategories, setBreadthCategories, setDepthCategories, setBreadthSentences, setDepthSentences, availableCategories]);
 
   return (
     <div className="space-y-6">
@@ -216,8 +307,9 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                 <p className="text-sm text-blue-600 mt-1">Drag subjects here for broad knowledge</p>
               </div>
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
-                {topSubjects.map(subject => {
+                {topSubjects.map((subject) => {
                   const width = Math.max(100, Math.min(180, subject.credits * 18));
+                  const isCustomCategory = customCategories.includes(subject.category);
                   return (
                     <div
                       key={subject.id}
@@ -226,16 +318,18 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                     >
                       <div className="font-medium truncate">{subject.name}</div>
                       <div className="text-blue-100 text-xs">{subject.credits}cr</div>
-                        {/* 🔹 Input for extra target text */}
-                        <input
-                            type="text"
-                            value={categoryTargetTexts[subject.category] || ""}
-                            onChange={(e) =>
-                                updateCategoryTargetText(subject.category, e.target.value)
-                            }
-                            placeholder="Add target text..."
-                            className="mt-2 w-full px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
-                        />
+                        {/* 🔹 Input for extra target text - only for regular categories */}
+                        {!isCustomCategory && (
+                          <input
+                              type="text"
+                              value={categoryTargetTexts[subject.category] || ""}
+                              onChange={(e) =>
+                                  updateCategoryTargetText(subject.category, e.target.value)
+                              }
+                              placeholder="Add target text..."
+                              className="mt-2 w-full px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
+                          />
+                        )}
                       <button
                         onClick={() => subject.id && removeSubject(subject.id, 'top')}
                         className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
@@ -260,9 +354,10 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                   <p className="text-sm text-green-600 mt-1">Specialization</p>
                 </div>
                 <div className="flex flex-col gap-2 justify-start items-center h-full">
-                  {bottomSubjects.map(subject => {
+                  {bottomSubjects.map((subject) => {
                     // Calculate width based on credits (more credits = wider)
                     const width = Math.max(80, Math.min(150, subject.credits * 15));
+                    const isCustomCategory = customCategories.includes(subject.category);
                     return (
                       <div
                         key={subject.id}
@@ -271,16 +366,18 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                       >
                         <div className="font-medium truncate">{subject.name}</div>
                         <div className="text-green-100 text-xs">{subject.credits}cr</div>
-                          {/* 🔹 Input for extra target text */}
-                          <input
-                              type="text"
-                              value={categoryTargetTexts[subject.category] || ""}
-                              onChange={(e) =>
-                                  updateCategoryTargetText(subject.category, e.target.value)
-                              }
-                              placeholder="Add target text..."
-                              className="mt-2 w-full px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
-                          />
+                          {/* 🔹 Input for extra target text - only for regular categories */}
+                          {!isCustomCategory && (
+                            <input
+                                type="text"
+                                value={categoryTargetTexts[subject.category] || ""}
+                                onChange={(e) =>
+                                    updateCategoryTargetText(subject.category, e.target.value)
+                                }
+                                placeholder="Add target text..."
+                                className="mt-2 w-full px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
+                            />
+                          )}
                         <button
                           onClick={() => subject.id && removeSubject(subject.id, 'bottom')}
                           className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
@@ -341,6 +438,8 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                           onCategorySelect={handleCategorySelect}
                           facultyFilter={facultyFilter}
                           onCategoryDragStart={handleCategoryDragStart}
+                          onCustomCategoryAdd={handleCustomCategoryAdd}
+                          customCategories={customCategories}
                       />
 
                       {selectedCategoryFromAPI && (
@@ -363,6 +462,108 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                               >
                                   Clear
                               </button>
+                          </div>
+                      )}
+                  </div>
+              </div>
+
+              {/* Custom Category Inputs */}
+              <div className="mt-4 p-4 bg-purple-50 rounded-lg border border-purple-200">
+                  <h4 className="text-sm font-semibold text-purple-800 mb-3">✨ Custom Category Descriptions</h4>
+                  <p className="text-xs text-purple-700 mb-4">
+                      Add custom descriptions for areas you want to focus on. These will be processed by AI to find relevant courses.
+                  </p>
+                  
+                  {/* Breadth Custom Input */}
+                  <div className="mb-4">
+                      <div className="flex items-center justify-between mb-2">
+                          <label className="text-sm font-medium text-purple-700">Breadth (General Knowledge) Descriptions:</label>
+                          <button
+                              onClick={() => setShowCustomBreadthInput(!showCustomBreadthInput)}
+                              className="text-xs bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded"
+                          >
+                              {showCustomBreadthInput ? 'Cancel' : '+ Add Custom'}
+                          </button>
+                      </div>
+                      
+                      {showCustomBreadthInput && (
+                          <div className="flex gap-2 mb-2">
+                              <input
+                                  type="text"
+                                  value={customBreadthInput}
+                                  onChange={(e) => setCustomBreadthInput(e.target.value)}
+                                  placeholder="e.g., 'I want to learn about data analysis and statistics'"
+                                  className="flex-1 px-3 py-2 border border-purple-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-purple-500"
+                              />
+                              <button
+                                  onClick={addCustomBreadthSentence}
+                                  className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-sm"
+                              >
+                                  Add
+                              </button>
+                          </div>
+                      )}
+                      
+                      {breadthSentences.length > 0 && (
+                          <div className="space-y-1">
+                              {breadthSentences.map((sentence, index) => (
+                                  <div key={index} className="flex items-center justify-between bg-white border border-purple-200 rounded px-3 py-2">
+                                      <span className="text-sm text-gray-700 flex-1">{sentence}</span>
+                                      <button
+                                          onClick={() => removeBreadthSentence(index)}
+                                          className="text-red-500 hover:text-red-700 ml-2"
+                                      >
+                                          ×
+                                      </button>
+                                  </div>
+                              ))}
+                          </div>
+                      )}
+                  </div>
+                  
+                  {/* Depth Custom Input */}
+                  <div>
+                      <div className="flex items-center justify-between mb-2">
+                          <label className="text-sm font-medium text-purple-700">Depth (Specialization) Descriptions:</label>
+                          <button
+                              onClick={() => setShowCustomDepthInput(!showCustomDepthInput)}
+                              className="text-xs bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded"
+                          >
+                              {showCustomDepthInput ? 'Cancel' : '+ Add Custom'}
+                          </button>
+                      </div>
+                      
+                      {showCustomDepthInput && (
+                          <div className="flex gap-2 mb-2">
+                              <input
+                                  type="text"
+                                  value={customDepthInput}
+                                  onChange={(e) => setCustomDepthInput(e.target.value)}
+                                  placeholder="e.g., 'I want to become an expert in machine learning and AI'"
+                                  className="flex-1 px-3 py-2 border border-purple-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-purple-500"
+                              />
+                              <button
+                                  onClick={addCustomDepthSentence}
+                                  className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-sm"
+                              >
+                                  Add
+                              </button>
+                          </div>
+                      )}
+                      
+                      {depthSentences.length > 0 && (
+                          <div className="space-y-1">
+                              {depthSentences.map((sentence, index) => (
+                                  <div key={index} className="flex items-center justify-between bg-white border border-purple-200 rounded px-3 py-2">
+                                      <span className="text-sm text-gray-700 flex-1">{sentence}</span>
+                                      <button
+                                          onClick={() => removeDepthSentence(index)}
+                                          className="text-red-500 hover:text-red-700 ml-2"
+                                      >
+                                          ×
+                                      </button>
+                                  </div>
+                              ))}
                           </div>
                       )}
                   </div>
@@ -404,6 +605,18 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
               <div className="flex items-center justify-center space-x-2">
                 <div className="w-3 h-3 bg-gray-500 rounded"></div>
                 <span>Use buttons or drag from search results to add categories</span>
+              </div>
+              <div className="flex items-center justify-center space-x-2">
+                <div className="w-3 h-3 bg-purple-400 rounded"></div>
+                <span><strong>Custom descriptions:</strong> Add natural language descriptions for AI processing</span>
+              </div>
+              <div className="flex items-center justify-center space-x-2">
+                <div className="w-3 h-3 bg-orange-500 rounded"></div>
+                <span><strong>Custom categories:</strong> Add your own categories (no target text needed)</span>
+              </div>
+              <div className="flex items-center justify-center space-x-2">
+                <div className="w-3 h-3 bg-yellow-500 rounded"></div>
+                <span>Mix traditional categories with custom descriptions for best results</span>
               </div>
             </div>
           </div>

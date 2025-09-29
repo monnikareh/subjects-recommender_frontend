@@ -20,6 +20,13 @@ interface TShapeContextType {
   setBreadthCategories: (categories: string[]) => void;
   setDepthCategories: (categories: string[]) => void;
   
+  // Custom sentences for categories
+  breadthSentences: string[];
+  depthSentences: string[];
+  setBreadthSentences: (sentences: string[]) => void;
+  setDepthSentences: (sentences: string[]) => void;
+  
+  
   // Category Target Texts
   categoryTargetTexts: Record<string, string>;
   setCategoryTargetTexts: (texts: Record<string, string>) => void;
@@ -65,6 +72,11 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
   // Categories
   const [breadthCategories, setBreadthCategories] = useState<string[]>([]);
   const [depthCategories, setDepthCategories] = useState<string[]>([]);
+  
+  // Custom sentences for categories
+  const [breadthSentences, setBreadthSentences] = useState<string[]>([]);
+  const [depthSentences, setDepthSentences] = useState<string[]>([]);
+  
   
   // Category Target Texts
   const [categoryTargetTexts, setCategoryTargetTexts] = useState<Record<string, string>>({});
@@ -112,6 +124,8 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     setBottomSubjects([]);
     setBreadthCategories([]);
     setDepthCategories([]);
+    setBreadthSentences([]);
+    setDepthSentences([]);
     setCategoryTargetTexts({});
     setTshapeAnalysis(null);
     setOriginalSubjects([]);
@@ -133,6 +147,13 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     depthCategories,
     setBreadthCategories,
     setDepthCategories,
+    
+    // Custom sentences for categories
+    breadthSentences,
+    depthSentences,
+    setBreadthSentences,
+    setDepthSentences,
+    
     
     // Category Target Texts
     categoryTargetTexts,
@@ -160,3 +181,4 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     </TShapeContext.Provider>
   );
 };
+

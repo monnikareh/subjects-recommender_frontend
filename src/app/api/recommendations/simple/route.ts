@@ -5,10 +5,17 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     
-    // Validate required fields
-    if (!body.depth_categories || !body.breadth_categories) {
+    // Validate required fields - now allow either categories or sentences
+    if ((!body.depth_categories || body.depth_categories.length === 0) && (!body.depth_sentences || body.depth_sentences.length === 0)) {
       return NextResponse.json(
-        { error: 'depth_categories and breadth_categories are required' }, 
+        { error: 'At least one depth category or depth sentence is required' }, 
+        { status: 400 }
+      );
+    }
+    
+    if ((!body.breadth_categories || body.breadth_categories.length === 0) && (!body.breadth_sentences || body.breadth_sentences.length === 0)) {
+      return NextResponse.json(
+        { error: 'At least one breadth category or breadth sentence is required' }, 
         { status: 400 }
       );
     }
@@ -47,8 +54,10 @@ export async function POST(request: NextRequest) {
 
     // Prepare the request for FastAPI
     const fastApiRequest = {
-      depth_categories: body.depth_categories,
-      breadth_categories: body.breadth_categories,
+      depth_categories: body.depth_categories || [],
+      breadth_categories: body.breadth_categories || [],
+      depth_sentences: body.depth_sentences || [],
+      breadth_sentences: body.breadth_sentences || [],
       max_credits: body.max_credits || 30,
       study_type: body.study_type || '',
       current_credits: currentCredits,
@@ -66,6 +75,8 @@ export async function POST(request: NextRequest) {
     console.log('Data type validation:');
     console.log('- depth_categories type:', typeof fastApiRequest.depth_categories, 'is array:', Array.isArray(fastApiRequest.depth_categories));
     console.log('- breadth_categories type:', typeof fastApiRequest.breadth_categories, 'is array:', Array.isArray(fastApiRequest.breadth_categories));
+    console.log('- depth_sentences type:', typeof fastApiRequest.depth_sentences, 'is array:', Array.isArray(fastApiRequest.depth_sentences));
+    console.log('- breadth_sentences type:', typeof fastApiRequest.breadth_sentences, 'is array:', Array.isArray(fastApiRequest.breadth_sentences));
     console.log('- category_target_texts type:', typeof fastApiRequest.category_target_texts, 'is object:', typeof fastApiRequest.category_target_texts === 'object');
     console.log('- completed_courses type:', typeof fastApiRequest.completed_courses, 'is array:', Array.isArray(fastApiRequest.completed_courses));
     console.log('- current_credits type:', typeof fastApiRequest.current_credits, 'is object:', typeof fastApiRequest.current_credits === 'object');

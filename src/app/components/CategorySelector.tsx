@@ -7,15 +7,19 @@ interface CategorySelectorProps {
   facultyFilter: string;
   disabled?: boolean;
   onCategoryDragStart?: (category: string) => void;
+  onCustomCategoryAdd?: (category: string) => void;
+  customCategories?: string[];
 }
 
-export default function CategorySelector({ onCategorySelect, facultyFilter, disabled = false, onCategoryDragStart }: CategorySelectorProps) {
+export default function CategorySelector({ onCategorySelect, facultyFilter, disabled = false, onCategoryDragStart, onCustomCategoryAdd, customCategories = [] }: CategorySelectorProps) {
   const [categories, setCategories] = useState<string[]>([]);
   const [filteredCategories, setFilteredCategories] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [showCustomInput, setShowCustomInput] = useState(false);
+  const [customCategoryInput, setCustomCategoryInput] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Fetch categories when faculty filter changes
@@ -95,6 +99,31 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
     }
   };
 
+  const handleAddCustomCategory = () => {
+    if (customCategoryInput.trim() && onCustomCategoryAdd) {
+      onCustomCategoryAdd(customCategoryInput.trim());
+      setCustomCategoryInput('');
+      setShowCustomInput(false);
+      setIsOpen(false);
+    }
+  };
+
+  const handleCustomCategoryDragStart = (category: string) => {
+    if (onCategoryDragStart) {
+      onCategoryDragStart(category);
+    }
+  };
+
+  const handleCustomInputKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddCustomCategory();
+    } else if (e.key === 'Escape') {
+      setShowCustomInput(false);
+      setCustomCategoryInput('');
+    }
+  };
+
   return (
     <div className="relative" ref={dropdownRef}>
       <div className="relative">
@@ -126,6 +155,80 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
 
       {isOpen && (
         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+          {/* Custom Category Input */}
+          {!showCustomInput ? (
+            <div
+              onClick={() => setShowCustomInput(true)}
+              className="w-full text-left px-3 py-2 hover:bg-purple-50 focus:bg-purple-50 focus:outline-none text-sm cursor-pointer border-b border-gray-200"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-purple-600 font-medium">+ Add Custom Category</span>
+                <span className="text-purple-400 text-xs">✨</span>
+              </div>
+            </div>
+          ) : (
+            <div className="px-3 py-2 border-b border-gray-200 bg-purple-50">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={customCategoryInput}
+                  onChange={(e) => setCustomCategoryInput(e.target.value)}
+                  onKeyDown={handleCustomInputKeyDown}
+                  placeholder="Enter custom category name..."
+                  className="flex-1 px-2 py-1 text-sm border border-purple-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  autoFocus
+                />
+                <button
+                  onClick={handleAddCustomCategory}
+                  disabled={!customCategoryInput.trim()}
+                  className="px-2 py-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white text-xs rounded"
+                >
+                  Add
+                </button>
+                <button
+                  onClick={() => {
+                    setShowCustomInput(false);
+                    setCustomCategoryInput('');
+                  }}
+                  className="px-2 py-1 bg-gray-500 hover:bg-gray-600 text-white text-xs rounded"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Custom Categories */}
+          {customCategories.length > 0 && (
+            <div className="px-3 py-2 bg-orange-50 border-b border-orange-200">
+              <div className="text-xs font-medium text-orange-700 mb-1">Custom Categories</div>
+              {customCategories
+                .filter(category => 
+                  searchTerm.trim() === '' || 
+                  category.toLowerCase().includes(searchTerm.toLowerCase())
+                )
+                .map((category, index) => (
+                  <div
+                    key={`custom-${index}`}
+                    draggable={!!onCategoryDragStart}
+                    onDragStart={() => handleCustomCategoryDragStart(category)}
+                    onClick={() => handleCategorySelect(category)}
+                    className={`w-full text-left px-2 py-1 hover:bg-orange-100 focus:bg-orange-100 focus:outline-none text-sm rounded ${
+                      onCategoryDragStart ? 'cursor-move hover:bg-orange-200' : 'cursor-pointer'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-orange-800">{category}</span>
+                      {onCategoryDragStart && (
+                        <span className="text-orange-400 text-xs">⋮⋮</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+
+          {/* Regular Categories */}
           {filteredCategories.length === 0 ? (
             <div className="px-3 py-2 text-gray-500 text-sm">
               {isLoading ? 'Loading...' : 'No categories found'}

@@ -23,6 +23,8 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     tshapeAnalysis,
     breadthCategories,
     depthCategories,
+    breadthSentences,
+    depthSentences,
     categoryTargetTexts,
     originalSubjects
   } = useTShape();
@@ -31,6 +33,8 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
   const [formData, setFormData] = useState({
     depth_categories: [] as string[],
     breadth_categories: [] as string[],
+    depth_sentences: {} as Record<number, string>,
+    breadth_sentences: {} as Record<number, string>,
     max_credits: 30,
     study_type: '',
     max_depth_cats: 4,
@@ -69,6 +73,27 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     }
   }, [breadthCategories, depthCategories]);
 
+
+  // Update form data when sentences change
+  useEffect(() => {
+    // Convert sentences to indexed format
+    const breadthSentencesObj: Record<number, string> = {};
+    breadthSentences.forEach((sentence, index) => {
+      breadthSentencesObj[index] = sentence;
+    });
+    
+    const depthSentencesObj: Record<number, string> = {};
+    depthSentences.forEach((sentence, index) => {
+      depthSentencesObj[index] = sentence;
+    });
+    
+    setFormData(prev => ({
+      ...prev,
+      breadth_sentences: breadthSentencesObj,
+      depth_sentences: depthSentencesObj
+    }));
+  }, [breadthSentences, depthSentences]);
+
   // Update form data when category target texts change
   useEffect(() => {
     if (Object.keys(categoryTargetTexts).length > 0) {
@@ -85,8 +110,9 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (formData.depth_categories.length === 0 || formData.breadth_categories.length === 0) {
-      alert('Please select at least one depth category and one breadth category');
+    if ((formData.depth_categories.length === 0 && Object.keys(formData.depth_sentences).length === 0) || 
+        (formData.breadth_categories.length === 0 && Object.keys(formData.breadth_sentences).length === 0)) {
+      alert('Please select at least one depth category/sentence and one breadth category/sentence');
       return;
     }
 
@@ -158,6 +184,8 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     setFormData({
       depth_categories: [],
       breadth_categories: [],
+      depth_sentences: {},
+      breadth_sentences: {},
       max_credits: 0,
       study_type: '',
       max_depth_cats: 4,
@@ -169,29 +197,67 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
 
   return (
     <div className="space-y-6">
-      {/* Current T-Shape Categories */}
-      {(breadthCategories.length > 0 || depthCategories.length > 0) && (
+      {/* Current T-Shape Categories and Sentences */}
+      {(breadthCategories.length > 0 || depthCategories.length > 0 || breadthSentences.length > 0 || depthSentences.length > 0) && (
         <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg p-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-3">Current T-Shape Categories</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-3">Current T-Shape Configuration</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <h4 className="text-sm font-medium text-blue-700 mb-2">Breadth Categories ({breadthCategories.length})</h4>
-              <div className="flex flex-wrap gap-1">
-                {breadthCategories.map(category => (
-                  <span key={category} className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                    {category}
-                  </span>
-                ))}
+              <h4 className="text-sm font-medium text-blue-700 mb-2">Breadth ({breadthCategories.length + breadthSentences.length})</h4>
+              <div className="space-y-2">
+                {breadthCategories.length > 0 && (
+                  <div>
+                    <div className="text-xs text-blue-600 font-medium mb-1">Categories:</div>
+                    <div className="flex flex-wrap gap-1">
+                      {breadthCategories.map(category => (
+                        <span key={category} className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                          {category}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {breadthSentences.length > 0 && (
+                  <div>
+                    <div className="text-xs text-purple-600 font-medium mb-1">Custom Descriptions & Categories:</div>
+                    <div className="space-y-1">
+                      {breadthSentences.map((sentence, index) => (
+                        <div key={index} className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
+                          &#34;{sentence}&#34;
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
             <div>
-              <h4 className="text-sm font-medium text-green-700 mb-2">Depth Categories ({depthCategories.length})</h4>
-              <div className="flex flex-wrap gap-1">
-                {depthCategories.map(category => (
-                  <span key={category} className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-                    {category}
-                  </span>
-                ))}
+              <h4 className="text-sm font-medium text-green-700 mb-2">Depth ({depthCategories.length + depthSentences.length})</h4>
+              <div className="space-y-2">
+                {depthCategories.length > 0 && (
+                  <div>
+                    <div className="text-xs text-green-600 font-medium mb-1">Categories:</div>
+                    <div className="flex flex-wrap gap-1">
+                      {depthCategories.map(category => (
+                        <span key={category} className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+                          {category}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {depthSentences.length > 0 && (
+                  <div>
+                    <div className="text-xs text-purple-600 font-medium mb-1">Custom Descriptions & Categories:</div>
+                    <div className="space-y-1">
+                      {depthSentences.map((sentence, index) => (
+                        <div key={index} className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
+                          &#34;{sentence}&#34;
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -207,7 +273,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
               <h4 className="text-sm font-medium text-blue-800">Category Selection</h4>
               <p className="text-sm text-blue-700 mt-1">
                 Please select your depth and breadth categories using the T-Shape visualizer above. 
-                The selected categories will automatically appear here.
+                You can use traditional categories or add custom descriptions. The selected items will automatically appear here.
               </p>
             </div>
           </div>
@@ -269,7 +335,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
         <div className="flex space-x-3">
           <button
             type="submit"
-            disabled={isLoading || formData.depth_categories.length === 0 || formData.breadth_categories.length === 0}
+            disabled={isLoading || ((formData.depth_categories.length === 0 && Object.keys(formData.depth_sentences).length === 0) || (formData.breadth_categories.length === 0 && Object.keys(formData.breadth_sentences).length === 0))}
             className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
           >
             {isLoading ? '⏳ Getting Recommendations...' : '🔍 Get Recommendations'}
