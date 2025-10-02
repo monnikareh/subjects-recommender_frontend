@@ -303,7 +303,7 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
               onDrop={(e) => handleDrop(e, 'top')}
             >
               <div className="text-center mb-0">
-                <span className="text-lg font-semibold text-blue-700">📚 Breadth (Core Skills)</span>
+                <span className="text-lg font-semibold text-blue-700">📚 Breadth</span>
                 <p className="text-sm text-blue-600 mt-1">Drag subjects here for broad knowledge</p>
               </div>
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useTShape } from '@/contexts/TShapeContext';
+import { RequestSubject } from '@/types/t-shape';
 
 interface Course {
   id: number;
@@ -25,6 +27,7 @@ interface Course {
   teaching_methods?: string;
   learning_outcomes?: string;
   keywords?: string;
+  description?: string; // Add this field in case it exists
 }
 
 interface RecommendationData {
@@ -46,6 +49,12 @@ const COURSES_PER_PAGE = 5;
 export default function RecommendationDisplay({ recommendations }: RecommendationDisplayProps) {
   const [activeTab, setActiveTab] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [isGeneratingTShape, setIsGeneratingTShape] = useState(false);
+  
+  const {
+    setRecommendedTshapeAnalysis,
+    clearRecommendedTShape
+  } = useTShape();
 
   // Group courses by category
   const coursesByCategory = useMemo(() => {
@@ -115,6 +124,167 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     setCurrentPage(1);
   };
 
+  // Convert recommended courses to subjects for T-shape analysis
+  // This must match the RequestSubject interface exactly: { name: string, description: string, credits: number }
+  const convertCoursesToSubjects = (courses: Course[]): RequestSubject[] => {
+    console.log('Converting courses to subjects (RequestSubject format):', courses);
+    return courses.map(course => {
+      // Create a comprehensive description from available fields
+      const descriptionParts = [];
+      if (course.goals) descriptionParts.push(course.goals);
+      if (course.learning_outcomes) descriptionParts.push(course.learning_outcomes);
+      if (course.prerequisites_text) descriptionParts.push(`Prerequisites: ${course.prerequisites_text}`);
+      if (course.teaching_methods) descriptionParts.push(`Methods: ${course.teaching_methods}`);
+      
+      const description = descriptionParts.length > 0 
+        ? descriptionParts.join(' | ')
+        : course.course_name;
+
+      // Use the full course name as the name field (not course code)
+      // This matches how the original T-shape analysis works
+      const subject = {
+        name: course.course_name,  // Use full course name, not course code
+        description: description,
+        credits: course.credits
+      };
+      console.log('Converted course to RequestSubject:', course.course_name, '->', subject);
+      return subject;
+    });
+  };
+
+  // Generate T-shape from recommended courses
+  const generateTShapeFromRecommendations = async () => {
+    if (!recommendations?.recommended_courses || recommendations.recommended_courses.length === 0) {
+      alert('No recommended courses available to generate T-shape');
+      return;
+    }
+
+    console.log('Raw recommendations data:', recommendations);
+    console.log('Recommended courses:', recommendations.recommended_courses);
+    console.log('First course structure:', recommendations.recommended_courses[0]);
+    console.log('Sample course codes:', recommendations.recommended_courses.slice(0, 5).map(c => ({ code: c.course_code, name: c.course_name })));
+
+    setIsGeneratingTShape(true);
+    clearRecommendedTShape();
+
+    try {
+      // First try the T-shape analysis API
+      const subjects = convertCoursesToSubjects(recommendations.recommended_courses);
+      console.log('Converted subjects for T-shape analysis:', subjects);
+      
+      const requestData = {
+        subjects: subjects,
+        facultyFilter: null,
+        minPercentage: null,
+      };
+      console.log('Sending request to analyze-tshape API (matching original format):', requestData);
+      
+      const response = await fetch('/api/analyze-tshape', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestData),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log('T-shape analysis result:', result);
+        
+        // Check if we got meaningful results (not all uncategorized)
+        if (result.matched_subjects > 0 && result.all_categories.some((cat: { name: string }) => cat.name !== 'Uncategorized')) {
+          console.log('Using T-shape analysis results');
+          setRecommendedTshapeAnalysis(result);
+        } else {
+          console.log('T-shape analysis returned mostly uncategorized, using fallback approach');
+          // Fallback: create T-shape directly from recommendation categories
+          const fallbackResult = createFallbackTShapeAnalysis();
+          setRecommendedTshapeAnalysis(fallbackResult);
+        }
+        
+        alert('T-shape generated successfully from recommendations!');
+      } else {
+        const errorData = await response.json();
+        console.log('T-shape analysis failed, using fallback approach:', errorData);
+        // Fallback: create T-shape directly from recommendation categories
+        const fallbackResult = createFallbackTShapeAnalysis();
+        setRecommendedTshapeAnalysis(fallbackResult);
+        alert('T-shape generated using fallback method!');
+      }
+    } catch (error) {
+      console.error('T-shape generation error, using fallback approach:', error);
+      // Fallback: create T-shape directly from recommendation categories
+      const fallbackResult = createFallbackTShapeAnalysis();
+      setRecommendedTshapeAnalysis(fallbackResult);
+      alert('T-shape generated using fallback method!');
+    } finally {
+      setIsGeneratingTShape(false);
+    }
+  };
+
+  // Fallback method to create T-shape analysis directly from recommendation categories
+  const createFallbackTShapeAnalysis = () => {
+    console.log('Creating fallback T-shape analysis from recommendation categories');
+    
+    // Use the total recommended credits from the recommendations data, not calculated from individual courses
+    const totalCredits = recommendations.total_recommended_credits || recommendations.total_credits;
+    console.log('Using total credits from recommendations:', totalCredits);
+    console.log('Target credits per category:', recommendations.targets);
+    
+    // Create all_categories array from depth and breadth categories
+    const allCategories: Array<{
+      name: string;
+      percentage: number;
+      credits: number;
+      is_depth: boolean;
+    }> = [];
+    
+    // Add breadth categories
+    recommendations.breadth_categories.forEach((category) => {
+      // Use target credits from recommendations instead of calculating from individual courses
+      const categoryCredits = recommendations.targets?.[category] || 0;
+      
+      allCategories.push({
+        name: category,
+        percentage: totalCredits > 0 ? categoryCredits / totalCredits : 0,
+        credits: categoryCredits,
+        is_depth: false
+      });
+    });
+    
+    // Add depth categories
+    recommendations.depth_categories.forEach((category) => {
+      // Use target credits from recommendations instead of calculating from individual courses
+      const categoryCredits = recommendations.targets?.[category] || 0;
+      
+      allCategories.push({
+        name: category,
+        percentage: totalCredits > 0 ? categoryCredits / totalCredits : 0,
+        credits: categoryCredits,
+        is_depth: true
+      });
+    });
+    
+    const fallbackResult = {
+      depth: recommendations.depth_categories.length,
+      breadth: recommendations.breadth_categories.length,
+      depth_categories: recommendations.depth_categories,
+      breadth_categories: recommendations.breadth_categories,
+      category_percentages: allCategories.reduce((acc: Record<string, number>, cat) => {
+        acc[cat.name] = cat.percentage;
+        return acc;
+      }, {}),
+      all_categories: allCategories,
+      threshold_used: 0.15,
+      matched_subjects: recommendations.recommended_courses.length,
+      unmatched_subjects: 0,
+      total_subjects: recommendations.recommended_courses.length,
+      total_credits: totalCredits,
+      database_courses_used: 0
+    };
+    
+    console.log('Fallback T-shape analysis result:', fallbackResult);
+    return fallbackResult;
+  };
+
   // Check if recommendations is null or undefined
   if (!recommendations) {
     return <div className="text-center text-gray-500">No recommendations available</div>;
@@ -142,7 +312,26 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     <div className="space-y-6">
       {/* Summary Statistics */}
       <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg p-6">
-        <h3 className="text-xl font-semibold text-gray-900 mb-4">📊 Recommendation Summary</h3>
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-xl font-semibold text-gray-900">📊 Recommendation Summary</h3>
+          <button
+            onClick={generateTShapeFromRecommendations}
+            disabled={isGeneratingTShape}
+            className="bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center space-x-2"
+          >
+            {isGeneratingTShape ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                <span>Generating T-Shape...</span>
+              </>
+            ) : (
+              <>
+                <span>🎯</span>
+                <span>Generate T-Shape from Recommendations</span>
+              </>
+            )}
+          </button>
+        </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div className="text-center">
             <div className="text-2xl font-bold text-blue-600">{recommendations.recommended_courses.length}</div>

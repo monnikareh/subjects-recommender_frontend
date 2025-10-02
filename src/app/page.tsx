@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import TShapeVisualizer from './components/TShapeVisualizer';
+import RecommendedTShapeVisualizer from './components/RecommendedTShapeVisualizer';
 import FileUpload from './components/FileUpload';
 import RecommendationForm from './components/RecommendationForm';
 import { RequestSubject, Subject, TShape } from '@/types/t-shape';
@@ -12,7 +13,9 @@ export default function Home() {
         tshapeAnalysis,
         setTshapeAnalysis,
         setOriginalSubjects,
-        clearTShape
+        clearTShape,
+        recommendedTshapeAnalysis,
+        clearRecommendedTShape
     } = useTShape();
 
     const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -105,6 +108,7 @@ export default function Home() {
                         <button
                             onClick={() => {
                                 clearTShape();
+                                clearRecommendedTShape();
                                 setSubjects([]);
                                 setRecommendations(null);
                             }}
@@ -115,6 +119,7 @@ export default function Home() {
                         <button
                             onClick={() => {
                                 clearTShape();
+                                clearRecommendedTShape();
                                 setSubjects([]);
                                 setRecommendations(null);
                                 const sampleSubjects = [
@@ -181,9 +186,46 @@ export default function Home() {
                     <h2 className="text-xl font-semibold text-gray-900 my-4">
                         🎨 Your T-Shape Profile
                     </h2>
-                    <TShapeVisualizer
-                        showCompleteButton={false}
-                    />
+                    
+                    {/* T-Shapes Comparison */}
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        {/* Original T-Shape */}
+                        <div className="space-y-4">
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                <h3 className="text-lg font-semibold text-blue-900 mb-2">📊 Original T-Shape</h3>
+                                <p className="text-sm text-blue-700">Based on your completed courses and preferences</p>
+                            </div>
+                            <TShapeVisualizer
+                                showCompleteButton={false}
+                            />
+                        </div>
+
+                        {/* Recommended T-Shape */}
+                        <div className="space-y-4">
+                            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                                <h3 className="text-lg font-semibold text-purple-900 mb-2">🎯 Recommended T-Shape</h3>
+                                <p className="text-sm text-purple-700">
+                                    {recommendedTshapeAnalysis 
+                                        ? "Generated from your course recommendations" 
+                                        : "Generate recommendations first to see your recommended T-shape"
+                                    }
+                                </p>
+                            </div>
+                            {recommendedTshapeAnalysis ? (
+                                <RecommendedTShapeVisualizer
+                                    showCompleteButton={false}
+                                />
+                            ) : (
+                                <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 text-center">
+                                    <div className="text-gray-500 text-lg mb-2">🎯</div>
+                                    <p className="text-gray-600">No recommended T-shape available yet</p>
+                                    <p className="text-sm text-gray-500 mt-1">
+                                        Generate course recommendations to create your recommended T-shape
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </div>
 
                 {/* Recommendations Section */}
