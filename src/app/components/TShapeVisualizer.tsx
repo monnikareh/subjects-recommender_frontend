@@ -395,11 +395,6 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
 
           {/* Available Categories */}
           <div className="bg-gray-50 rounded-lg p-4">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">Category Selection</h3>
-              <p className="text-sm text-gray-600 mb-4">
-                  Search and select categories to add to your T-shape profile. Use the faculty filter to narrow down categories.
-                  {isLoadingCategories && <span className="text-blue-600 ml-2">(Loading...)</span>}
-              </p>
 
               {/* Category Selection */}
               <div className="mb-4 p-4 bg-white rounded-lg border text-gray-800">
@@ -465,124 +460,6 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                           </div>
                       )}
                   </div>
-              </div>
-
-              {/* Custom Category Inputs */}
-              <div className="mt-4 p-4 bg-purple-50 rounded-lg border border-purple-200">
-                  <h4 className="text-sm font-semibold text-purple-800 mb-3">✨ Custom Category Descriptions</h4>
-                  <p className="text-xs text-purple-700 mb-4">
-                      Add custom descriptions for areas you want to focus on. These will be processed by AI to find relevant courses.
-                  </p>
-                  
-                  {/* Breadth Custom Input */}
-                  <div className="mb-4">
-                      <div className="flex items-center justify-between mb-2">
-                          <label className="text-sm font-medium text-purple-700">Breadth (General Knowledge) Descriptions:</label>
-                          <button
-                              onClick={() => setShowCustomBreadthInput(!showCustomBreadthInput)}
-                              className="text-xs bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded"
-                          >
-                              {showCustomBreadthInput ? 'Cancel' : '+ Add Custom'}
-                          </button>
-                      </div>
-                      
-                      {showCustomBreadthInput && (
-                          <div className="flex gap-2 mb-2">
-                              <input
-                                  type="text"
-                                  value={customBreadthInput}
-                                  onChange={(e) => setCustomBreadthInput(e.target.value)}
-                                  placeholder="e.g., 'I want to learn about data analysis and statistics'"
-                                  className="flex-1 px-3 py-2 border border-purple-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-purple-500"
-                              />
-                              <button
-                                  onClick={addCustomBreadthSentence}
-                                  className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-sm"
-                              >
-                                  Add
-                              </button>
-                          </div>
-                      )}
-                      
-                      {breadthSentences.length > 0 && (
-                          <div className="space-y-1">
-                              {breadthSentences.map((sentence, index) => (
-                                  <div key={index} className="flex items-center justify-between bg-white border border-purple-200 rounded px-3 py-2">
-                                      <span className="text-sm text-gray-700 flex-1">{sentence}</span>
-                                      <button
-                                          onClick={() => removeBreadthSentence(index)}
-                                          className="text-red-500 hover:text-red-700 ml-2"
-                                      >
-                                          ×
-                                      </button>
-                                  </div>
-                              ))}
-                          </div>
-                      )}
-                  </div>
-                  
-                  {/* Depth Custom Input */}
-                  <div>
-                      <div className="flex items-center justify-between mb-2">
-                          <label className="text-sm font-medium text-purple-700">Depth (Specialization) Descriptions:</label>
-                          <button
-                              onClick={() => setShowCustomDepthInput(!showCustomDepthInput)}
-                              className="text-xs bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded"
-                          >
-                              {showCustomDepthInput ? 'Cancel' : '+ Add Custom'}
-                          </button>
-                      </div>
-                      
-                      {showCustomDepthInput && (
-                          <div className="flex gap-2 mb-2">
-                              <input
-                                  type="text"
-                                  value={customDepthInput}
-                                  onChange={(e) => setCustomDepthInput(e.target.value)}
-                                  placeholder="e.g., 'I want to become an expert in machine learning and AI'"
-                                  className="flex-1 px-3 py-2 border border-purple-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-purple-500"
-                              />
-                              <button
-                                  onClick={addCustomDepthSentence}
-                                  className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-sm"
-                              >
-                                  Add
-                              </button>
-                          </div>
-                      )}
-                      
-                      {depthSentences.length > 0 && (
-                          <div className="space-y-1">
-                              {depthSentences.map((sentence, index) => (
-                                  <div key={index} className="flex items-center justify-between bg-white border border-purple-200 rounded px-3 py-2">
-                                      <span className="text-sm text-gray-700 flex-1">{sentence}</span>
-                                      <button
-                                          onClick={() => removeDepthSentence(index)}
-                                          className="text-red-500 hover:text-red-700 ml-2"
-                                      >
-                                          ×
-                                      </button>
-                                  </div>
-                              ))}
-                          </div>
-                      )}
-                  </div>
-              </div>
-
-              {/* Category Selection Info */}
-              <div className="text-sm text-gray-600 bg-gray-100 rounded-lg p-3">
-                  <div className="flex items-center space-x-2">
-                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                      <span>
-              {isLoadingCategories
-                  ? "Loading categories..."
-                  : `${availableCategories.length} categories available${facultyFilter !== 'all' ? ` for ${facultyFilter}` : ''}`
-              }
-            </span>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                      Use the search above to find and select categories. You can also drag categories from the search results directly to the T-shape below.
-                  </p>
               </div>
           </div>
         {/* Instructions */}

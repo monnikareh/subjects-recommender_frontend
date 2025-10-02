@@ -265,20 +265,6 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Category Selection Notice */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="flex items-center space-x-2">
-            <div className="text-blue-600">ℹ️</div>
-            <div>
-              <h4 className="text-sm font-medium text-blue-800">Category Selection</h4>
-              <p className="text-sm text-blue-700 mt-1">
-                Please select your depth and breadth categories using the T-Shape visualizer above. 
-                You can use traditional categories or add custom descriptions. The selected items will automatically appear here.
-              </p>
-            </div>
-          </div>
-        </div>
-
         {/* Form Controls */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>

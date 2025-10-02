@@ -21,7 +21,6 @@ export default function Home() {
     const [uploadedFile, setUploadedFile] = useState<File | null>(null);
     const [subjects, setSubjects] = useState<RequestSubject[]>([]);
     const [isGenerating, setIsGenerating] = useState(false);
-    const [startYear, setStartYear] = useState<number | ''>('');
     const [recommendations, setRecommendations] = useState<any>(null);
     const [showInstructions, setShowInstructions] = useState(false);
     const [showUpload, setShowUpload] = useState(false);
@@ -37,7 +36,7 @@ export default function Home() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     subjects: subjectsToAnalyze,
-                    facultyFilter: null, // Will be handled by context
+                    facultyFilter: null,
                     minPercentage: null,
                 }),
             });
@@ -83,7 +82,7 @@ export default function Home() {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-            <div className="container mx-auto px-4 py-8">
+            <div className="mx-6 px-4 py-8">
                 <div className="text-center mb-8">
                     <h1 className="text-4xl font-bold text-gray-900 mb-4">
                         T-Shape Subject Recommender
@@ -96,7 +95,7 @@ export default function Home() {
                 {/* T-Shape Visualizer */}
                 <div className="bg-white rounded-lg shadow-lg p-6">
                     <h2 className="text-xl font-semibold text-gray-900 my-4">
-                        🎨 Generate your T-Shape
+                        🎨 Generate your T-Shape or design from scratch
                     </h2>
                     <div className="flex flex-wrap gap-3">
                         <button
@@ -182,18 +181,13 @@ export default function Home() {
                             )}
                         </div>
                     )}
-
-                    <h2 className="text-xl font-semibold text-gray-900 my-4">
-                        🎨 Your T-Shape Profile
-                    </h2>
                     
                     {/* T-Shapes Comparison */}
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-4">
                         {/* Original T-Shape */}
                         <div className="space-y-4">
                             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                                 <h3 className="text-lg font-semibold text-blue-900 mb-2">📊 Original T-Shape</h3>
-                                <p className="text-sm text-blue-700">Based on your completed courses and preferences</p>
                             </div>
                             <TShapeVisualizer
                                 showCompleteButton={false}
@@ -204,12 +198,6 @@ export default function Home() {
                         <div className="space-y-4">
                             <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
                                 <h3 className="text-lg font-semibold text-purple-900 mb-2">🎯 Recommended T-Shape</h3>
-                                <p className="text-sm text-purple-700">
-                                    {recommendedTshapeAnalysis 
-                                        ? "Generated from your course recommendations" 
-                                        : "Generate recommendations first to see your recommended T-shape"
-                                    }
-                                </p>
                             </div>
                             {recommendedTshapeAnalysis ? (
                                 <RecommendedTShapeVisualizer

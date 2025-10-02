@@ -15,7 +15,6 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "T-Shape Subject Recommender",
-  description: "Create your personalized T-shaped skill profile and get subject recommendations based on your syllabus and career goals.",
 };
 
 export default function RootLayout({

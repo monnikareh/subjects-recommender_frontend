@@ -199,7 +199,6 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
                 <p className="text-sm text-purple-600 mt-1">Recommended broad knowledge areas</p>
               </div>
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-purple-300 scrollbar-track-purple-100 px-2">
-                {console.log('Rendering recommendedTopSubjects:', recommendedTopSubjects)}
                 {recommendedTopSubjects.length === 0 ? (
                   <div className="text-purple-600 text-sm italic">No breadth subjects yet</div>
                 ) : (
@@ -238,7 +237,6 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
                   <p className="text-sm text-orange-600 mt-1">Specialization</p>
                 </div>
                 <div className="flex flex-col gap-2 justify-start items-center h-full">
-                  {console.log('Rendering recommendedBottomSubjects:', recommendedBottomSubjects)}
                   {recommendedBottomSubjects.length === 0 ? (
                     <div className="text-orange-600 text-sm italic">No depth subjects yet</div>
                   ) : (
