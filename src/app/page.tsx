@@ -5,7 +5,7 @@ import TShapeVisualizer from './components/TShapeVisualizer';
 import RecommendedTShapeVisualizer from './components/RecommendedTShapeVisualizer';
 import FileUpload from './components/FileUpload';
 import RecommendationForm from './components/RecommendationForm';
-import { RequestSubject, Subject, TShape } from '@/types/t-shape';
+import { RequestSubject, SelectedCategory, TShape } from '@/types/t-shape';
 import { useTShape } from '@/contexts/TShapeContext';
 
 export default function Home() {
@@ -181,39 +181,41 @@ export default function Home() {
                             )}
                         </div>
                     )}
-                    
-                    {/* T-Shapes Comparison */}
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-4">
-                        {/* Original T-Shape */}
-                        <div className="space-y-4">
-                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                <h3 className="text-lg font-semibold text-blue-900 mb-2">📊 Original T-Shape</h3>
-                            </div>
-                            <TShapeVisualizer
-                                showCompleteButton={false}
-                            />
-                        </div>
 
-                        {/* Recommended T-Shape */}
-                        <div className="space-y-4">
-                            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                                <h3 className="text-lg font-semibold text-purple-900 mb-2">🎯 Recommended T-Shape</h3>
-                            </div>
-                            {recommendedTshapeAnalysis ? (
-                                <RecommendedTShapeVisualizer
-                                    showCompleteButton={false}
-                                />
-                            ) : (
-                                <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 text-center">
-                                    <div className="text-gray-500 text-lg mb-2">🎯</div>
-                                    <p className="text-gray-600">No recommended T-shape available yet</p>
-                                    <p className="text-sm text-gray-500 mt-1">
-                                        Generate course recommendations to create your recommended T-shape
-                                    </p>
+                    {/* T-Shapes Comparison */}
+                    <div className="mt-4">
+                        {recommendedTshapeAnalysis ? (
+                            // Show both Original and Recommended side by side
+                            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                                {/* Original T-Shape */}
+                                <div className="space-y-4">
+                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                        <h3 className="text-lg font-semibold text-blue-900 mb-2">📊 Original T-Shape</h3>
+                                    </div>
+                                    <TShapeVisualizer />
                                 </div>
-                            )}
-                        </div>
+
+                                {/* Recommended T-Shape */}
+                                <div className="space-y-4">
+                                    <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                                        <h3 className="text-lg font-semibold text-purple-900 mb-2">🎯 Recommended T-Shape</h3>
+                                    </div>
+                                    <RecommendedTShapeVisualizer />
+                                </div>
+                            </div>
+                        ) : (
+                            // Show only Original centered
+                            <div className="flex justify-center">
+                                <div className="space-y-4 max-w-xl w-full">
+                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                        <h3 className="text-lg font-semibold text-blue-900 mb-2">📊 Original T-Shape</h3>
+                                    </div>
+                                    <TShapeVisualizer />
+                                </div>
+                            </div>
+                        )}
                     </div>
+
                 </div>
 
                 {/* Recommendations Section */}

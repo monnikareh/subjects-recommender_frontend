@@ -1,51 +1,38 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Subject } from "@/types/t-shape";
+import { SelectedCategory } from "@/types/t-shape";
 import CategorySelector from './CategorySelector';
 import { useTShape } from '@/contexts/TShapeContext';
 
-interface TShapeVisualizerProps {
-  showCompleteButton?: boolean;
-}
-
-// Removed predefined categories - now using only API categories
-
-export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVisualizerProps) {
+export default function TShapeVisualizer() {
   const {
     tshapeAnalysis,
-    topSubjects,
-    bottomSubjects,
-    setTopSubjects,
-    setBottomSubjects,
+    topCategories,
+    bottomCategories,
+    setTopCategories,
+    setBottomCategories,
     setBreadthCategories,
     setDepthCategories,
-    breadthSentences,
-    depthSentences,
     setBreadthSentences,
     setDepthSentences,
     categoryTargetTexts,
     updateCategoryTargetText,
     facultyFilter,
     setFacultyFilter,
-    addSubjectToTShape,
-    removeSubjectFromTShape
+    addCategoryToTShape,
+    removeCategoryFromTShape
   } = useTShape();
 
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
   const [draggedCategory, setDraggedCategory] = useState<string | null>(null);
   const [selectedCategoryFromAPI, setSelectedCategoryFromAPI] = useState('');
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
-  const [customBreadthInput, setCustomBreadthInput] = useState('');
-  const [customDepthInput, setCustomDepthInput] = useState('');
-  const [showCustomBreadthInput, setShowCustomBreadthInput] = useState(false);
-  const [showCustomDepthInput, setShowCustomDepthInput] = useState(false);
   const [customCategories, setCustomCategories] = useState<string[]>([]);
 
 
     console.log('TShapeVisualizer render with tshapeAnalysis:', tshapeAnalysis);
 
-  // Fetch categories from API
   const fetchCategories = useCallback(async () => {
     setIsLoadingCategories(true);
     try {
@@ -74,23 +61,20 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
     fetchCategories();
   }, [fetchCategories]);
 
-  // Debug effect to log when tshapeAnalysis changes
   useEffect(() => {
     console.log('TShapeVisualizer: tshapeAnalysis prop changed:', tshapeAnalysis);
   }, [tshapeAnalysis]);
 
-  // Effect to generate T-shape from analysis categories
   useEffect(() => {
     if (tshapeAnalysis && tshapeAnalysis.all_categories) {
       console.log('TShapeVisualizer: Processing tshapeAnalysis', tshapeAnalysis);
       const categories = tshapeAnalysis.all_categories;
       
-      // Convert categories to subjects for T-shape display
-      const topSubjectsFromAnalysis: Subject[] = [];
-      const bottomSubjectsFromAnalysis: Subject[] = [];
+      const topSubjectsFromAnalysis: SelectedCategory[] = [];
+      const bottomSubjectsFromAnalysis: SelectedCategory[] = [];
       
       categories.forEach((category: { name: string; credits: number; is_depth: boolean }, index: number) => {
-        const subject: Subject = {
+        const subject: SelectedCategory = {
           id: Date.now() + index,
           name: category.name,
           category: category.name,
@@ -107,39 +91,38 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
       console.log('TShapeVisualizer: Generated subjects', { topSubjectsFromAnalysis, bottomSubjectsFromAnalysis });
       
       // Update the T-shape with analysis data
-      setTopSubjects(topSubjectsFromAnalysis);
-      setBottomSubjects(bottomSubjectsFromAnalysis);
+      setTopCategories(topSubjectsFromAnalysis);
+      setBottomCategories(bottomSubjectsFromAnalysis);
       
       console.log('TShapeVisualizer: State updated with analysis data');
     } else if (!tshapeAnalysis) {
-      // If no analysis data, clear T-shape
-      setTopSubjects([]);
-      setBottomSubjects([]);
+      setTopCategories([]);
+      setBottomCategories([]);
     }
-  }, [tshapeAnalysis, setTopSubjects, setBottomSubjects]);
+  }, [tshapeAnalysis, setTopCategories, setBottomCategories]);
 
   const handleCategorySelect = (category: string) => {
     setSelectedCategoryFromAPI(category);
   };
 
-  const addCategoryToTShape = (category: string, position: 'top' | 'bottom') => {
+  const addCategoryStringToTShape = (category: string, position: 'top' | 'bottom') => {
     // Check if category already exists in the target position
-    const targetSubjects = position === 'top' ? topSubjects : bottomSubjects;
+    const targetSubjects = position === 'top' ? topCategories : bottomCategories;
     const categoryExists = targetSubjects.some(subject => subject.category === category);
-    
+
     if (categoryExists) {
       console.log('Category already exists in T-shape:', category);
       return;
     }
 
-    const newSubject: Subject = {
+    const newSubject: SelectedCategory = {
       id: Date.now(),
       name: category,
       category: category,
       credits: 3
     };
 
-    addSubjectToTShape(newSubject, position);
+    addCategoryToTShape(newSubject, position);
 
     // Remove from available categories
     setAvailableCategories(availableCategories.filter(cat => cat !== category));
@@ -158,7 +141,7 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
     if (!draggedCategory) return;
 
     // Check if category already exists in the target position
-    const targetSubjects = position === 'top' ? topSubjects : bottomSubjects;
+    const targetSubjects = position === 'top' ? topCategories : bottomCategories;
     const categoryExists = targetSubjects.some(subject => subject.category === draggedCategory);
     
     if (categoryExists) {
@@ -178,25 +161,25 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
     const creditMultiplier = 1 - (distanceFromCenter / maxDistance);
     const credits = Math.max(1, Math.round(6 * creditMultiplier));
 
-    const newSubject: Subject = {
+    const newSubject: SelectedCategory = {
       id: Date.now(),
       name: draggedCategory,
-      category: draggedCategory, // Always provide category when creating from drag
+      category: draggedCategory,
       credits,
       position,
-      x: x / rect.width * 100, // Store as percentage
+      x: x / rect.width * 100,
       y: y / rect.height * 100
     };
 
-    addSubjectToTShape(newSubject, position);
+    addCategoryToTShape(newSubject, position);
 
     // Remove from available categories
     setAvailableCategories(availableCategories.filter(cat => cat !== draggedCategory));
     setDraggedCategory(null);
   };
 
-  const removeSubject = (subjectId: number, position: 'top' | 'bottom') => {
-    const subjects = position === 'top' ? topSubjects : bottomSubjects;
+  const removeSelectedCategory = (subjectId: number, position: 'top' | 'bottom') => {
+    const subjects = position === 'top' ? topCategories : bottomCategories;
     const subject = subjects.find(s => s.id === subjectId);
     if (subject && subject.category) {
       // Only add back to available categories if it's not a custom category
@@ -207,33 +190,10 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
         setCustomCategories(customCategories.filter(cat => cat !== subject.category));
       }
       
-      removeSubjectFromTShape(subjectId, position);
+      removeCategoryFromTShape(subjectId, position);
     }
   };
 
-  const addCustomBreadthSentence = () => {
-    if (customBreadthInput.trim()) {
-      setBreadthSentences([...breadthSentences, customBreadthInput.trim()]);
-      setCustomBreadthInput('');
-      setShowCustomBreadthInput(false);
-    }
-  };
-
-  const addCustomDepthSentence = () => {
-    if (customDepthInput.trim()) {
-      setDepthSentences([...depthSentences, customDepthInput.trim()]);
-      setCustomDepthInput('');
-      setShowCustomDepthInput(false);
-    }
-  };
-
-  const removeBreadthSentence = (index: number) => {
-    setBreadthSentences(breadthSentences.filter((_, i) => i !== index));
-  };
-
-  const removeDepthSentence = (index: number) => {
-    setDepthSentences(depthSentences.filter((_, i) => i !== index));
-  };
 
   const handleCustomCategoryAdd = (category: string) => {
     if (!customCategories.includes(category)) {
@@ -242,19 +202,12 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
     }
   };
 
-
-  const handleComplete = () => {
-    // Categories are automatically updated via context
-    // No need to call onUpdate as context handles state management
-  };
-
   // Update categories in context whenever T-shape changes
   useEffect(() => {
-    console.log('TShapeVisualizer: Current state', { topSubjects, bottomSubjects, availableCategories });
+    console.log('TShapeVisualizer: Current state', { topSubjects: topCategories, bottomSubjects: bottomCategories, availableCategories });
     
-    // Extract categories for recommendations API
-    const newBreadthCategories = topSubjects.map(subject => subject.category).filter((category): category is string => Boolean(category));
-    const newDepthCategories = bottomSubjects.map(subject => subject.category).filter((category): category is string => Boolean(category));
+    const newBreadthCategories = topCategories.map(subject => subject.category).filter((category): category is string => Boolean(category));
+    const newDepthCategories = bottomCategories.map(subject => subject.category).filter((category): category is string => Boolean(category));
     
     // Separate custom categories from regular categories
     const newRegularBreadthCategories: string[] = [];
@@ -285,7 +238,7 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
     setDepthCategories(newRegularDepthCategories);
     setBreadthSentences(newBreadthSentences);
     setDepthSentences(newDepthSentences);
-  }, [topSubjects, bottomSubjects, customCategories, setBreadthCategories, setDepthCategories, setBreadthSentences, setDepthSentences, availableCategories]);
+  }, [topCategories, bottomCategories, customCategories, setBreadthCategories, setDepthCategories, setBreadthSentences, setDepthSentences, availableCategories]);
 
   return (
     <div className="space-y-6">
@@ -307,7 +260,7 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                 <p className="text-sm text-blue-600 mt-1">Drag subjects here for broad knowledge</p>
               </div>
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
-                {topSubjects.map((subject) => {
+                {topCategories.map((subject) => {
                   const width = Math.max(100, Math.min(180, subject.credits * 18));
                   const isCustomCategory = customCategories.includes(subject.category);
                   return (
@@ -331,7 +284,7 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                           />
                         )}
                       <button
-                        onClick={() => subject.id && removeSubject(subject.id, 'top')}
+                        onClick={() => subject.id && removeSelectedCategory(subject.id, 'top')}
                         className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
                       >
                         ×
@@ -354,7 +307,7 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                   <p className="text-sm text-green-600 mt-1">Specialization</p>
                 </div>
                 <div className="flex flex-col gap-2 justify-start items-center h-full">
-                  {bottomSubjects.map((subject) => {
+                  {bottomCategories.map((subject) => {
                     // Calculate width based on credits (more credits = wider)
                     const width = Math.max(80, Math.min(150, subject.credits * 15));
                     const isCustomCategory = customCategories.includes(subject.category);
@@ -379,7 +332,7 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                             />
                           )}
                         <button
-                          onClick={() => subject.id && removeSubject(subject.id, 'bottom')}
+                          onClick={() => subject.id && removeSelectedCategory(subject.id, 'bottom')}
                           className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
                         >
                           ×
@@ -440,13 +393,13 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
                       {selectedCategoryFromAPI && (
                           <div className="flex gap-2">
                               <button
-                                  onClick={() => addCategoryToTShape(selectedCategoryFromAPI, 'top')}
+                                  onClick={() => addCategoryStringToTShape(selectedCategoryFromAPI, 'top')}
                                   className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
                               >
                                   Add to Breadth (Top)
                               </button>
                               <button
-                                  onClick={() => addCategoryToTShape(selectedCategoryFromAPI, 'bottom')}
+                                  onClick={() => addCategoryStringToTShape(selectedCategoryFromAPI, 'bottom')}
                                   className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
                               >
                                   Add to Depth (Bottom)
@@ -599,18 +552,6 @@ export default function TShapeVisualizer({ showCompleteButton = true }: TShapeVi
               </div>
             </div>
           )}
-        </div>
-      )}
-
-      {/* Complete Button */}
-      {showCompleteButton && (
-        <div className="text-center">
-          <button
-            onClick={handleComplete}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors"
-          >
-            Complete T-Shape
-          </button>
         </div>
       )}
     </div>

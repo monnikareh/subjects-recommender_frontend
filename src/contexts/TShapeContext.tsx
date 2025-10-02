@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { TShape, Subject, RequestSubject } from '@/types/t-shape';
+import { TShape, SelectedCategory, RequestSubject } from '@/types/t-shape';
 
 interface TShapeContextType {
   // T-Shape Analysis Data
@@ -12,17 +12,17 @@ interface TShapeContextType {
   recommendedTshapeAnalysis: TShape | null;
   setRecommendedTshapeAnalysis: (analysis: TShape | null) => void;
   
-  // T-Shape Subjects (for visualization)
-  topSubjects: Subject[];
-  bottomSubjects: Subject[];
-  setTopSubjects: (subjects: Subject[]) => void;
-  setBottomSubjects: (subjects: Subject[]) => void;
+  // T-Shape Categories (for visualization)
+  topCategories: SelectedCategory[];
+  bottomCategories: SelectedCategory[];
+  setTopCategories: (categories: SelectedCategory[]) => void;
+  setBottomCategories: (subjects: SelectedCategory[]) => void;
   
-  // Recommended T-Shape Subjects (for visualization)
-  recommendedTopSubjects: Subject[];
-  recommendedBottomSubjects: Subject[];
-  setRecommendedTopSubjects: (subjects: Subject[]) => void;
-  setRecommendedBottomSubjects: (subjects: Subject[]) => void;
+  // Recommended T-Shape Categories (for visualization)
+  recommendedTopCategories: SelectedCategory[];
+  recommendedBottomCategories: SelectedCategory[];
+  setRecommendedTopCategories: (subjects: SelectedCategory[]) => void;
+  setRecommendedBottomCategories: (subjects: SelectedCategory[]) => void;
   
   // Categories
   breadthCategories: string[];
@@ -51,15 +51,15 @@ interface TShapeContextType {
   setOriginalSubjects: (subjects: RequestSubject[]) => void;
   
   // Helper functions
-  addSubjectToTShape: (subject: Subject, position: 'top' | 'bottom') => void;
-  removeSubjectFromTShape: (subjectId: number, position: 'top' | 'bottom') => void;
-  getAllTShapeSubjects: () => Subject[];
+  addCategoryToTShape: (subject: SelectedCategory, position: 'top' | 'bottom') => void;
+  removeCategoryFromTShape: (subjectId: number, position: 'top' | 'bottom') => void;
+  getAllTShapeCategories: () => SelectedCategory[];
   clearTShape: () => void;
   
   // Recommended T-shape helper functions
-  addSubjectToRecommendedTShape: (subject: Subject, position: 'top' | 'bottom') => void;
-  removeSubjectFromRecommendedTShape: (subjectId: number, position: 'top' | 'bottom') => void;
-  getAllRecommendedTShapeSubjects: () => Subject[];
+  addCategoryToRecommendedTShape: (subject: SelectedCategory, position: 'top' | 'bottom') => void;
+  removeCategoryFromRecommendedTShape: (subjectId: number, position: 'top' | 'bottom') => void;
+  getAllRecommendedTShapeCategories: () => SelectedCategory[];
   clearRecommendedTShape: () => void;
 }
 
@@ -84,13 +84,13 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
   // Recommended T-Shape Analysis Data
   const [recommendedTshapeAnalysis, setRecommendedTshapeAnalysis] = useState<TShape | null>(null);
   
-  // T-Shape Subjects
-  const [topSubjects, setTopSubjects] = useState<Subject[]>([]);
-  const [bottomSubjects, setBottomSubjects] = useState<Subject[]>([]);
+  // T-Shape Categories
+  const [topCategories, setTopCategories] = useState<SelectedCategory[]>([]);
+  const [bottomCategories, setBottomCategories] = useState<SelectedCategory[]>([]);
   
   // Recommended T-Shape Subjects
-  const [recommendedTopSubjects, setRecommendedTopSubjects] = useState<Subject[]>([]);
-  const [recommendedBottomSubjects, setRecommendedBottomSubjects] = useState<Subject[]>([]);
+  const [recommendedTopCategories, setRecommendedTopCategories] = useState<SelectedCategory[]>([]);
+  const [recommendedBottomCategories, setRecommendedBottomCategories] = useState<SelectedCategory[]>([]);
   
   // Categories
   const [breadthCategories, setBreadthCategories] = useState<string[]>([]);
@@ -119,32 +119,32 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
   }, []);
 
   // Helper function to add subject to T-shape
-  const addSubjectToTShape = useCallback((subject: Subject, position: 'top' | 'bottom') => {
+  const addCategoryToTShape = useCallback((subject: SelectedCategory, position: 'top' | 'bottom') => {
     if (position === 'top') {
-      setTopSubjects(prev => [...prev, subject]);
+      setTopCategories(prev => [...prev, subject]);
     } else {
-      setBottomSubjects(prev => [...prev, subject]);
+      setBottomCategories(prev => [...prev, subject]);
     }
   }, []);
 
   // Helper function to remove subject from T-shape
-  const removeSubjectFromTShape = useCallback((subjectId: number, position: 'top' | 'bottom') => {
+  const removeCategoryFromTShape = useCallback((subjectId: number, position: 'top' | 'bottom') => {
     if (position === 'top') {
-      setTopSubjects(prev => prev.filter(s => s.id !== subjectId));
+      setTopCategories(prev => prev.filter(s => s.id !== subjectId));
     } else {
-      setBottomSubjects(prev => prev.filter(s => s.id !== subjectId));
+      setBottomCategories(prev => prev.filter(s => s.id !== subjectId));
     }
   }, []);
 
   // Helper function to get all T-shape subjects
-  const getAllTShapeSubjects = useCallback(() => {
-    return [...topSubjects, ...bottomSubjects];
-  }, [topSubjects, bottomSubjects]);
+  const getAllTShapeCategories = useCallback(() => {
+    return [...topCategories, ...bottomCategories];
+  }, [topCategories, bottomCategories]);
 
   // Helper function to clear T-shape
   const clearTShape = useCallback(() => {
-    setTopSubjects([]);
-    setBottomSubjects([]);
+    setTopCategories([]);
+    setBottomCategories([]);
     setBreadthCategories([]);
     setDepthCategories([]);
     setBreadthSentences([]);
@@ -155,32 +155,32 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
   }, []);
 
   // Helper function to add subject to recommended T-shape
-  const addSubjectToRecommendedTShape = useCallback((subject: Subject, position: 'top' | 'bottom') => {
+  const addCategoryToRecommendedTShape = useCallback((subject: SelectedCategory, position: 'top' | 'bottom') => {
     if (position === 'top') {
-      setRecommendedTopSubjects(prev => [...prev, subject]);
+      setRecommendedTopCategories(prev => [...prev, subject]);
     } else {
-      setRecommendedBottomSubjects(prev => [...prev, subject]);
+      setRecommendedBottomCategories(prev => [...prev, subject]);
     }
   }, []);
 
   // Helper function to remove subject from recommended T-shape
-  const removeSubjectFromRecommendedTShape = useCallback((subjectId: number, position: 'top' | 'bottom') => {
+  const removeCategoryFromRecommendedTShape = useCallback((subjectId: number, position: 'top' | 'bottom') => {
     if (position === 'top') {
-      setRecommendedTopSubjects(prev => prev.filter(s => s.id !== subjectId));
+      setRecommendedTopCategories(prev => prev.filter(s => s.id !== subjectId));
     } else {
-      setRecommendedBottomSubjects(prev => prev.filter(s => s.id !== subjectId));
+      setRecommendedBottomCategories(prev => prev.filter(s => s.id !== subjectId));
     }
   }, []);
 
   // Helper function to get all recommended T-shape subjects
-  const getAllRecommendedTShapeSubjects = useCallback(() => {
-    return [...recommendedTopSubjects, ...recommendedBottomSubjects];
-  }, [recommendedTopSubjects, recommendedBottomSubjects]);
+  const getAllRecommendedTShapeCategories = useCallback(() => {
+    return [...recommendedTopCategories, ...recommendedBottomCategories];
+  }, [recommendedTopCategories, recommendedBottomCategories]);
 
   // Helper function to clear recommended T-shape
   const clearRecommendedTShape = useCallback(() => {
-    setRecommendedTopSubjects([]);
-    setRecommendedBottomSubjects([]);
+    setRecommendedTopCategories([]);
+    setRecommendedBottomCategories([]);
     setRecommendedTshapeAnalysis(null);
   }, []);
 
@@ -194,16 +194,16 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     setRecommendedTshapeAnalysis,
     
     // T-Shape Subjects
-    topSubjects,
-    bottomSubjects,
-    setTopSubjects,
-    setBottomSubjects,
+    topCategories: topCategories,
+    bottomCategories: bottomCategories,
+    setTopCategories: setTopCategories,
+    setBottomCategories: setBottomCategories,
     
     // Recommended T-Shape Subjects
-    recommendedTopSubjects,
-    recommendedBottomSubjects,
-    setRecommendedTopSubjects,
-    setRecommendedBottomSubjects,
+    recommendedTopCategories: recommendedTopCategories,
+    recommendedBottomCategories: recommendedBottomCategories,
+    setRecommendedTopCategories: setRecommendedTopCategories,
+    setRecommendedBottomCategories: setRecommendedBottomCategories,
     
     // Categories
     breadthCategories,
@@ -232,15 +232,15 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     setOriginalSubjects,
     
     // Helper functions
-    addSubjectToTShape,
-    removeSubjectFromTShape,
-    getAllTShapeSubjects,
+    addCategoryToTShape,
+    removeCategoryFromTShape,
+    getAllTShapeCategories,
     clearTShape,
     
     // Recommended T-shape helper functions
-    addSubjectToRecommendedTShape,
-    removeSubjectFromRecommendedTShape,
-    getAllRecommendedTShapeSubjects,
+    addCategoryToRecommendedTShape,
+    removeCategoryFromRecommendedTShape,
+    getAllRecommendedTShapeCategories,
     clearRecommendedTShape,
   };
 

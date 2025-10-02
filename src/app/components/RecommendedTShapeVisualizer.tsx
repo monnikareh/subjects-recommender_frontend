@@ -1,22 +1,18 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { Subject } from "@/types/t-shape";
+import { useState, useEffect } from 'react';
+import { SelectedCategory } from "@/types/t-shape";
 import { useTShape } from '@/contexts/TShapeContext';
 
-interface RecommendedTShapeVisualizerProps {
-  showCompleteButton?: boolean;
-}
-
-export default function RecommendedTShapeVisualizer({ showCompleteButton = true }: RecommendedTShapeVisualizerProps) {
+export default function RecommendedTShapeVisualizer() {
   const {
     recommendedTshapeAnalysis,
-    recommendedTopSubjects,
-    recommendedBottomSubjects,
-    setRecommendedTopSubjects,
-    setRecommendedBottomSubjects,
-    addSubjectToRecommendedTShape,
-    removeSubjectFromRecommendedTShape
+    recommendedTopCategories,
+    recommendedBottomCategories,
+    setRecommendedTopCategories,
+    setRecommendedBottomCategories,
+    addCategoryToRecommendedTShape,
+    removeCategoryFromRecommendedTShape
   } = useTShape();
 
   const [draggedCategory, setDraggedCategory] = useState<string | null>(null);
@@ -41,12 +37,12 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
         console.log('Categories to process:', categories);
         
         // Convert categories to subjects for T-shape display
-        const topSubjectsFromAnalysis: Subject[] = [];
-        const bottomSubjectsFromAnalysis: Subject[] = [];
+        const topSubjectsFromAnalysis: SelectedCategory[] = [];
+        const bottomSubjectsFromAnalysis: SelectedCategory[] = [];
         
         categories.forEach((category: { name: string; credits: number; is_depth: boolean }, index: number) => {
           console.log('Processing category:', category);
-          const subject: Subject = {
+          const subject: SelectedCategory = {
             id: Date.now() + index,
             name: category.name,
             category: category.name,
@@ -65,8 +61,8 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
         console.log('RecommendedTShapeVisualizer: Generated subjects', { topSubjectsFromAnalysis, bottomSubjectsFromAnalysis });
         
         // Update the T-shape with analysis data
-        setRecommendedTopSubjects(topSubjectsFromAnalysis);
-        setRecommendedBottomSubjects(bottomSubjectsFromAnalysis);
+        setRecommendedTopCategories(topSubjectsFromAnalysis);
+        setRecommendedBottomCategories(bottomSubjectsFromAnalysis);
         
         console.log('RecommendedTShapeVisualizer: State updated with analysis data');
       } else {
@@ -75,13 +71,13 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
         console.log('Depth categories:', recommendedTshapeAnalysis.depth_categories);
         console.log('Breadth categories:', recommendedTshapeAnalysis.breadth_categories);
         
-        const topSubjectsFromAnalysis: Subject[] = [];
-        const bottomSubjectsFromAnalysis: Subject[] = [];
+        const topSubjectsFromAnalysis: SelectedCategory[] = [];
+        const bottomSubjectsFromAnalysis: SelectedCategory[] = [];
         
         // Process breadth categories
         if (recommendedTshapeAnalysis.breadth_categories && Array.isArray(recommendedTshapeAnalysis.breadth_categories)) {
           recommendedTshapeAnalysis.breadth_categories.forEach((categoryName: string, index: number) => {
-            const subject: Subject = {
+            const subject: SelectedCategory = {
               id: Date.now() + index + 1000, // Use different ID range
               name: categoryName,
               category: categoryName,
@@ -95,7 +91,7 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
         // Process depth categories
         if (recommendedTshapeAnalysis.depth_categories && Array.isArray(recommendedTshapeAnalysis.depth_categories)) {
           recommendedTshapeAnalysis.depth_categories.forEach((categoryName: string, index: number) => {
-            const subject: Subject = {
+            const subject: SelectedCategory = {
               id: Date.now() + index + 2000, // Use different ID range
               name: categoryName,
               category: categoryName,
@@ -109,16 +105,16 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
         console.log('Fallback: Generated subjects', { topSubjectsFromAnalysis, bottomSubjectsFromAnalysis });
         
         // Update the T-shape with fallback data
-        setRecommendedTopSubjects(topSubjectsFromAnalysis);
-        setRecommendedBottomSubjects(bottomSubjectsFromAnalysis);
+        setRecommendedTopCategories(topSubjectsFromAnalysis);
+        setRecommendedBottomCategories(bottomSubjectsFromAnalysis);
       }
     } else {
       console.log('No recommendedTshapeAnalysis, clearing subjects');
       // If no analysis data, clear T-shape
-      setRecommendedTopSubjects([]);
-      setRecommendedBottomSubjects([]);
+      setRecommendedTopCategories([]);
+      setRecommendedBottomCategories([]);
     }
-  }, [recommendedTshapeAnalysis, setRecommendedTopSubjects, setRecommendedBottomSubjects]);
+  }, [recommendedTshapeAnalysis, setRecommendedTopCategories, setRecommendedBottomCategories]);
 
   const handleCategoryDragStart = (category: string) => {
     setDraggedCategory(category);
@@ -133,7 +129,7 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
     if (!draggedCategory) return;
 
     // Check if category already exists in the target position
-    const targetSubjects = position === 'top' ? recommendedTopSubjects : recommendedBottomSubjects;
+    const targetSubjects = position === 'top' ? recommendedTopCategories : recommendedBottomCategories;
     const categoryExists = targetSubjects.some(subject => subject.category === draggedCategory);
     
     if (categoryExists) {
@@ -153,7 +149,7 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
     const creditMultiplier = 1 - (distanceFromCenter / maxDistance);
     const credits = Math.max(1, Math.round(6 * creditMultiplier));
 
-    const newSubject: Subject = {
+    const newSubject: SelectedCategory = {
       id: Date.now(),
       name: draggedCategory,
       category: draggedCategory,
@@ -163,17 +159,12 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
       y: y / rect.height * 100
     };
 
-    addSubjectToRecommendedTShape(newSubject, position);
+    addCategoryToRecommendedTShape(newSubject, position);
     setDraggedCategory(null);
   };
 
   const removeSubject = (subjectId: number, position: 'top' | 'bottom') => {
-    removeSubjectFromRecommendedTShape(subjectId, position);
-  };
-
-  const handleComplete = () => {
-    // Categories are automatically updated via context
-    // No need to call onUpdate as context handles state management
+    removeCategoryFromRecommendedTShape(subjectId, position);
   };
 
   return (
@@ -199,10 +190,10 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
                 <p className="text-sm text-purple-600 mt-1">Recommended broad knowledge areas</p>
               </div>
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-purple-300 scrollbar-track-purple-100 px-2">
-                {recommendedTopSubjects.length === 0 ? (
+                {recommendedTopCategories.length === 0 ? (
                   <div className="text-purple-600 text-sm italic">No breadth subjects yet</div>
                 ) : (
-                  recommendedTopSubjects.map((subject) => {
+                  recommendedTopCategories.map((subject) => {
                     const width = Math.max(100, Math.min(180, subject.credits * 18));
                     return (
                       <div
@@ -237,10 +228,10 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
                   <p className="text-sm text-orange-600 mt-1">Specialization</p>
                 </div>
                 <div className="flex flex-col gap-2 justify-start items-center h-full">
-                  {recommendedBottomSubjects.length === 0 ? (
+                  {recommendedBottomCategories.length === 0 ? (
                     <div className="text-orange-600 text-sm italic">No depth subjects yet</div>
                   ) : (
-                    recommendedBottomSubjects.map((subject) => {
+                    recommendedBottomCategories.map((subject) => {
                       // Calculate width based on credits (more credits = wider)
                       const width = Math.max(80, Math.min(150, subject.credits * 15));
                       return (
@@ -367,18 +358,6 @@ export default function RecommendedTShapeVisualizer({ showCompleteButton = true 
               </div>
             </div>
           )}
-        </div>
-      )}
-
-      {/* Complete Button */}
-      {showCompleteButton && (
-        <div className="text-center">
-          <button
-            onClick={handleComplete}
-            className="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors"
-          >
-            Complete Recommended T-Shape
-          </button>
         </div>
       )}
     </div>

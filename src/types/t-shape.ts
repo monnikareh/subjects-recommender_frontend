@@ -5,7 +5,7 @@ export interface Category {
     is_depth: boolean;    // whether it belongs to depth
 }
 
-export interface Subject {
+export interface SelectedCategory {
     id?: number;
     name: string;
     description?: string;
