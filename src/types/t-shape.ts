@@ -1,28 +1,28 @@
-export interface Category {
+export type Category = {
     name: string;
     percentage: number;   // fraction like 0.40 (40%)
     credits: number;      // number of credits in this category
     is_depth: boolean;    // whether it belongs to depth
 }
 
-export interface SelectedCategory {
+export type SelectedCategory = {
     id?: number;
     name: string;
     description?: string;
-    credits: number;
+    // credits: number;
     category: string;
     position?: 'top' | 'bottom';
     x?: number;
     y?: number;
 }
 
-export interface RequestSubject {
+export type RequestSubject = {
     name: string;
     description: string;
     credits: number;
 }
 
-export interface TShape {
+export type TShape = {
     depth: number;                       // e.g., 0.75
     breadth: number;                     // e.g., 3
     depth_categories: string[];          // ["algorithms", "programming"]
@@ -36,4 +36,15 @@ export interface TShape {
     database_courses_used: number;
     original_subjects?: RequestSubject[]; // Original subjects with course codes for completed_courses
     category_target_texts?: Record<string, string>;
+}
+
+export type RoleCategory = {
+    name: string;
+    description: string;
+}
+
+export type RoleTemplate = {
+    role: string;
+    depth_categories: RoleCategory[];
+    breadth_categories: RoleCategory[];
 }
