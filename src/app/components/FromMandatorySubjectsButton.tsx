@@ -1,0 +1,183 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import {RequestSubject} from "@/types/t-shape";
+
+type Props = {
+    analyzeTShapeFromSubjects: (subjectsToAnalyze: RequestSubject[]) => Promise<void>;
+    setSubjects: (subjects: RequestSubject[]) => void;
+};
+
+export default function FromMandatorySubjectsButton({
+                                                        setSubjects = () => {},
+                                                        analyzeTShapeFromSubjects = async () => {},
+                                                    }: Props) {
+    const [modalOpen, setModalOpen] = useState(false);
+    const [pastedText, setPastedText] = useState("");
+    const isPopupRef = useRef<Window | null>(null);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+    useEffect(() => {
+        return () => {
+            try {
+                if (isPopupRef.current && !isPopupRef.current.closed) {
+                    isPopupRef.current.close();
+                }
+            } catch {}
+        };
+    }, []);
+
+    const openModal = () => {
+        setPastedText("");
+        setModalOpen(true);
+        setTimeout(() => textareaRef.current?.focus(), 50);
+    };
+
+    const closeModal = () => {
+        setModalOpen(false);
+        try {
+            if (isPopupRef.current && !isPopupRef.current.closed) {
+                isPopupRef.current.close();
+            }
+        } catch {}
+    };
+
+    const openIsPopup = () => {
+        const width = 900;
+        const height = 700;
+        const left = window.screenX + Math.floor((window.innerWidth - width) / 2);
+        const top = window.screenY + Math.floor((window.innerHeight - height) / 2);
+        const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`;
+        const win = window.open(
+            "https://is.muni.cz/auth/student/moje_kontrola_studia",
+            "isMuniLogin",
+            features
+        );
+        if (!win) {
+            alert("Popup blocked — please allow popups for this site.");
+            return;
+        }
+        isPopupRef.current = win;
+        try {
+            win.focus();
+        } catch {}
+    };
+
+    function parseISContent(raw: string): RequestSubject[] {
+        const result: RequestSubject[] = [];
+        const lines = raw.split("\n");
+
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+
+            const tokens = trimmed.split(/\s+/);
+            if (tokens.length < 3) continue;
+
+            const courseCode = tokens[1];
+
+            const creditMatches = [...trimmed.matchAll(/\((\d+)\s*(kr\.|credit\(s\))\)/g)];
+            if (!creditMatches.length) continue;
+
+            const totalCredits = creditMatches.reduce((sum, m) => sum + parseInt(m[1], 10), 0);
+
+            // extract name: everything between code and first "(" before credit(s)
+            const nameMatch = trimmed.match(new RegExp(`${courseCode}\\s+(.*)\\s+\\(${creditMatches[0][1]}\\s*(kr\\.|credit\\(s\\))\\)`));
+            let courseName = nameMatch ? nameMatch[1] : "";
+
+            // remove trailing abbreviations like zk, k, z
+            courseName = courseName.replace(/\s+(zk|k|z)$/i, "").trim();
+            result.push({ name: `${courseCode} ${courseName}`, credits: totalCredits });
+            }
+        return result;
+    }
+
+    const handleSubmit = async () => {
+        const courses: RequestSubject[] = parseISContent(pastedText);
+        console.log("Pasted IS content (parsed):", courses);
+        await analyzeTShapeFromSubjects(courses);
+        setSubjects(courses);
+        closeModal();
+    };
+
+
+    const handleClear = () => setPastedText("");
+
+    return (
+        <>
+            <button
+                onClick={openModal}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+            >
+                🚀 From Mandatory Subjects
+            </button>
+
+            {modalOpen && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="IS helper"
+                    className="fixed inset-0 flex items-center justify-center z-50 bg-black/50 p-4"
+                    onMouseDown={(e) => {
+                        if (e.target === e.currentTarget) closeModal();
+                    }}
+                >
+                    <div className="w-full max-w-4xl max-h-[90vh] overflow-auto bg-white rounded-xl p-6 shadow-xl">
+                        <div className="flex justify-between gap-3">
+                            <div>
+                                <h2 className="text-lg text-gray-700 font-semibold">Paste IS study output</h2>
+                                <p className="mt-1 text-gray-700">
+                                    Click <strong>Open IS MUNI</strong> to open the IS page in a small popup.
+                                    Copy the content you want, then paste it here and click <strong>Submit</strong>.
+                                </p>
+                            </div>
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={openIsPopup}
+                                    className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
+                                >
+                                    Open IS MUNI
+                                </button>
+                                <button
+                                    onClick={closeModal}
+                                    className="bg-gray-500 hover:bg-gray-600 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea
+                            ref={textareaRef}
+                            value={pastedText}
+                            onChange={(e) => setPastedText(e.target.value)}
+                            placeholder="Paste the copied study plan here..."
+                            className="w-full h-80 mt-4 text-gray-700 p-3 border border-gray-300 rounded-lg font-mono text-sm resize-vertical focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+
+                        <div className="flex justify-end gap-2 mt-3">
+                            <button
+                                onClick={handleClear}
+                                className="bg-gray-400 hover:bg-gray-500 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
+                            >
+                                Clear
+                            </button>
+                            <button
+                                onClick={handleSubmit}
+                                className="bg-green-500 hover:bg-green-600 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
+                            >
+                                Submit
+                            </button>
+                        </div>
+
+                        <p className="mt-3 text-gray-500 text-sm">
+                            Tip: press <kbd className="px-1 py-0.5 bg-gray-200 rounded">Ctrl</kbd>+
+                            <kbd className="px-1 py-0.5 bg-gray-200 rounded">V</kbd> (or <kbd className="px-1 py-0.5 bg-gray-200 rounded">Cmd</kbd>+
+                            <kbd className="px-1 py-0.5 bg-gray-200 rounded">V</kbd>) to paste. Submit logs the text and updates subjects state.
+                        </p>
+                    </div>
+                </div>
+            )}
+        </>
+    );
+}

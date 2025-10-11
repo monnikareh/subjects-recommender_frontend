@@ -1,40 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { API_CONFIG, TSHAPE_CONFIG } from '@/config/api';
-
-// Define the types based on the FastAPI models
-interface SubjectData {
-  name: string;
-  description?: string;
-  credits: number;
-}
-
-interface TShapeRequest {
-  subjects: SubjectData[];
-  faculty_filter?: string;
-  min_percentage?: number;
-}
-
-interface CategoryInfo {
-  name: string;
-  percentage: number;
-  credits: number;
-  is_depth: boolean;
-}
-
-interface TShapeResponse {
-  depth: number;
-  breadth: number;
-  depth_categories: string[];
-  breadth_categories: string[];
-  category_percentages: Record<string, number>;
-  all_categories: CategoryInfo[];
-  threshold_used: number;
-  matched_subjects: number;
-  unmatched_subjects: number;
-  total_subjects: number;
-  total_credits: number;
-  database_courses_used: number;
-}
+import { TShapeRequest } from '@/types/t-shape';
 
 export async function POST(request: NextRequest) {
   try {

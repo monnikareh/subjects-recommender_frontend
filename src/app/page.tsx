@@ -8,6 +8,7 @@ import RecommendationForm from './components/RecommendationForm';
 import TemplateSelector from './components/TemplateSelector';
 import { RequestSubject, TShape, RoleTemplate } from '@/types/t-shape';
 import { useTShape } from '@/contexts/TShapeContext';
+import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 
 export default function Home() {
     const {
@@ -92,6 +93,8 @@ export default function Home() {
         }
     };
 
+
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
             <div className="mx-6 px-4 py-8">
@@ -116,17 +119,7 @@ export default function Home() {
                         >
                             📄 From Syllabus
                         </button>
-                        <button
-                            onClick={() => {
-                                clearTShape();
-                                clearRecommendedTShape();
-                                setSubjects([]);
-                                setRecommendations(null);
-                            }}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-                        >
-                            🚀 From Study Plan
-                        </button>
+                        <FromMandatorySubjectsButton setSubjects={setSubjects} analyzeTShapeFromSubjects={analyzeTShapeFromSubjects} />
                         <button
                             onClick={() => setIsTemplateModalOpen(true)}
                             className="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"

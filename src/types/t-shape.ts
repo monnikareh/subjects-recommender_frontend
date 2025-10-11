@@ -18,8 +18,36 @@ export type SelectedCategory = {
 
 export type RequestSubject = {
     name: string;
-    description: string;
+    description?: string;
     credits: number;
+}
+
+export type TShapeRequest = {
+    subjects: RequestSubject[];
+    faculty_filter?: string;
+    min_percentage?: number;
+}
+
+interface CategoryInfo {
+    name: string;
+    percentage: number;
+    credits: number;
+    is_depth: boolean;
+}
+
+export type TShapeResponse = {
+    depth: number;
+    breadth: number;
+    depth_categories: string[];
+    breadth_categories: string[];
+    category_percentages: Record<string, number>;
+    all_categories: CategoryInfo[];
+    threshold_used: number;
+    matched_subjects: number;
+    unmatched_subjects: number;
+    total_subjects: number;
+    total_credits: number;
+    database_courses_used: number;
 }
 
 export type TShape = {
@@ -48,3 +76,5 @@ export type RoleTemplate = {
     depth_categories: RoleCategory[];
     breadth_categories: RoleCategory[];
 }
+
+
