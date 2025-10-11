@@ -5,7 +5,8 @@ import TShapeVisualizer from './components/TShapeVisualizer';
 import RecommendedTShapeVisualizer from './components/RecommendedTShapeVisualizer';
 import FileUpload from './components/FileUpload';
 import RecommendationForm from './components/RecommendationForm';
-import { RequestSubject, SelectedCategory, TShape } from '@/types/t-shape';
+import TemplateSelector from './components/TemplateSelector';
+import { RequestSubject, TShape, RoleTemplate } from '@/types/t-shape';
 import { useTShape } from '@/contexts/TShapeContext';
 
 export default function Home() {
@@ -15,7 +16,8 @@ export default function Home() {
         setOriginalSubjects,
         clearTShape,
         recommendedTshapeAnalysis,
-        clearRecommendedTShape
+        clearRecommendedTShape,
+        loadTemplate
     } = useTShape();
 
     const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -24,10 +26,20 @@ export default function Home() {
     const [recommendations, setRecommendations] = useState<any>(null);
     const [showInstructions, setShowInstructions] = useState(false);
     const [showUpload, setShowUpload] = useState(false);
+    const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
 
     const handleRecommendationsGenerated = useCallback((recommendations: any) => {
         setRecommendations(recommendations);
     }, []);
+
+    const handleTemplateSelect = (template: RoleTemplate) => {
+        clearTShape();
+        clearRecommendedTShape();
+        setSubjects([]);
+        setRecommendations(null);
+        loadTemplate(template);
+        setIsTemplateModalOpen(false);
+    };
 
     const analyzeTShapeFromSubjects = async (subjectsToAnalyze: RequestSubject[]) => {
         try {
@@ -116,19 +128,7 @@ export default function Home() {
                             🚀 From Study Plan
                         </button>
                         <button
-                            onClick={() => {
-                                clearTShape();
-                                clearRecommendedTShape();
-                                setSubjects([]);
-                                setRecommendations(null);
-                                const sampleSubjects = [
-                                    { name: 'Data Structures', description: 'Fundamental data structures', credits: 6 },
-                                    { name: 'Algorithms', description: 'Algorithm design and analysis', credits: 6 },
-                                    { name: 'Database Systems', description: 'Database design and management', credits: 4 },
-                                    { name: 'Software Engineering', description: 'Software development practices', credits: 4 },
-                                ];
-                                setSubjects(sampleSubjects);
-                            }}
+                            onClick={() => setIsTemplateModalOpen(true)}
                             className="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
                         >
                             📚 From Template
@@ -230,6 +230,13 @@ export default function Home() {
                     </div>
                 </div>
             </div>
+
+            {/* Template Selector Modal */}
+            <TemplateSelector
+                isOpen={isTemplateModalOpen}
+                onClose={() => setIsTemplateModalOpen(false)}
+                onTemplateSelect={handleTemplateSelect}
+            />
         </div>
     );
 }

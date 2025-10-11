@@ -195,6 +195,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     setRecommendations(null);
   };
 
+
   return (
     <div className="space-y-6">
       {/* Current T-Shape Categories and Sentences */}
@@ -285,20 +286,21 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Study Type
             </label>
-              <select
-                  value={formData.study_type}
-                  onChange={(e) => setFormData(prev => ({ ...prev, study_type: e.target.value }))}
-                  className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                  {/* Empty option for "no study type" */}
-                  <option value="">-- None --</option>
-
-                  {studyTypes.map(type => (
-                      <option key={type} value={type}>
-                          {type}
-                      </option>
-                  ))}
-              </select>
+            <select
+              value={formData.study_type}
+              onChange={(e) => {
+                const selectedStudyType = e.target.value;
+                setFormData(prev => ({ ...prev, study_type: selectedStudyType }));
+              }}
+              className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">-- None --</option>
+              {studyTypes.map(type => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -307,9 +309,13 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             </label>
             <select
               value={formData.faculty}
-              onChange={(e) => setFormData(prev => ({ ...prev, faculty: e.target.value }))}
+              onChange={(e) => {
+                const selectedFaculty = e.target.value;
+                setFormData(prev => ({ ...prev, faculty: selectedFaculty }));
+              }}
               className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
+              <option value="">-- Select Faculty --</option>
               {faculties.map(faculty => (
                 <option key={faculty.value} value={faculty.value}>{faculty.label}</option>
               ))}

@@ -27,14 +27,12 @@ export default function TShapeVisualizer() {
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
   const [draggedCategory, setDraggedCategory] = useState<string | null>(null);
   const [selectedCategoryFromAPI, setSelectedCategoryFromAPI] = useState('');
-  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
   const [customCategories, setCustomCategories] = useState<string[]>([]);
 
 
     console.log('TShapeVisualizer render with tshapeAnalysis:', tshapeAnalysis);
 
   const fetchCategories = useCallback(async () => {
-    setIsLoadingCategories(true);
     try {
       const queryParams = new URLSearchParams();
       if (facultyFilter && facultyFilter !== 'all') {
@@ -51,8 +49,6 @@ export default function TShapeVisualizer() {
       }
     } catch (error) {
       console.error('Error fetching categories:', error);
-    } finally {
-      setIsLoadingCategories(false);
     }
   }, [facultyFilter]);
 
@@ -77,8 +73,7 @@ export default function TShapeVisualizer() {
         const subject: SelectedCategory = {
           id: Date.now() + index,
           name: category.name,
-          category: category.name,
-          credits: category.credits
+          category: category.name
         };
 
         if (category.name != "Uncategorized" && category.is_depth) {
@@ -118,8 +113,7 @@ export default function TShapeVisualizer() {
     const newSubject: SelectedCategory = {
       id: Date.now(),
       name: category,
-      category: category,
-      credits: 3
+      category: category
     };
 
     addCategoryToTShape(newSubject, position);
@@ -165,7 +159,6 @@ export default function TShapeVisualizer() {
       id: Date.now(),
       name: draggedCategory,
       category: draggedCategory,
-      credits,
       position,
       x: x / rect.width * 100,
       y: y / rect.height * 100
@@ -202,6 +195,7 @@ export default function TShapeVisualizer() {
     }
   };
 
+
   // Update categories in context whenever T-shape changes
   useEffect(() => {
     console.log('TShapeVisualizer: Current state', { topSubjects: topCategories, bottomSubjects: bottomCategories, availableCategories });
@@ -217,8 +211,10 @@ export default function TShapeVisualizer() {
     
     // Process breadth categories
     newBreadthCategories.forEach((category) => {
-      if (customCategories.includes(category)) {
-        newBreadthSentences.push(category);
+      if (customCategories.includes(category) || category.startsWith('TEMPLATE_')) {
+        // Remove TEMPLATE_ prefix if present
+        const cleanCategory = category.startsWith('TEMPLATE_') ? category.substring(9) : category;
+        newBreadthSentences.push(cleanCategory);
       } else {
         newRegularBreadthCategories.push(category);
       }
@@ -226,8 +222,10 @@ export default function TShapeVisualizer() {
     
     // Process depth categories
     newDepthCategories.forEach((category) => {
-      if (customCategories.includes(category)) {
-        newDepthSentences.push(category);
+      if (customCategories.includes(category) || category.startsWith('TEMPLATE_')) {
+        // Remove TEMPLATE_ prefix if present
+        const cleanCategory = category.startsWith('TEMPLATE_') ? category.substring(9) : category;
+        newDepthSentences.push(cleanCategory);
       } else {
         newRegularDepthCategories.push(category);
       }
@@ -261,16 +259,13 @@ export default function TShapeVisualizer() {
               </div>
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
                 {topCategories.map((subject) => {
-                  const width = Math.max(100, Math.min(180, subject.credits * 18));
                   const isCustomCategory = customCategories.includes(subject.category);
                   return (
                     <div
                       key={subject.id}
                       className="bg-blue-500 text-white px-4 py-3 rounded-lg text-sm relative group shadow-sm transition-all flex-shrink-0"
-                      style={{ minWidth: `${width}px` }}
                     >
                       <div className="font-medium truncate">{subject.name}</div>
-                      <div className="text-blue-100 text-xs">{subject.credits}cr</div>
                         {/* 🔹 Input for extra target text - only for regular categories */}
                         {!isCustomCategory && (
                           <input
@@ -309,16 +304,13 @@ export default function TShapeVisualizer() {
                 <div className="flex flex-col gap-2 justify-start items-center h-full">
                   {bottomCategories.map((subject) => {
                     // Calculate width based on credits (more credits = wider)
-                    const width = Math.max(80, Math.min(150, subject.credits * 15));
                     const isCustomCategory = customCategories.includes(subject.category);
                     return (
                       <div
                         key={subject.id}
                         className="bg-green-500 text-white px-3 py-2 rounded-lg text-sm relative group shadow-sm hover:shadow-md transition-all"
-                        style={{ minWidth: `${width}px` }}
                       >
                         <div className="font-medium truncate">{subject.name}</div>
-                        <div className="text-green-100 text-xs">{subject.credits}cr</div>
                           {/* 🔹 Input for extra target text - only for regular categories */}
                           {!isCustomCategory && (
                             <input
@@ -554,6 +546,7 @@ export default function TShapeVisualizer() {
           )}
         </div>
       )}
+
     </div>
   );
 }

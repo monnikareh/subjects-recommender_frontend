@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { TShape, SelectedCategory, RequestSubject } from '@/types/t-shape';
+import { TShape, SelectedCategory, RequestSubject, RoleTemplate } from '@/types/t-shape';
 
 interface TShapeContextType {
   // T-Shape Analysis Data
@@ -55,6 +55,9 @@ interface TShapeContextType {
   removeCategoryFromTShape: (subjectId: number, position: 'top' | 'bottom') => void;
   getAllTShapeCategories: () => SelectedCategory[];
   clearTShape: () => void;
+  
+  // Template loading functions
+  loadTemplate: (template: RoleTemplate) => void;
   
   // Recommended T-shape helper functions
   addCategoryToRecommendedTShape: (subject: SelectedCategory, position: 'top' | 'bottom') => void;
@@ -184,6 +187,101 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     setRecommendedTshapeAnalysis(null);
   }, []);
 
+  // Helper function to load template into T-shape
+  const loadTemplate = useCallback((template: RoleTemplate) => {
+    // Clear existing T-shape
+    setTopCategories([]);
+    setBottomCategories([]);
+    setBreadthCategories([]);
+    setDepthCategories([]);
+    setBreadthSentences([]);
+    setDepthSentences([]);
+    setCategoryTargetTexts({});
+    
+    // Check if this is a template with database categories (like "developer", "software engineer")
+    const hasDatabaseCategories = template.role === 'developer' || template.role === 'software engineer';
+    
+    if (hasDatabaseCategories) {
+      // For templates with database categories, use the existing logic
+      // Convert depth categories to SelectedCategory objects
+      const depthCategories: SelectedCategory[] = template.depth_categories.map((category, index) => ({
+        id: Date.now() + index,
+        name: category.name,
+        category: category.name,
+        position: 'bottom' as const
+      }));
+      
+      // Convert breadth categories to SelectedCategory objects
+      const breadthCategories: SelectedCategory[] = template.breadth_categories.map((category, index) => ({
+        id: Date.now() + template.depth_categories.length + index,
+        name: category.name,
+        category: category.name,
+        position: 'top' as const
+      }));
+      
+      // Set the categories in the T-shape
+      setTopCategories(breadthCategories);
+      setBottomCategories(depthCategories);
+      
+      // Set the category names for the form
+      setBreadthCategories(template.breadth_categories.map(cat => cat.name));
+      setDepthCategories(template.depth_categories.map(cat => cat.name));
+      
+      // Set the descriptions as target texts for each category
+      const targetTexts: Record<string, string> = {};
+      
+      // Add depth category descriptions as target texts
+      template.depth_categories.forEach(category => {
+        targetTexts[category.name] = category.description;
+      });
+      
+      // Add breadth category descriptions as target texts
+      template.breadth_categories.forEach(category => {
+        targetTexts[category.name] = category.description;
+      });
+      
+      setCategoryTargetTexts(targetTexts);
+    } else {
+      // For other templates, treat as custom categories (sentences)
+      // Convert depth categories to custom sentences
+      const depthSentences = template.depth_categories.map(category => 
+        `${category.name}: ${category.description}`
+      );
+      
+      // Convert breadth categories to custom sentences
+      const breadthSentences = template.breadth_categories.map(category => 
+        `${category.name}: ${category.description}`
+      );
+      
+      // Set as sentences (custom categories) - this will be sent as breadth_sentences and depth_sentences
+      setBreadthSentences(breadthSentences);
+      setDepthSentences(depthSentences);
+      
+      // Keep breadthCategories and depthCategories empty for non-database templates
+      setBreadthCategories([]);
+      setDepthCategories([]);
+      
+      // Create custom SelectedCategory objects for visualization with a special marker
+      const customDepthCategories: SelectedCategory[] = template.depth_categories.map((category, index) => ({
+        id: Date.now() + index,
+        name: `${category.name}: ${category.description}`,
+        category: `TEMPLATE_${category.name}: ${category.description}`,
+        position: 'bottom' as const
+      }));
+      
+      const customBreadthCategories: SelectedCategory[] = template.breadth_categories.map((category, index) => ({
+        id: Date.now() + template.depth_categories.length + index,
+        name: `${category.name}: ${category.description}`,
+        category: `TEMPLATE_${category.name}: ${category.description}`,
+        position: 'top' as const
+      }));
+      
+      // Set the custom categories in the T-shape
+      setTopCategories(customBreadthCategories);
+      setBottomCategories(customDepthCategories);
+    }
+  }, []);
+
   const value: TShapeContextType = {
     // T-Shape Analysis Data
     tshapeAnalysis,
@@ -236,6 +334,9 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     removeCategoryFromTShape,
     getAllTShapeCategories,
     clearTShape,
+    
+    // Template loading functions
+    loadTemplate,
     
     // Recommended T-shape helper functions
     addCategoryToRecommendedTShape,
