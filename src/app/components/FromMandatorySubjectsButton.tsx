@@ -128,37 +128,47 @@ export default function FromMandatorySubjectsButton({
                         if (e.target === e.currentTarget) closeModal();
                     }}
                 >
-                    <div className="w-full max-w-4xl max-h-[90vh] overflow-auto bg-white rounded-xl p-6 shadow-xl">
+                    <div className="relative w-full max-w-4xl max-h-[90vh] overflow-auto bg-white rounded-xl p-6 shadow-xl">
+                        {/* Close button — now positioned relative to the container and visible */}
+                        <button
+                            onClick={closeModal}
+                            aria-label="Close modal"
+                            className="absolute top-4 right-4 z-30 text-gray-600 hover:text-gray-900 transition-colors bg-white hover:bg-gray-100 border border-gray-200 rounded-full w-9 h-9 flex items-center justify-center shadow-sm"
+                        >
+                            <span className="text-lg leading-none">×</span>
+                        </button>
                         <div className="flex justify-between gap-3">
                             <div>
-                                <h2 className="text-lg text-gray-700 font-semibold">Paste IS study output</h2>
+                                <h2 className="text-lg text-gray-700 font-semibold">Paste yours mandatory subjects</h2>
                                 <p className="mt-1 text-gray-700">
-                                    Click <strong>Open IS MUNI</strong> to open the IS page in a small popup.
-                                    Copy the content you want, then paste it here and click <strong>Submit</strong>.
+                                    Click <strong>Open IS MUNI</strong> to open the IS page. Click on <strong>Check studies</strong> (Zkontrolovat studium)
+                                    Copy the mandatory courses, paste it here and click <strong>Submit</strong>.
                                 </p>
                             </div>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={openIsPopup}
-                                    className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
-                                >
-                                    Open IS MUNI
-                                </button>
-                                <button
-                                    onClick={closeModal}
-                                    className="bg-gray-500 hover:bg-gray-600 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
-                                >
-                                    Close
-                                </button>
-                            </div>
+
                         </div>
+
+                        <button
+                            onClick={openIsPopup}
+                            className="bg-slate-500 hover:bg-blue-700 text-white  rounded-md px-3 py-1.5 font-medium transition-colors"
+                        >
+                            Open IS MUNI
+                        </button>
 
                         <textarea
                             ref={textareaRef}
                             value={pastedText}
                             onChange={(e) => setPastedText(e.target.value)}
-                            placeholder="Paste the copied study plan here..."
-                            className="w-full h-80 mt-4 text-gray-700 p-3 border border-gray-300 rounded-lg font-mono text-sm resize-vertical focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            placeholder={`Paste in this format:
+                                o MV013  Statistics for Computer Science zk (5 kr.)
+                                o PA017  Information Systems Management zk (4 kr.)
+                                o PA152  Efficient Use of Database Systems zk (5 kr.)
+                                o PA179  Project Management zk (4 kr.)
+                                o PV079  Applied Cryptography zk (6 kr.)
+                                o PV206  Communication and Soft Skills zk (6 kr.)
+                                o SA100  Internship - Management k (16 kr.)
+                                ? SDIPR  Diplomová práce z (10 kr.); z (10 kr.) (celkem: 10 kr.) [ pož. ukončení: z, kredity: 20 ]`}
+                            className="w-full h-80 mt-4 text-gray-700 p-3 border border-gray-300 rounded-lg font-mono text-sm resize-vertical focus:outline-none focus:ring-1 focus:ring-blue-700"
                         />
 
                         <div className="flex justify-end gap-2 mt-3">
@@ -170,7 +180,7 @@ export default function FromMandatorySubjectsButton({
                             </button>
                             <button
                                 onClick={handleSubmit}
-                                className="bg-green-500 hover:bg-green-600 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
+                                className="bg-slate-500 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
                             >
                                 Submit
                             </button>
