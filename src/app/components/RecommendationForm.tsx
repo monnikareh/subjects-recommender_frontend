@@ -31,25 +31,23 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
   const [isLoading, setIsLoading] = useState(false);
   const [recommendations, setRecommendations] = useState<RecommendationData | null>(null);
   const [formData, setFormData] = useState({
-    depth_categories: [] as string[],
-    breadth_categories: [] as string[],
-    depth_sentences: {} as Record<number, string>,
-    breadth_sentences: {} as Record<number, string>,
-    max_credits: 30,
-    study_type: '',
-    max_depth_cats: 4,
-    faculty: '',
+      depth_categories: [] as string[],
+      breadth_categories: [] as string[],
+      depth_sentences: {} as Record<number, string>,
+      breadth_sentences: {} as Record<number, string>,
+      max_credits: 30,
+      study_type: '',
+      max_depth_cats: 4,
+      faculty: '',
       category_target_texts: {} as Record<string, string>
   });
 
-  // Available study types
   const studyTypes = [
     'magisterský navazující',
     'bakalářský',
     'doktorský',
   ];
 
-  // Available faculties
   const faculties = [
     { value: 'FI', label: 'FI (Faculty of Informatics)' },
     { value: 'PřF', label: 'PřF (Faculty of Science)' },
@@ -117,26 +115,9 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     }
 
     setIsLoading(true);
-    
-    const completedCourses: string[] = [];
 
     console.log('T-shape analysis for completed courses:', tshapeAnalysis);
-    console.log('Submitted subjects for completed courses:', completedCourses);
-
-    // Extract course codes from original subjects
-    if (originalSubjects && Array.isArray(originalSubjects)) {
-      originalSubjects.forEach((subject: any) => {
-        if (subject.name && subject.name !== "Uncategorized") {
-          // Extract course code from subject name (e.g., "PA212 Advanced Search..." -> "PA212")
-          const courseCode = subject.name.split(' ')[0];
-          if (courseCode && courseCode.length > 0) {
-            completedCourses.push(courseCode);
-          }
-        }
-      });
-    }
-
-    console.log('Extracted course codes:', completedCourses);
+    console.log('Submitted subjects for completed courses:', originalSubjects);
 
     // Merge category target texts from both sources
     const mergedCategoryTargetTexts = {
@@ -146,12 +127,12 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
 
     const requestData = {
       ...formData,
-      completed_courses: [],
+      completed_courses: originalSubjects,
       category_target_texts: mergedCategoryTargetTexts,
       database_courses_used: tshapeAnalysis?.database_courses_used || 0
     };
     
-    console.log('Sending recommendation request with completed courses:', completedCourses);
+    console.log('Sending recommendation request with completed courses:', originalSubjects);
     console.log('Category target texts being sent:', mergedCategoryTargetTexts);
     console.log('Full request data:', requestData);
     

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {RequestSubject} from "@/types/t-shape";
+import {useTShape} from "@/contexts/TShapeContext";
 
 type Props = {
     analyzeTShapeFromSubjects: (subjectsToAnalyze: RequestSubject[]) => Promise<void>;
@@ -16,6 +17,7 @@ export default function FromMandatorySubjectsButton({
     const [pastedText, setPastedText] = useState("");
     const isPopupRef = useRef<Window | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+    const { setOriginalSubjects } = useTShape();
 
     useEffect(() => {
         return () => {
@@ -95,6 +97,10 @@ export default function FromMandatorySubjectsButton({
     const handleSubmit = async () => {
         const courses: RequestSubject[] = parseISContent(pastedText);
         console.log("Pasted IS content (parsed):", courses);
+        const passedSubjects: string[] = courses.map((subject: RequestSubject) =>
+            subject.name.split(' ')[0].trim()
+        );
+        setOriginalSubjects(passedSubjects);
         await analyzeTShapeFromSubjects(courses);
         setSubjects(courses);
         closeModal();

@@ -22,6 +22,21 @@ export type RequestSubject = {
     credits: number;
 }
 
+export type ParsedSyllabus = {
+    studyField: string;
+    subjects: RequestSubject[];
+    totalCredits: number;
+    degreeLevel?: string;
+}
+
+export type PdfParseResult = {
+    success: boolean;
+    data?: ParsedSyllabus;
+    error?: string;
+}
+
+
+
 export type TShapeRequest = {
     subjects: RequestSubject[];
     faculty_filter?: string;
@@ -62,7 +77,7 @@ export type TShape = {
     total_subjects: number;
     total_credits: number;
     database_courses_used: number;
-    original_subjects?: RequestSubject[]; // Original subjects with course codes for completed_courses
+    original_subjects?: string[];
     category_target_texts?: Record<string, string>;
 }
 

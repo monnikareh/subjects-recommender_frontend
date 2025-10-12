@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import {useCallback, useState} from 'react';
 import TShapeVisualizer from './components/TShapeVisualizer';
 import RecommendedTShapeVisualizer from './components/RecommendedTShapeVisualizer';
 import FileUpload from './components/FileUpload';
 import RecommendationForm from './components/RecommendationForm';
 import TemplateSelector from './components/TemplateSelector';
-import { RequestSubject, TShape, RoleTemplate } from '@/types/t-shape';
-import { useTShape } from '@/contexts/TShapeContext';
+import {ParsedSyllabus, RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
+import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 
 export default function Home() {
@@ -56,8 +56,12 @@ export default function Home() {
 
             if (response.ok) {
                 const result: TShape = await response.json();
-                setTshapeAnalysis({ ...result, original_subjects: subjectsToAnalyze });
-                setOriginalSubjects(subjectsToAnalyze);
+                const passedSubjects: string[] = subjectsToAnalyze.map((subject: RequestSubject) =>
+                    subject.name.split(' ')[0].trim()
+                );
+                console.log("passedSubjects", passedSubjects);
+                setOriginalSubjects(passedSubjects);
+                setTshapeAnalysis({ ...result, original_subjects: passedSubjects });
             } else {
                 const errorData = await response.json();
                 console.error('T-shape analysis error:', errorData);
@@ -81,6 +85,7 @@ export default function Home() {
             if (!response.ok) throw new Error(result.details || result.error || 'Upload failed');
 
             if (result.success && result.extractedData) {
+                console.log("extracted data", result.extractedData);
                 setSubjects(result.extractedData);
                 await analyzeTShapeFromSubjects(result.extractedData.subjects);
             } else {
@@ -92,8 +97,6 @@ export default function Home() {
             setIsGenerating(false);
         }
     };
-
-
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
