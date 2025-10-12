@@ -153,7 +153,6 @@ export default function TShapeVisualizer() {
     const distanceFromCenter = Math.abs(x - centerX);
     const maxDistance = rect.width / 2;
     const creditMultiplier = 1 - (distanceFromCenter / maxDistance);
-    const credits = Math.max(1, Math.round(6 * creditMultiplier));
 
     const newSubject: SelectedCategory = {
       id: Date.now(),
@@ -237,54 +236,70 @@ export default function TShapeVisualizer() {
     setBreadthSentences(newBreadthSentences);
     setDepthSentences(newDepthSentences);
   }, [topCategories, bottomCategories, customCategories, setBreadthCategories, setDepthCategories, setBreadthSentences, setDepthSentences, availableCategories]);
+    const [showInput, setShowInput] = useState<{ [key: number]: boolean }>({});
 
-  return (
+
+    return (
     <div className="space-y-6">
 
       {/* T-Shape Visualization */}
-      <div className="bg-white rounded-lg p-6 md:p-8 border-2 border-gray-200">
+      <div>
 
         <div className="relative flex flex-col items-center">
           {/* T-Shape Container */}
           <div className="relative">
             {/* Top Horizontal Bar (Breadth) */}
             <div
-              className="bg-gradient-to-r from-blue-100 to-blue-200 border-2 border-blue-300 rounded-lg p-8 w-full max-w-[800px] h-48 transition-colors hover:from-blue-200 hover:to-blue-300 relative z-20"
+              className="bg-slate-200 rounded-md p-8 w-full max-w-[800px] h-48 relative z-20"
               onDragOver={handleDragOver}
               onDrop={(e) => handleDrop(e, 'top')}
             >
-              <div className="text-center mb-0">
-                <span className="text-lg font-semibold text-blue-700">📚 Breadth</span>
-                <p className="text-sm text-blue-600 mt-1">Drag subjects here for broad knowledge</p>
-              </div>
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
                 {topCategories.map((subject) => {
                   const isCustomCategory = customCategories.includes(subject.category);
                   return (
-                    <div
-                      key={subject.id}
-                      className="bg-blue-500 text-white px-4 py-3 rounded-lg text-sm relative group shadow-sm transition-all flex-shrink-0"
-                    >
-                      <div className="font-medium truncate">{subject.name}</div>
-                        {/* 🔹 Input for extra target text - only for regular categories */}
-                        {!isCustomCategory && (
-                          <input
-                              type="text"
-                              value={categoryTargetTexts[subject.category] || ""}
-                              onChange={(e) =>
-                                  updateCategoryTargetText(subject.category, e.target.value)
-                              }
-                              placeholder="Add target text..."
-                              className="mt-2 w-full px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
-                          />
-                        )}
-                      <button
-                        onClick={() => subject.id && removeSelectedCategory(subject.id, 'top')}
-                        className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
+                      <div
+                          key={subject.id}
+                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-48 min-h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200"
                       >
-                        ×
-                      </button>
-                    </div>
+                          {/* Subject Name */}
+                          <div className="font-medium text-black text-center break-words overflow-auto">
+                              {subject.name}
+                          </div>
+
+                          {/* Toggle Input Text */}
+                          {!isCustomCategory && subject.id != null && (
+                              <>
+                                  <div
+                                      onClick={() =>
+                                          setShowInput(prev => ({ ...prev, [subject.id!]: !prev[subject.id!] }))
+                                      }
+                                      className="mt-2 text-xs text-slate-800 cursor-pointer self-start select-none"
+                                  >
+                                      {showInput[subject.id!] ? '− Filters' : '+ Add Filters'}
+                                  </div>
+
+                                  {/* Input Field */}
+                                  {showInput[subject.id!] && (
+                                      <input
+                                          type="text"
+                                          value={categoryTargetTexts[subject.category] || ""}
+                                          onChange={(e) => updateCategoryTargetText(subject.category, e.target.value)}
+                                          placeholder="Add filters..."
+                                          className="mt-1 w-full box-border px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
+                                      />
+                                  )}
+                              </>
+                          )}
+
+                          {/* Remove Button */}
+                          <button
+                              onClick={() => subject.id && removeSelectedCategory(subject.id, 'top')}
+                              className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
+                          >
+                              ×
+                          </button>
+                      </div>
                   );
                 })}
               </div>
@@ -293,43 +308,57 @@ export default function TShapeVisualizer() {
             {/* Vertical Stem (Depth) */}
             <div className="flex justify-center mt-8">
               <div
-                className="bg-gradient-to-b from-green-100 to-green-200 border-2 border-green-300 rounded-lg p-6 w-56 min-h-[400px] max-w-[200px] transition-colors hover:from-green-200 hover:to-green-300 relative"
+                className="bg-slate-200 rounded-md p-6 w-56 min-h-[400px] max-w-[200px] transition-colors relative"
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, 'bottom')}
               >
-                <div className="text-center mb-4">
-                  <span className="text-lg font-semibold text-green-700" style={{writingMode: 'vertical-rl', textOrientation: 'mixed'}}>🎯 Depth</span>
-                  <p className="text-sm text-green-600 mt-1">Specialization</p>
-                </div>
                 <div className="flex flex-col gap-2 justify-start items-center h-full">
                   {bottomCategories.map((subject) => {
                     // Calculate width based on credits (more credits = wider)
                     const isCustomCategory = customCategories.includes(subject.category);
                     return (
-                      <div
-                        key={subject.id}
-                        className="bg-green-500 text-white px-3 py-2 rounded-lg text-sm relative group shadow-sm hover:shadow-md transition-all"
-                      >
-                        <div className="font-medium truncate">{subject.name}</div>
-                          {/* 🔹 Input for extra target text - only for regular categories */}
-                          {!isCustomCategory && (
-                            <input
-                                type="text"
-                                value={categoryTargetTexts[subject.category] || ""}
-                                onChange={(e) =>
-                                    updateCategoryTargetText(subject.category, e.target.value)
-                                }
-                                placeholder="Add target text..."
-                                className="mt-2 w-full px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
-                            />
-                          )}
-                        <button
-                          onClick={() => subject.id && removeSelectedCategory(subject.id, 'bottom')}
-                          className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
+                        <div
+                            key={subject.id}
+                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-48 min-h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200"
                         >
-                          ×
-                        </button>
-                      </div>
+                            {/* Subject Name */}
+                            <div className="font-medium text-black text-center break-words overflow-auto">
+                                {subject.name}
+                            </div>
+
+                            {/* Toggle Input Text */}
+                            {!isCustomCategory && subject.id != null && (
+                                <>
+                                    <div
+                                        onClick={() =>
+                                            setShowInput(prev => ({ ...prev, [subject.id!]: !prev[subject.id!] }))
+                                        }
+                                        className="mt-2 text-xs text-slate-800 cursor-pointer self-start select-none"
+                                    >
+                                        {showInput[subject.id!] ? '− Filters' : '+ Add Filters'}
+                                    </div>
+
+                                    {/* Input Field */}
+                                    {showInput[subject.id!] && (
+                                        <input
+                                            type="text"
+                                            value={categoryTargetTexts[subject.category] || ""}
+                                            onChange={(e) => updateCategoryTargetText(subject.category, e.target.value)}
+                                            placeholder="Add filters..."
+                                            className="mt-1 w-full box-border px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
+                                        />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Remove Button */}
+                            <button
+                                onClick={() => subject.id && removeSelectedCategory(subject.id, 'bottom')}
+                                className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
+                            >
+                                ×
+                            </button>
+                        </div>
                     );
                   })}
                 </div>
@@ -339,7 +368,7 @@ export default function TShapeVisualizer() {
         </div>
 
           {/* Available Categories */}
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-gray-50 rounded-lg p-4 mt-2">
 
               {/* Category Selection */}
               <div className="mb-4 p-4 bg-white rounded-lg border text-gray-800">
@@ -407,42 +436,6 @@ export default function TShapeVisualizer() {
                   </div>
               </div>
           </div>
-        {/* Instructions */}
-        <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <div className="text-center text-sm text-yellow-800">
-            <p className="font-semibold mb-3">💡 How to build your T-shape:</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-3 h-3 bg-blue-500 rounded"></div>
-                <span><strong>Top bar (Breadth):</strong> Drag categories here for broad knowledge</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-3 h-3 bg-green-500 rounded"></div>
-                <span><strong>Vertical stem (Depth):</strong> Drag categories here for deep expertise</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-3 h-3 bg-purple-500 rounded"></div>
-                <span>Search and select from real university course categories</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-3 h-3 bg-gray-500 rounded"></div>
-                <span>Use buttons or drag from search results to add categories</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-3 h-3 bg-purple-400 rounded"></div>
-                <span><strong>Custom descriptions:</strong> Add natural language descriptions for AI processing</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-3 h-3 bg-orange-500 rounded"></div>
-                <span><strong>Custom categories:</strong> Add your own categories (no target text needed)</span>
-              </div>
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-3 h-3 bg-yellow-500 rounded"></div>
-                <span>Mix traditional categories with custom descriptions for best results</span>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* T-Shape Analysis Results */}

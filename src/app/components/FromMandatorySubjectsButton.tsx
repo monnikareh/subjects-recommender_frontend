@@ -113,7 +113,7 @@ export default function FromMandatorySubjectsButton({
         <>
             <button
                 onClick={openModal}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
             >
                 🚀 From Mandatory Subjects
             </button>
