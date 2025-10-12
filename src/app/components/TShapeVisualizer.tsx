@@ -152,9 +152,7 @@ export default function TShapeVisualizer() {
     const centerX = rect.width / 2;
     const distanceFromCenter = Math.abs(x - centerX);
     const maxDistance = rect.width / 2;
-    const creditMultiplier = 1 - (distanceFromCenter / maxDistance);
-
-    const newSubject: SelectedCategory = {
+      const newSubject: SelectedCategory = {
       id: Date.now(),
       name: draggedCategory,
       category: draggedCategory,
@@ -222,7 +220,6 @@ export default function TShapeVisualizer() {
     // Process depth categories
     newDepthCategories.forEach((category) => {
       if (customCategories.includes(category) || category.startsWith('TEMPLATE_')) {
-        // Remove TEMPLATE_ prefix if present
         const cleanCategory = category.startsWith('TEMPLATE_') ? category.substring(9) : category;
         newDepthSentences.push(cleanCategory);
       } else {
@@ -240,7 +237,7 @@ export default function TShapeVisualizer() {
 
 
     return (
-    <div className="space-y-6">
+    <div>
 
       {/* T-Shape Visualization */}
       <div>
@@ -250,7 +247,7 @@ export default function TShapeVisualizer() {
           <div className="relative">
             {/* Top Horizontal Bar (Breadth) */}
             <div
-              className="bg-slate-200 rounded-md p-8 w-full max-w-[800px] h-48 relative z-20"
+              className="bg-slate-200 rounded-md p-2 min-w-250 max-w-400 h-36 relative z-20"
               onDragOver={handleDragOver}
               onDrop={(e) => handleDrop(e, 'top')}
             >
@@ -260,7 +257,7 @@ export default function TShapeVisualizer() {
                   return (
                       <div
                           key={subject.id}
-                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-48 min-h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200"
+                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-48 h-28 p-2 text-sm relative group flex flex-col break-words transition-all duration-200"
                       >
                           {/* Subject Name */}
                           <div className="font-medium text-black text-center break-words overflow-auto">
@@ -306,9 +303,9 @@ export default function TShapeVisualizer() {
             </div>
 
             {/* Vertical Stem (Depth) */}
-            <div className="flex justify-center mt-8">
+            <div className="flex justify-center mt-6">
               <div
-                className="bg-slate-200 rounded-md p-6 w-56 min-h-[400px] max-w-[200px] transition-colors relative"
+                className="bg-slate-200 rounded-md p-4 h-[600px] w-54 transition-colors relative"
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, 'bottom')}
               >
@@ -319,7 +316,7 @@ export default function TShapeVisualizer() {
                     return (
                         <div
                             key={subject.id}
-                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-48 min-h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200"
+                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-48 h-28 p-2 text-sm relative group flex flex-col break-words transition-all duration-200"
                         >
                             {/* Subject Name */}
                             <div className="font-medium text-black text-center break-words overflow-auto">
