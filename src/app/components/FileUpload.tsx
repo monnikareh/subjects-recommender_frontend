@@ -96,7 +96,7 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
               </p>
               <button
                 type="button"
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors"
+                className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors"
               >
                 Choose File
               </button>
@@ -107,7 +107,7 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
       
       <div className="mt-6 text-center">
         <p className="text-sm text-gray-500">
-          Supported format: PDF (max 10MB)
+          Supported format: PDF
         </p>
       </div>
     </div>

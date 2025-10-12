@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import TShapeVisualizer from './components/TShapeVisualizer';
 import RecommendedTShapeVisualizer from './components/RecommendedTShapeVisualizer';
 import FileUpload from './components/FileUpload';
@@ -28,6 +28,7 @@ export default function Home() {
     const [showInstructions, setShowInstructions] = useState(false);
     const [showUpload, setShowUpload] = useState(false);
     const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
+    const isPopupRef = useRef<Window | null>(null);
 
     const handleRecommendationsGenerated = useCallback((recommendations: any) => {
         setRecommendations(recommendations);
@@ -98,11 +99,42 @@ export default function Home() {
         }
     };
 
+    useEffect(() => {
+        return () => {
+            try {
+                if (isPopupRef.current && !isPopupRef.current.closed) {
+                    isPopupRef.current.close();
+                }
+            } catch {}
+        };
+    }, []);
+
+    const openIsPopup = () => {
+        const width = 900;
+        const height = 700;
+        const left = window.screenX + Math.floor((window.innerWidth - width) / 2);
+        const top = window.screenY + Math.floor((window.innerHeight - height) / 2);
+        const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`;
+        const win = window.open(
+            "https://is.muni.cz/auth/student/e-vypisy#sylaby",
+            "isMuniLogin",
+            features
+        );
+        if (!win) {
+            alert("Popup blocked — please allow popups for this site.");
+            return;
+        }
+        isPopupRef.current = win;
+        try {
+            win.focus();
+        } catch {}
+    };
+
     return (
         <div className="min-h-screen mx-6">
             {/* T-Shape Visualizer */}
-            <div className="bg-white rounded-lg shadow-lg p-6">
-                <h2 className="text-xl font-semibold text-gray-900 my-4 font-muni">
+            <div className="bg-white rounded-lg shadow-lg p-4">
+                <h2 className="text-xl font-semibold text-gray-900 mb-4 font-muni">
                     Generate your T-Shape or design from scratch
                 </h2>
                 <div className="flex flex-wrap gap-3">
@@ -126,6 +158,39 @@ export default function Home() {
                         💡 Design from Scratch
                     </button>
                 </div>
+
+                {showUpload && (
+                    <div className="bg-white rounded-lg shadow-lg p-6 mt-4">
+                        <h2 className="text-xl font-semibold text-gray-900 mb-4 font-muni">
+                            📄 Upload Syllabus
+                        </h2>
+                        <p className="text-gray-600 mb-4 text-sm font-sans">
+                            Upload your PDF syllabus to automatically generate a T-shape.
+                        </p>
+                        <button
+                            onClick={openIsPopup}
+                            className="bg-slate-500 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
+                        >
+                            Generate your syllabus
+                        </button>
+                        <FileUpload onFileUpload={handleFileUpload} />
+                        {uploadedFile && (
+                            <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                <p className="text-green-700 text-sm">
+                                    ✅ Syllabus uploaded: {uploadedFile.name}
+                                </p>
+                            </div>
+                        )}
+                        {isGenerating && (
+                            <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div className="flex items-center space-x-2">
+                                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                                    <p className="text-blue-700 text-sm">Uploading and analyzing syllabus...</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {showInstructions && (
                     <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
@@ -162,33 +227,6 @@ export default function Home() {
                     </div>
                     </div>
                     </div>
-                    </div>
-                )}
-
-                {showUpload && (
-                    <div className="bg-white rounded-lg shadow-lg p-6 mt-4">
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4 font-muni">
-                            📄 Upload Syllabus
-                        </h2>
-                        <p className="text-gray-600 mb-4 text-sm font-sans">
-                            Upload your PDF syllabus to automatically generate a T-shape, or skip this step to create your own.
-                        </p>
-                        <FileUpload onFileUpload={handleFileUpload} />
-                        {uploadedFile && (
-                            <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                                <p className="text-green-700 text-sm">
-                                    ✅ Syllabus uploaded: {uploadedFile.name}
-                                </p>
-                            </div>
-                        )}
-                        {isGenerating && (
-                            <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                                <div className="flex items-center space-x-2">
-                                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                                    <p className="text-blue-700 text-sm">Uploading and analyzing syllabus...</p>
-                                </div>
-                            </div>
-                        )}
                     </div>
                 )}
 
