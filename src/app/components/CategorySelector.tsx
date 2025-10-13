@@ -126,34 +126,64 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <div className="relative">
-        <input
-          type="text"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          onFocus={handleInputFocus}
-          onKeyDown={handleInputKeyDown}
-          placeholder={isLoading ? "Loading categories..." : `Search categories${facultyFilter && facultyFilter !== 'all' ? ` for ${facultyFilter}` : ''}...`}
-          disabled={disabled || isLoading}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
-        />
-        <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-          {isLoading ? (
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-          ) : (
-            <svg
-              className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          )}
-        </div>
-      </div>
+        <div className="relative">
+            <input
+                type="text"
+                value={searchTerm}
+                onChange={handleSearchChange}
+                onFocus={handleInputFocus}
+                onKeyDown={handleInputKeyDown}
+                placeholder={
+                    isLoading
+                        ? "Loading categories..."
+                        : `Search categories${
+                            facultyFilter && facultyFilter !== "all"
+                                ? ` for ${facultyFilter}`
+                                : ""
+                        }...`
+                }
+                disabled={disabled || isLoading}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+            />
 
-      {isOpen && (
+            <button
+                type="button"
+                onClick={() => {
+                    if (!disabled && !isLoading) {
+                        if (isOpen) {
+                            // close it if already open (optional)
+                            setIsOpen(false);
+                        } else {
+                            // mimic input focus behavior
+                            handleInputFocus();
+                        }
+                    }
+                }}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer focus:outline-none"
+            >
+                {isLoading ? (
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                ) : (
+                    <svg
+                        className={`w-4 h-4 text-gray-400 transition-transform ${
+                            isOpen ? "rotate-180" : ""
+                        }`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                        />
+                    </svg>
+                )}
+            </button>
+        </div>
+
+        {isOpen && (
         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
           {/* Custom Category Input */}
           {!showCustomInput ? (
@@ -162,7 +192,7 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
               className="w-full text-left px-3 py-2 hover:bg-purple-50 focus:bg-purple-50 focus:outline-none text-sm cursor-pointer border-b border-gray-200"
             >
               <div className="flex items-center justify-between">
-                <span className="text-purple-600 font-medium">+ Add Custom Category</span>
+                <span className="text-blue-700 font-medium">+ Add Custom Category</span>
                 <span className="text-purple-400 text-xs">✨</span>
               </div>
             </div>
@@ -175,13 +205,13 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
                   onChange={(e) => setCustomCategoryInput(e.target.value)}
                   onKeyDown={handleCustomInputKeyDown}
                   placeholder="Enter custom category name..."
-                  className="flex-1 px-2 py-1 text-sm border border-purple-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  className="flex-1 px-2 py-1 text-sm border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-700"
                   autoFocus
                 />
                 <button
                   onClick={handleAddCustomCategory}
                   disabled={!customCategoryInput.trim()}
-                  className="px-2 py-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white text-xs rounded"
+                  className="px-2 py-1 bg-blue-700 hover:bg-blue-800 disabled:bg-gray-400 text-white text-xs rounded"
                 >
                   Add
                 </button>
@@ -200,8 +230,8 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
 
           {/* Custom Categories */}
           {customCategories.length > 0 && (
-            <div className="px-3 py-2 bg-orange-50 border-b border-orange-200">
-              <div className="text-xs font-medium text-orange-700 mb-1">Custom Categories</div>
+            <div className="px-3 py-2 bg-blue-50 border-b border-blue-200">
+              <div className="text-xs font-medium text-blue-700 mb-1">Custom Categories</div>
               {customCategories
                 .filter(category => 
                   searchTerm.trim() === '' || 
@@ -213,14 +243,14 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
                     draggable={!!onCategoryDragStart}
                     onDragStart={() => handleCustomCategoryDragStart(category)}
                     onClick={() => handleCategorySelect(category)}
-                    className={`w-full text-left px-2 py-1 hover:bg-orange-100 focus:bg-orange-100 focus:outline-none text-sm rounded ${
-                      onCategoryDragStart ? 'cursor-move hover:bg-orange-200' : 'cursor-pointer'
+                    className={`w-full text-left px-2 py-1 hover:bg-blue-100 focus:bg-blue-100 focus:outline-none text-sm rounded ${
+                      onCategoryDragStart ? 'cursor-move hover:bg-blue-200' : 'cursor-pointer'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-orange-800">{category}</span>
+                      <span className="text-blue-800">{category}</span>
                       {onCategoryDragStart && (
-                        <span className="text-orange-400 text-xs">⋮⋮</span>
+                        <span className="text-blue-400 text-xs">⋮⋮</span>
                       )}
                     </div>
                   </div>

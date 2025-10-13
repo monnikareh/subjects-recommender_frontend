@@ -218,11 +218,11 @@ export default function Home() {
                     <span><strong>Custom descriptions:</strong> Add natural language descriptions for AI processing</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-orange-500 rounded"></div>
+                    <div className="w-3 h-3 bg=blue-500 rounded"></div>
                     <span><strong>Custom categories:</strong> Add your own categories (no target text needed)</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-yellow-500 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-500 rounded"></div>
                     <span>Mix traditional categories with custom descriptions for best results</span>
                     </div>
                     </div>
