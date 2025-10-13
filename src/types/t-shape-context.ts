@@ -50,6 +50,7 @@ export type TShapeContextType = {
     // Helper functions
     addCategoryToTShape: (subject: SelectedCategory, position: 'top' | 'bottom') => void;
     removeCategoryFromTShape: (subjectId: number, position: 'top' | 'bottom') => void;
+    reorderCategoryInTShape: (subjectId: number | undefined, newIndex: number, position: "top" | "bottom") => void;
     getAllTShapeCategories: () => SelectedCategory[];
     clearTShape: () => void;
 

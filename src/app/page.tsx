@@ -234,35 +234,39 @@ export default function Home() {
                 <div className="mt-4">
                     {recommendedTshapeAnalysis ? (
                         // Show both Original and Recommended side by side
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                            {/* Original T-Shape */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2">
+                            {/* Original T-Shape - Smaller */}
                             <div className="space-y-2">
                                 <div className="flex justify-center">
-                                    <h3 className="text-2xl font-semibold text-slate-800 font-muni">
+                                    <h3 className="text-lg font-semibold text-slate-800 font-muni">
                                         Your T-Shape
                                     </h3>
                                 </div>
-                                <TShapeVisualizer />
+                                <div className="max-w-md mx-auto">
+                                    <TShapeVisualizer isComparisonMode={true} />
+                                </div>
                             </div>
 
                             {/* Recommended T-Shape */}
-                            <div className="space-y-4">
-                                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                                    <h3 className="text-lg font-semibold text-purple-900 mb-2 font-muni">🎯 Recommended T-Shape</h3>
+                            <div className="space-y-2">
+                                <div className="flex justify-center">
+                                    <h3 className="text-lg font-semibold text-slate-800 font-muni">Recommended T-Shape</h3>
                                 </div>
-                                <RecommendedTShapeVisualizer />
+                                <div className="max-w-md mx-auto">
+                                    <RecommendedTShapeVisualizer isComparisonMode={true}/>
+                                </div>
                             </div>
                         </div>
                     ) : (
                         // Show only Original centered
                         <div className="flex justify-center">
-                            <div className="space-y-2 max-w-xl w-full">
+                            <div className="space-y-2 w-full">
                                 <div className="flex justify-center">
                                     <h3 className="text-2xl font-semibold text-slate-800 font-muni">
                                         Your T-Shape
                                     </h3>
                                 </div>
-                                <TShapeVisualizer />
+                                <TShapeVisualizer isComparisonMode={false} />
                             </div>
                         </div>
                     )}

@@ -5,7 +5,11 @@ import { SelectedCategory } from "@/types/t-shape";
 import CategorySelector from './CategorySelector';
 import { useTShape } from '@/contexts/TShapeContext';
 
-export default function TShapeVisualizer() {
+type TShapeVisualizerProps = {
+  isComparisonMode?: boolean;
+}
+
+export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVisualizerProps) {
   const {
     tshapeAnalysis,
     topCategories,
@@ -21,11 +25,13 @@ export default function TShapeVisualizer() {
     facultyFilter,
     setFacultyFilter,
     addCategoryToTShape,
-    removeCategoryFromTShape
+    removeCategoryFromTShape,
+    reorderCategoryInTShape
   } = useTShape();
 
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
   const [draggedCategory, setDraggedCategory] = useState<string | null>(null);
+  const [draggedSubject, setDraggedSubject] = useState<SelectedCategory | null>(null);
   const [selectedCategoryFromAPI, setSelectedCategoryFromAPI] = useState('');
   const [customCategories, setCustomCategories] = useState<string[]>([]);
 
@@ -90,10 +96,8 @@ export default function TShapeVisualizer() {
       setBottomCategories(bottomSubjectsFromAnalysis);
       
       console.log('TShapeVisualizer: State updated with analysis data');
-    } else if (!tshapeAnalysis) {
-      setTopCategories([]);
-      setBottomCategories([]);
     }
+    // Remove the else if (!tshapeAnalysis) block to preserve manually added categories
   }, [tshapeAnalysis, setTopCategories, setBottomCategories]);
 
   const handleCategorySelect = (category: string) => {
@@ -192,6 +196,33 @@ export default function TShapeVisualizer() {
     }
   };
 
+  // Drag handlers for reordering
+  const handleSubjectDragStart = (subject: SelectedCategory) => {
+    setDraggedSubject(subject);
+  };
+
+  const handleSubjectDragEnd = () => {
+    setDraggedSubject(null);
+  };
+
+  const handleSubjectDrop = (e: React.DragEvent, targetIndex: number, position: 'top' | 'bottom') => {
+    e.preventDefault();
+    if (!draggedSubject) return;
+
+    const targetSubjects = position === 'top' ? topCategories : bottomCategories;
+    
+    // Don't reorder if dropping on the same position
+    const currentIndex = targetSubjects.findIndex(s => s.id === draggedSubject.id);
+    if (currentIndex === targetIndex) {
+      setDraggedSubject(null);
+      return;
+    }
+
+    // Reorder the subject
+    reorderCategoryInTShape(draggedSubject.id, targetIndex, position);
+    setDraggedSubject(null);
+  };
+
 
   // Update categories in context whenever T-shape changes
   useEffect(() => {
@@ -247,17 +278,22 @@ export default function TShapeVisualizer() {
           <div className="relative">
             {/* Top Horizontal Bar (Breadth) */}
             <div
-              className="bg-slate-200 rounded-md p-2 min-w-250 max-w-400 h-36 relative z-20"
+              className={`bg-slate-200 rounded-md p-2 w-250 h-36 relative z-20 ${isComparisonMode ? 'max-w-2xl' : 'max-w-250'}`}
               onDragOver={handleDragOver}
               onDrop={(e) => handleDrop(e, 'top')}
             >
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
-                {topCategories.map((subject) => {
+                {topCategories.map((subject, index) => {
                   const isCustomCategory = customCategories.includes(subject.category);
                   return (
                       <div
                           key={subject.id}
-                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-48 h-28 p-2 text-sm relative group flex flex-col break-words transition-all duration-200"
+                          draggable
+                          onDragStart={() => handleSubjectDragStart(subject)}
+                          onDragEnd={handleSubjectDragEnd}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => handleSubjectDrop(e, index, 'top')}
+                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-40 h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
                       >
                           {/* Subject Name */}
                           <div className="font-medium text-black text-center break-words overflow-auto">
@@ -309,14 +345,18 @@ export default function TShapeVisualizer() {
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, 'bottom')}
               >
-                <div className="flex flex-col gap-2 justify-start items-center h-full">
-                  {bottomCategories.map((subject) => {
-                    // Calculate width based on credits (more credits = wider)
+                <div className="flex flex-col gap-2 justify-start items-center h-full overflow-y-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100">
+                  {bottomCategories.map((subject, index) => {
                     const isCustomCategory = customCategories.includes(subject.category);
                     return (
                         <div
                             key={subject.id}
-                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-48 h-28 p-2 text-sm relative group flex flex-col break-words transition-all duration-200"
+                            draggable
+                            onDragStart={() => handleSubjectDragStart(subject)}
+                            onDragEnd={handleSubjectDragEnd}
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={(e) => handleSubjectDrop(e, index, 'bottom')}
+                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-40 h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
                         >
                             {/* Subject Name */}
                             <div className="font-medium text-black text-center break-words overflow-auto">

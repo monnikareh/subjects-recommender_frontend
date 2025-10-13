@@ -199,8 +199,6 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
           const fallbackResult = createFallbackTShapeAnalysis();
           setRecommendedTshapeAnalysis(fallbackResult);
         }
-        
-        alert('T-shape generated successfully from recommendations!');
       } else {
         const errorData = await response.json();
         console.log('T-shape analysis failed, using fallback approach:', errorData);

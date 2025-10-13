@@ -78,6 +78,31 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     }
   }, []);
 
+  // Helper function to reorder subjects within T-shape
+  const reorderCategoryInTShape = useCallback((subjectId: number, newIndex: number, position: 'top' | 'bottom') => {
+    if (position === 'top') {
+      setTopCategories(prev => {
+        const newArray = [...prev];
+        const currentIndex = newArray.findIndex(s => s.id === subjectId);
+        if (currentIndex !== -1) {
+          const [movedItem] = newArray.splice(currentIndex, 1);
+          newArray.splice(newIndex, 0, movedItem);
+        }
+        return newArray;
+      });
+    } else {
+      setBottomCategories(prev => {
+        const newArray = [...prev];
+        const currentIndex = newArray.findIndex(s => s.id === subjectId);
+        if (currentIndex !== -1) {
+          const [movedItem] = newArray.splice(currentIndex, 1);
+          newArray.splice(newIndex, 0, movedItem);
+        }
+        return newArray;
+      });
+    }
+  }, []);
+
   // Helper function to get all T-shape subjects
   const getAllTShapeCategories = useCallback(() => {
     return [...topCategories, ...bottomCategories];
@@ -271,6 +296,7 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
     // Helper functions
     addCategoryToTShape,
     removeCategoryFromTShape,
+    reorderCategoryInTShape,
     getAllTShapeCategories,
     clearTShape,
     

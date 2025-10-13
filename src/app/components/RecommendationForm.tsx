@@ -49,14 +49,15 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
   ];
 
   const faculties = [
-    { value: 'FI', label: 'FI (Faculty of Informatics)' },
-    { value: 'PřF', label: 'PřF (Faculty of Science)' },
-    { value: 'FF', label: 'FF (Faculty of Arts)' },
-    { value: 'FSS', label: 'FSS (Faculty of Social Studies)' },
-    { value: 'LF', label: 'LF (Faculty of Medicine)' },
-    { value: 'PrF', label: 'PrF (Faculty of Law)' },
-    { value: 'PdF', label: 'PdF (Faculty of Education)' },
-    { value: 'ESF', label: 'ESF (Faculty of Economics and Administration)' }
+      { value: 'All', label: 'All faculties' },
+      { value: 'FI', label: 'FI (Faculty of Informatics)' },
+      { value: 'PřF', label: 'PřF (Faculty of Science)' },
+      { value: 'FF', label: 'FF (Faculty of Arts)' },
+      { value: 'FSS', label: 'FSS (Faculty of Social Studies)' },
+      { value: 'LF', label: 'LF (Faculty of Medicine)' },
+      { value: 'PrF', label: 'PrF (Faculty of Law)' },
+      { value: 'PdF', label: 'PdF (Faculty of Education)' },
+      { value: 'ESF', label: 'ESF (Faculty of Economics and Administration)' }
   ];
 
 
