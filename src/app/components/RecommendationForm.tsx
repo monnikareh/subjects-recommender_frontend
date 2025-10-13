@@ -310,7 +310,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
           <button
             type="submit"
             disabled={isLoading || ((formData.depth_categories.length === 0 && Object.keys(formData.depth_sentences).length === 0) || (formData.breadth_categories.length === 0 && Object.keys(formData.breadth_sentences).length === 0))}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
+            className="flex-1 bg-blue-700 hover:bg-blue-800 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
           >
             {isLoading ? '⏳ Getting Recommendations...' : '🔍 Get Recommendations'}
           </button>

@@ -315,7 +315,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
           <button
             onClick={generateTShapeFromRecommendations}
             disabled={isGeneratingTShape}
-            className="bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center space-x-2"
+            className="bg-blue-700 hover:bg-blue-800 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center space-x-2"
           >
             {isGeneratingTShape ? (
               <>
@@ -324,7 +324,6 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
               </>
             ) : (
               <>
-                <span>🎯</span>
                 <span>Generate T-Shape from Recommendations</span>
               </>
             )}
