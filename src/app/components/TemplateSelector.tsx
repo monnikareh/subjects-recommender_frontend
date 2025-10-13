@@ -110,18 +110,18 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
                   
                   <div className="space-y-3">
                     <div>
-                      <h4 className="text-sm font-medium text-green-700 mb-2">
+                      <h4 className="text-sm font-medium text-amber-700 mb-2">
                         🎯 Depth Categories ({template.depth_categories.length})
                       </h4>
                       <div className="space-y-1">
                         {template.depth_categories.slice(0, 3).map((category, catIndex) => (
-                          <div key={catIndex} className="text-xs bg-green-50 text-green-800 px-2 py-1 rounded">
+                          <div key={catIndex} className="text-xs bg-amber-50 text-amber-800 px-2 py-1 rounded">
                             <div className="font-medium">{category.name}</div>
-                            <div className="text-green-600 truncate">{category.description}</div>
+                            <div className="text-amber-600 truncate">{category.description}</div>
                           </div>
                         ))}
                         {template.depth_categories.length > 3 && (
-                          <div className="text-xs text-green-600">
+                          <div className="text-xs text-amber-600">
                             +{template.depth_categories.length - 3} more...
                           </div>
                         )}
@@ -165,6 +165,7 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
     </div>
   );
 }
+
 
 
 

@@ -404,16 +404,16 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
           </div>
         </div>
 
-          {/* Available Categories */}
-          <div className="bg-gray-50 rounded-lg p-4 mt-2">
+          {/* Available Categories - Compact */}
+          <div className="bg-gray-50 rounded-lg p-3 mt-2 max-w-2xl mx-auto">
 
               {/* Category Selection */}
-              <div className="mb-4 p-4 bg-white rounded-lg border text-gray-800">
-                  <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium text-gray-700">Add Category to T-Shape:</span>
+              <div className="p-3 bg-white rounded-lg border text-gray-800">
+                  <div className="space-y-2">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                          <span className="text-sm font-medium text-gray-700">Add Category:</span>
                           <div className="flex items-center gap-2">
-                              <label className="text-xs text-gray-600">Filter by Faculty:</label>
+                              <label className="text-xs text-gray-600">Faculty:</label>
                               {facultyFilter !== 'all' && (
                                   <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
                     {facultyFilter}
@@ -427,7 +427,7 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                                   }}
                                   className="text-xs px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
                               >
-                                  <option value="all">All Faculties</option>
+                                  <option value="all">All</option>
                                   <option value="LF">LF (Medicine)</option>
                                   <option value="FF">FF (Arts)</option>
                                   <option value="FSS">FSS (Social Studies)</option>
@@ -449,22 +449,22 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                       />
 
                       {selectedCategoryFromAPI && (
-                          <div className="flex gap-2">
+                          <div className="flex gap-2 flex-wrap">
                               <button
                                   onClick={() => addCategoryStringToTShape(selectedCategoryFromAPI, 'top')}
-                                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                                  className="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-xs font-medium"
                               >
-                                  Add to Breadth (Top)
+                                  Add to Breadth
                               </button>
                               <button
                                   onClick={() => addCategoryStringToTShape(selectedCategoryFromAPI, 'bottom')}
-                                  className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                                  className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-xs font-medium"
                               >
-                                  Add to Depth (Bottom)
+                                  Add to Depth
                               </button>
                               <button
                                   onClick={() => setSelectedCategoryFromAPI('')}
-                                  className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-2 rounded-lg text-sm font-medium"
+                                  className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs font-medium"
                               >
                                   Clear
                               </button>

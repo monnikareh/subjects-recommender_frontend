@@ -198,7 +198,7 @@ export default function Home() {
                     <p className="font-semibold mb-3">💡 How to build your T-shape:</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-blue-500 rounded"></div>
+                    <div className="w-3 h-3 bg-sky-500 rounded"></div>
                     <span><strong>Top bar (Breadth):</strong> Drag categories here for broad knowledge</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
@@ -206,23 +206,27 @@ export default function Home() {
                     <span><strong>Vertical stem (Depth):</strong> Drag categories here for deep expertise</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-purple-500 rounded"></div>
+                    <div className="w-3 h-3 bg-violet-500 rounded"></div>
                     <span>Search and select from real university course categories</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-gray-500 rounded"></div>
+                    <div className="w-3 h-3 bg-slate-500 rounded"></div>
                     <span>Use buttons or drag from search results to add categories</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-purple-400 rounded"></div>
+                    <div className="w-3 h-3 bg-pink-600 rounded"></div>
                     <span><strong>Custom descriptions:</strong> Add natural language descriptions for AI processing</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg=blue-500 rounded"></div>
-                    <span><strong>Custom categories:</strong> Add your own categories (no target text needed)</span>
+                    <div className="w-3 h-3 bg-orange-400 rounded"></div>
+                    <span><strong>Faculty filter:</strong> Filter categories by university faculty (FI, PřF, FF, FSS, LF, PrF, PdF, ESF)</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-blue-500 rounded"></div>
+                    <div className="w-3 h-3 bg-red-400 rounded"></div>
+                    <span><strong>Target text filters:</strong> Click &#34;+ Add Filters&#34; on any category to add specific keywords</span>
+                    </div>
+                    <div className="flex items-center justify-center space-x-2">
+                    <div className="w-3 h-3 bg-amber-500 rounded"></div>
                     <span>Mix traditional categories with custom descriptions for best results</span>
                     </div>
                     </div>
