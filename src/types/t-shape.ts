@@ -35,8 +35,6 @@ export type PdfParseResult = {
     error?: string;
 }
 
-
-
 export type TShapeRequest = {
     subjects: RequestSubject[];
     faculty_filter?: string;

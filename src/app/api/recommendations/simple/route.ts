@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
               .filter(([key, value]: [string, string]) => key && value);
 
       categoryTargetTexts = Object.fromEntries(entries);
-      } catch (e) {
+      } catch {
         console.warn('Failed to parse category_target_texts string:', body.category_target_texts);
         categoryTargetTexts = {};
       }
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     } else if (body.current_credits && typeof body.current_credits === 'string') {
       try {
         currentCredits = JSON.parse(body.current_credits);
-      } catch (e) {
+      } catch {
         console.warn('Failed to parse current_credits as JSON:', body.current_credits);
         currentCredits = {};
       }

@@ -139,16 +139,13 @@ export default function RecommendedTShapeVisualizer({ isComparisonMode = false }
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
-    // Calculate credits based on distance from center (closer = more credits)
-    const centerX = rect.width / 2;
 
     const newSubject: SelectedCategory = {
       id: Date.now(),
       name: draggedCategory,
       category: draggedCategory,
       position,
-      x: x / rect.width * 100, // Store as percentage
+      x: x / rect.width * 100,
       y: y / rect.height * 100
     };
 

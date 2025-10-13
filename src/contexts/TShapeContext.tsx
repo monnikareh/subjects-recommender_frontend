@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { TShape, SelectedCategory, RequestSubject, RoleTemplate } from '@/types/t-shape';
+import { TShape, SelectedCategory, RoleTemplate } from '@/types/t-shape';
 import {TShapeContextType} from "@/types/t-shape-context";
 
 
@@ -79,7 +79,7 @@ export const TShapeProvider: React.FC<TShapeProviderProps> = ({ children }) => {
   }, []);
 
   // Helper function to reorder subjects within T-shape
-  const reorderCategoryInTShape = useCallback((subjectId: number, newIndex: number, position: 'top' | 'bottom') => {
+  const reorderCategoryInTShape = useCallback((subjectId: number | undefined, newIndex: number, position: 'top' | 'bottom') => {
     if (position === 'top') {
       setTopCategories(prev => {
         const newArray = [...prev];

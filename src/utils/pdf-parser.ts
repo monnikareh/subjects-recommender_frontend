@@ -1,4 +1,4 @@
-import { ParsedSubject, ParsedSyllabus, PdfParseResult } from '@/types/pdf-parser';
+import {ParsedSyllabus, PdfParseResult, RequestSubject} from "@/types/t-shape";
 
 /**
  * Converts ligatures like ﬁ → fi, removes weird unicode spaces
@@ -180,7 +180,7 @@ function isValidSubjectCode(text: string): boolean {
 /**
  * Extract subjects from PDF text
  */
-export function extractSubjects(text: string): ParsedSubject[] {
+export function extractSubjects(text: string): RequestSubject[] {
   console.log('Extracting subjects from text, length:', text.length);
   
   // Find the section after "Form of study" or similar markers
@@ -240,7 +240,7 @@ export function extractSubjects(text: string): ParsedSubject[] {
   console.log('Found valid subject names:', nameMatches);
   
   // Extract course descriptions - look for text after subject codes
-  const subjects: ParsedSubject[] = [];
+  const subjects: RequestSubject[] = [];
   
   for (const subjectName of nameMatches) {
     // Find the subject in the text and extract description that follows
