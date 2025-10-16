@@ -9,6 +9,7 @@ import TemplateSelector from './components/TemplateSelector';
 import {ParsedSyllabus, RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
 import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
+import FeedbackForm from "@/app/components/FeedbackForm";
 
 export default function Home() {
     const {
@@ -288,6 +289,11 @@ export default function Home() {
                         onRecommendationsGenerated={handleRecommendationsGenerated}
                     />
                 </div>
+            </div>
+
+            {/* Feedback Section */}
+            <div className="mt-8">
+                <FeedbackForm />
             </div>
 
             {/* Template Selector Modal */}
