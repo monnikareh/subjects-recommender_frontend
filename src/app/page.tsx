@@ -132,7 +132,7 @@ export default function Home() {
     };
 
     return (
-        <div className="min-h-screen mx-6">
+        <div className="min-h-screen p-6">
             {/* T-Shape Visualizer */}
             <div className="bg-white rounded-lg shadow-lg p-4">
                 <h2 className="text-xl font-semibold text-gray-900 mb-4 font-muni">

@@ -87,20 +87,17 @@ export default function FeedbackForm({ onFeedbackSubmitted }: FeedbackFormProps)
         💬 Share Your Feedback
       </h3>
       <p className="text-gray-600 text-sm mb-4">
-        Help us improve the T-Shape Subject Recommender by sharing your thoughts, suggestions, or reporting any issues.
+        Something course has wrong category? The recommendation recommended wrong courses? Help us improve the T-Shape Subject Recommender by sharing your thoughts, suggestions, or reporting any issues.
       </p>
       
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="feedback" className="block text-sm font-medium text-gray-700 mb-2">
-            Your Feedback
-          </label>
           <textarea
             id="feedback"
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             placeholder="Tell us about your experience, suggestions for improvement, or any issues you encountered..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-vertical min-h-[100px]"
+            className="w-full text-gray-600 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-vertical min-h-[100px]"
             rows={4}
             disabled={isSubmitting}
           />
