@@ -4,8 +4,8 @@ import {RoleTemplate} from "@/types/t-shape";
 
 export async function GET(request: NextRequest) {
   try {
+
     const backendUrl = `${API_CONFIG.FASTAPI_URL}/roles`;
-    
     console.log(`Fetching role templates from: ${backendUrl}`);
     
     const response = await fetch(backendUrl, {
