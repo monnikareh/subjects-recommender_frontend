@@ -1,7 +1,6 @@
 // API Configuration
 export const API_CONFIG = {
-  FASTAPI_URL: process.env.FASTAPI_URL || 'http://localhost:8000',
-  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000',
+  FASTAPI_URL: import.meta.env.VITE_FASTAPI_URL || 'http://localhost:8080',
 };
 
 // T-Shape Analysis Configuration
