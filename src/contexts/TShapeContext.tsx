@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { TShape, SelectedCategory, RoleTemplate } from '@/types/t-shape';
 import {TShapeContextType} from "@/types/t-shape-context";

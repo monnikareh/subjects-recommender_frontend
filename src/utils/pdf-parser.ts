@@ -12,50 +12,23 @@ export function normalizeText(text: string): string {
 }
 
 /**
- * Extract text from PDF file using pdfjs-dist (browser-compatible)
+ * Extract text from PDF file buffer using pdf-parse library
  */
-export async function extractTextFromPdf(file: File | ArrayBuffer): Promise<string> {
+export async function extractTextFromPdf(fileBuffer: Buffer): Promise<string> {
   try {
-    // Dynamic import of pdfjs-dist
-    const pdfjsLib = await import('pdfjs-dist');
+    // Dynamic import to avoid build-time issues with Next.js
+    const pdfParse = (await import('pdf-parse')).default;
     
-    // Set worker source for pdfjs-dist
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+    console.log('Parsing PDF file, size:', fileBuffer.length, 'bytes');
     
-    let arrayBuffer: ArrayBuffer;
-    if (file instanceof File) {
-      arrayBuffer = await file.arrayBuffer();
-      console.log('Parsing PDF file, size:', file.size, 'bytes');
-    } else {
-      arrayBuffer = file;
-      console.log('Parsing PDF file, size:', arrayBuffer.byteLength, 'bytes');
-    }
+    const data = await pdfParse(fileBuffer);
     
-    // Load the PDF document
-    const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-    const pdf = await loadingTask.promise;
-    
-    let fullText = '';
-    
-    // Extract text from all pages
-    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-      const page = await pdf.getPage(pageNum);
-      const textContent = await page.getTextContent();
-      
-      // Combine all text items from the page
-      const pageText = textContent.items
-        .map((item: any) => item.str)
-        .join(' ');
-      
-      fullText += pageText + '\n';
-    }
-    
-    if (!fullText || fullText.trim().length === 0) {
+    if (!data || !data.text) {
       throw new Error('No text content found in PDF');
     }
     
-    console.log('Successfully extracted text from PDF, length:', fullText.length);
-    return fullText;
+    console.log('Successfully extracted text from PDF, length:', data.text.length);
+    return data.text;
     
   } catch (error) {
     console.error('Error reading PDF:', error);
@@ -362,26 +335,10 @@ export function extractSubjects(text: string): RequestSubject[] {
 /**
  * Parse PDF and extract syllabus information
  */
-export async function parsePdfSyllabus(file: File): Promise<PdfParseResult> {
+export async function parsePdfSyllabus(fileBuffer: Buffer): Promise<PdfParseResult> {
   try {
-    // Validate file type
-    if (file.type !== 'application/pdf') {
-      return {
-        success: false,
-        error: 'Only PDF files are allowed'
-      };
-    }
-
-    // Validate file size (10MB limit)
-    if (file.size > 10 * 1024 * 1024) {
-      return {
-        success: false,
-        error: 'File size too large (max 10MB)'
-      };
-    }
-
     // Extract raw text from PDF
-    const rawText = await extractTextFromPdf(file);
+    const rawText = await extractTextFromPdf(fileBuffer);
     
     // Normalize the text
     const normalizedText = normalizeText(rawText);
