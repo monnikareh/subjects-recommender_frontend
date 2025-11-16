@@ -201,23 +201,19 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     }
   };
 
-  // Check if recommendations is null or undefined
   if (!recommendations) {
     return <div className="text-center text-gray-500">No recommendations available</div>;
   }
   
-  // Check if recommendations has the expected structure
   if (!recommendations.recommended_courses || !Array.isArray(recommendations.recommended_courses)) {
     console.error('Invalid recommendations structure:', recommendations);
     return <div className="text-center text-red-500">Invalid recommendations data structure</div>;
   }
 
-  // Set initial active tab
   if (!activeTab && orderedCategories.length > 0) {
     setActiveTab(orderedCategories[0]);
   }
 
-  // Get current category courses and pagination
   const currentCourses = activeTab ? coursesByCategory[activeTab] || [] : [];
   const totalPages = Math.ceil(currentCourses.length / COURSES_PER_PAGE);
   const startIndex = (currentPage - 1) * COURSES_PER_PAGE;

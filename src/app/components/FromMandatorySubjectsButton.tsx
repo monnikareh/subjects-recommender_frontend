@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {RequestSubject} from "@/types/t-shape";
 import {useTShape} from "@/contexts/TShapeContext";
+import {BadgeCheck} from "lucide-react";
 
 type Props = {
     analyzeTShapeFromSubjects: (subjectsToAnalyze: RequestSubject[]) => Promise<void>;
@@ -124,9 +125,9 @@ export default function FromMandatorySubjectsButton({
         <>
             <button
                 onClick={openModal}
-                className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center gap-1"
             >
-                🚀 From Mandatory Subjects
+                <BadgeCheck className="w-5 h-5" /> From Mandatory Courses
             </button>
 
             {modalOpen && (

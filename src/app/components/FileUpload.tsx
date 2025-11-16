@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
+import {FileText} from "lucide-react";
 
 interface FileUploadProps {
   onFileUpload: (file: File) => void;
@@ -74,7 +75,9 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
         />
         
         <div className="space-y-4">
-          <div className="text-6xl">📄</div>
+            <div className="flex justify-center">
+                <FileText className="w-24 h-24 text-gray-600" />
+            </div>
           
           {uploadedFile ? (
             <div>

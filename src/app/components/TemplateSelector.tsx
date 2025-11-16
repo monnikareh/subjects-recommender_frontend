@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { RoleTemplate } from '@/types/t-shape';
+import {Grid, Target, UnfoldHorizontal} from "lucide-react";
 
 interface TemplateSelectorProps {
   isOpen: boolean;
@@ -111,9 +112,10 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
 
                   <div className="space-y-3">
                     <div>
-                      <h4 className="text-sm text-amber-700 mb-2 font-muni font-bold">
-                        🎯 Depth Categories ({template.depth_categories.length})
-                      </h4>
+                        <h4 className="flex items-center text-sm text-amber-700 mb-2 font-muni font-bold gap-1">
+                            <Target className="w-4 h-4" />
+                            Depth Categories ({template.depth_categories.length})
+                        </h4>
                       <div className="space-y-1">
                         {template.depth_categories.slice(0, 3).map((category, catIndex) => (
                           <div key={catIndex} className="text-xs bg-amber-50 text-amber-800 px-2 py-1 rounded">
@@ -130,9 +132,10 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
                     </div>
 
                     <div>
-                      <h4 className="text-sm text-blue-700 mb-2 font-muni font-bold">
-                        📚 Breadth Categories ({template.breadth_categories.length})
-                      </h4>
+                        <h4 className="flex items-center text-sm text-blue-700 mb-2 font-muni font-bold gap-1">
+                            <UnfoldHorizontal className="w-4 h-4" />
+                            Breadth Categories ({template.breadth_categories.length})
+                        </h4>
                       <div className="space-y-1">
                         {template.breadth_categories.slice(0, 3).map((category, catIndex) => (
                           <div key={catIndex} className="text-xs bg-blue-50 text-blue-800 px-2 py-1 rounded">

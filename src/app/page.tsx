@@ -10,6 +10,7 @@ import {RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
 import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 import FeedbackForm from "@/app/components/FeedbackForm";
+import {FileText, Grid3x3, PenTool} from "lucide-react";
 
 export default function Home() {
     const {
@@ -140,36 +141,38 @@ export default function Home() {
                 <div className="flex flex-wrap gap-3">
                     <button
                         onClick={() => setShowUpload(!showUpload)}
-                        className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                        className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center gap-1"
                     >
-                        📄 From Syllabus
+                        <FileText className="w-4 h-4" />
+                        From Syllabus
                     </button>
                     <FromMandatorySubjectsButton setSubjects={setSubjects} analyzeTShapeFromSubjects={analyzeTShapeFromSubjects} />
                     <button
                         onClick={() => setIsTemplateModalOpen(true)}
-                        className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                        className="flex items-center gap-1 bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
                     >
-                        📚 From Template
+                        <Grid3x3 className="w-4 h-4"  />From Template
                     </button>
                     <button
                         onClick={() => setShowInstructions(!showInstructions)}
-                        className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                        className="flex items-center gap-1 bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
                     >
-                        💡 Design from Scratch
+                        <PenTool className="w-4 h-4" />
+                        Design from Scratch
                     </button>
                 </div>
 
                 {showUpload && (
                     <div className="bg-white rounded-lg shadow-lg p-6 mt-4">
                         <h2 className="text-xl font-medium text-gray-900 mb-4 font-muni">
-                            📄 Upload Syllabus
+                            Upload Syllabus
                         </h2>
                         <p className="text-gray-600 mb-4 text-sm font-sans">
                             Upload your PDF syllabus to automatically generate a T-shape.
                         </p>
                         <button
                             onClick={openIsPopup}
-                            className="bg-slate-500 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 font-medium transition-colors mb-2"
+                            className="bg-slate-500 hover:bg-blue-700 text-white font-bold rounded-md px-3 py-1.5 transition-colors mb-2"
                         >
                             Generate your syllabus
                         </button>
