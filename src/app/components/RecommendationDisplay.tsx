@@ -124,12 +124,9 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     setCurrentPage(1);
   };
 
-  // Convert recommended courses to subjects for T-shape analysis
-  // This must match the RequestSubject interface exactly: { name: string, description: string, credits: number }
-  const convertCoursesToSubjects = (courses: Course[]): RequestSubject[] => {
+    const convertCoursesToSubjects = (courses: Course[]): RequestSubject[] => {
     console.log('Converting courses to subjects (RequestSubject format):', courses);
     return courses.map(course => {
-      // Create a comprehensive description from available fields
       const descriptionParts = [];
       if (course.goals) descriptionParts.push(course.goals);
       if (course.learning_outcomes) descriptionParts.push(course.learning_outcomes);
@@ -140,19 +137,16 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
         ? descriptionParts.join(' | ')
         : course.course_name;
 
-      // Use the full course name as the name field (not course code)
-      // This matches how the original T-shape analysis works
-      const subject = {
-        name: course.course_name,  // Use full course name, not course code
-        description: description,
-        credits: course.credits
-      };
+        const subject = {
+            name: `${course.course_code} ${course.course_name}`,
+            description: description || "",
+            credits: course.credits ?? 0
+        };
       console.log('Converted course to RequestSubject:', course.course_name, '->', subject);
       return subject;
     });
   };
 
-  // Generate T-shape from recommended courses
   const generateTShapeFromRecommendations = async () => {
     if (!recommendations?.recommended_courses || recommendations.recommended_courses.length === 0) {
       alert('No recommended courses available to generate T-shape');
@@ -185,104 +179,26 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
         body: JSON.stringify(requestData),
       });
 
-      console.log("recommended_tshape", response);
-
       if (response.ok) {
         const result = await response.json();
         console.log('T-shape analysis result:', result);
         
-        // Check if we got meaningful results (not all uncategorized)
         if (result.matched_subjects > 0 && result.all_categories.some((cat: { name: string }) => cat.name !== 'Uncategorized')) {
           console.log('Using T-shape analysis results');
           setRecommendedTshapeAnalysis(result);
         } else {
-          console.log('T-shape analysis returned mostly uncategorized, using fallback approach');
-          // Fallback: create T-shape directly from recommendation categories
-          const fallbackResult = createFallbackTShapeAnalysis();
-          setRecommendedTshapeAnalysis(fallbackResult);
+          console.log('T-shape analysis returned mostly uncategorized');
         }
       } else {
         const errorData = await response.json();
         console.log('T-shape analysis failed, using fallback approach:', errorData);
-        // Fallback: create T-shape directly from recommendation categories
-        const fallbackResult = createFallbackTShapeAnalysis();
-        setRecommendedTshapeAnalysis(fallbackResult);
-        alert('T-shape generated using fallback method!');
+        alert('T-shape generation did not work!');
       }
     } catch (error) {
-      console.error('T-shape generation error, using fallback approach:', error);
-      // Fallback: create T-shape directly from recommendation categories
-      const fallbackResult = createFallbackTShapeAnalysis();
-      setRecommendedTshapeAnalysis(fallbackResult);
-      alert('T-shape generated using fallback method!');
+      alert('T-shape generation did not work!');
     } finally {
       setIsGeneratingTShape(false);
     }
-  };
-
-  // Fallback method to create T-shape analysis directly from recommendation categories
-  const createFallbackTShapeAnalysis = () => {
-    console.log('Creating fallback T-shape analysis from recommendation categories');
-    
-    // Use the total recommended credits from the recommendations data, not calculated from individual courses
-    const totalCredits = recommendations.total_recommended_credits || recommendations.total_credits;
-    console.log('Using total credits from recommendations:', totalCredits);
-    console.log('Target credits per category:', recommendations.targets);
-    
-    // Create all_categories array from depth and breadth categories
-    const allCategories: Array<{
-      name: string;
-      percentage: number;
-      credits: number;
-      is_depth: boolean;
-    }> = [];
-    
-    // Add breadth categories
-    recommendations.breadth_categories.forEach((category) => {
-      // Use target credits from recommendations instead of calculating from individual courses
-      const categoryCredits = recommendations.targets?.[category] || 0;
-      
-      allCategories.push({
-        name: category,
-        percentage: totalCredits > 0 ? categoryCredits / totalCredits : 0,
-        credits: categoryCredits,
-        is_depth: false
-      });
-    });
-    
-    // Add depth categories
-    recommendations.depth_categories.forEach((category) => {
-      // Use target credits from recommendations instead of calculating from individual courses
-      const categoryCredits = recommendations.targets?.[category] || 0;
-      
-      allCategories.push({
-        name: category,
-        percentage: totalCredits > 0 ? categoryCredits / totalCredits : 0,
-        credits: categoryCredits,
-        is_depth: true
-      });
-    });
-    
-    const fallbackResult = {
-      depth: recommendations.depth_categories.length,
-      breadth: recommendations.breadth_categories.length,
-      depth_categories: recommendations.depth_categories,
-      breadth_categories: recommendations.breadth_categories,
-      category_percentages: allCategories.reduce((acc: Record<string, number>, cat) => {
-        acc[cat.name] = cat.percentage;
-        return acc;
-      }, {}),
-      all_categories: allCategories,
-      threshold_used: 0.15,
-      matched_subjects: recommendations.recommended_courses.length,
-      unmatched_subjects: 0,
-      total_subjects: recommendations.recommended_courses.length,
-      total_credits: totalCredits,
-      database_courses_used: 0
-    };
-    
-    console.log('Fallback T-shape analysis result:', fallbackResult);
-    return fallbackResult;
   };
 
   // Check if recommendations is null or undefined

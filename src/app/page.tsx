@@ -170,7 +170,7 @@ export default function Home() {
                         </p>
                         <button
                             onClick={openIsPopup}
-                            className="bg-slate-500 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 font-medium transition-colors"
+                            className="bg-slate-500 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 font-medium transition-colors mb-2"
                         >
                             Generate your syllabus
                         </button>
