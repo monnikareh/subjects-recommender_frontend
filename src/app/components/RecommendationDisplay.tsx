@@ -195,7 +195,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
         alert('T-shape generation did not work!');
       }
     } catch (error) {
-      alert('T-shape generation did not work!');
+      alert(`T-shape generation did not work: ${error}`);
     } finally {
       setIsGeneratingTShape(false);
     }

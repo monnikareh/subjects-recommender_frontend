@@ -6,14 +6,13 @@ import RecommendedTShapeVisualizer from './components/RecommendedTShapeVisualize
 import FileUpload from './components/FileUpload';
 import RecommendationForm from './components/RecommendationForm';
 import TemplateSelector from './components/TemplateSelector';
-import {ParsedSyllabus, RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
+import {RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
 import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 import FeedbackForm from "@/app/components/FeedbackForm";
 
 export default function Home() {
     const {
-        tshapeAnalysis,
         setTshapeAnalysis,
         setOriginalSubjects,
         clearTShape,
@@ -23,7 +22,7 @@ export default function Home() {
     } = useTShape();
 
     const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-    const [subjects, setSubjects] = useState<RequestSubject[]>([]);
+    const [, setSubjects] = useState<RequestSubject[]>([]);
     const [isGenerating, setIsGenerating] = useState(false);
     const [recommendations, setRecommendations] = useState<any>(null);
     const [showInstructions, setShowInstructions] = useState(false);
