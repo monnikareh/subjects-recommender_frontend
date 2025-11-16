@@ -278,7 +278,11 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
           <div className="relative">
             {/* Top Horizontal Bar (Breadth) */}
             <div
-              className={`bg-slate-200 rounded-md p-2 w-250 h-36 relative z-20 ${isComparisonMode ? 'max-w-2xl' : 'max-w-250'}`}
+                className={`
+                bg-slate-200 rounded-md p-2 relative z-20 
+                w-screen max-w-[90vw] lg:max-w-[70vw] xl:max-w-[50vw] min-w-[20rem] h-36
+                ${isComparisonMode ? 'max-w-4xl' : 'max-w-6xl'}
+              `}
               onDragOver={handleDragOver}
               onDrop={(e) => handleDrop(e, 'top')}
             >
