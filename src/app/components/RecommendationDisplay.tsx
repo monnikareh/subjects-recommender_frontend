@@ -185,6 +185,8 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
         body: JSON.stringify(requestData),
       });
 
+      console.log("recommended_tshape", response);
+
       if (response.ok) {
         const result = await response.json();
         console.log('T-shape analysis result:', result);
@@ -311,7 +313,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
       {/* Summary Statistics */}
       <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg p-6">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold text-gray-900">📊 Recommendation Summary</h3>
+          <h3 className="text-xl font-muni font-bold text-gray-900">📊 Recommendation Summary</h3>
           <button
             onClick={generateTShapeFromRecommendations}
             disabled={isGeneratingTShape}
@@ -405,7 +407,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
               {/* Category Header */}
               <div className="mb-6">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-xl font-semibold text-gray-900">
+                  <h3 className="text-xl font-muni font-bold text-gray-900">
                     {activeTab}
                   </h3>
                   <div className="text-right">
@@ -437,7 +439,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                       <div key={course.id || index} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 text-lg">{course.course_name}</h4>
+                            <h4 className="font-muni font-bold text-gray-900 text-lg">{course.course_name}</h4>
                             {course.course_name_en && (
                               <p className="text-sm text-gray-600 italic mt-1">{course.course_name_en}</p>
                             )}

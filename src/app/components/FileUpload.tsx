@@ -78,7 +78,7 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
           
           {uploadedFile ? (
             <div>
-              <h3 className="text-lg font-semibold text-green-700 mb-2">
+              <h3 className="text-lg font-bold text-green-700 mb-2 font-muni">
                 File Uploaded Successfully!
               </h3>
               <p className="text-green-600 mb-2">{uploadedFile.name}</p>
@@ -88,7 +88,7 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
             </div>
           ) : (
             <div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">
+              <h3 className="text-lg font-muni font-bold text-gray-700 mb-2">
                 Upload Your Syllabus
               </h3>
               <p className="text-gray-600 mb-4">

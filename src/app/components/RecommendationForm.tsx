@@ -183,10 +183,10 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
       {/* Current T-Shape Categories and Sentences */}
       {(breadthCategories.length > 0 || depthCategories.length > 0 || breadthSentences.length > 0 || depthSentences.length > 0) && (
         <div className="bg-gradient-to-r from-blue-50 to-amber-50 border border-blue-200 rounded-lg p-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-3">Current T-Shape Configuration</h3>
+          <h3 className="text-lg font-muni font-bold text-gray-900 mb-3">Current T-Shape Configuration</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <h4 className="text-sm font-medium text-blue-700 mb-2">Breadth ({breadthCategories.length + breadthSentences.length})</h4>
+              <h4 className="text-sm font-muni font-bold text-blue-700 mb-2">Breadth ({breadthCategories.length + breadthSentences.length})</h4>
               <div className="space-y-2">
                 {breadthCategories.length > 0 && (
                   <div>
@@ -215,7 +215,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
               </div>
             </div>
             <div>
-              <h4 className="text-sm font-medium text-amber-700 mb-2">Depth ({depthCategories.length + depthSentences.length})</h4>
+              <h4 className="text-sm font-muni font-bold text-amber-700 mb-2">Depth ({depthCategories.length + depthSentences.length})</h4>
               <div className="space-y-2">
                 {depthCategories.length > 0 && (
                   <div>

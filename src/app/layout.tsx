@@ -57,7 +57,7 @@ export default function RootLayout({
                 </div>
 
                 <div className="text-center">
-                    <p className="text-lg text-gray-600 max-w-2xl mx-auto font-sans mb-4">
+                    <p className="text-lg text-gray-600 max-w-2xl mx-auto font-sans mb34">
                         Create your personalized T-shaped skill profile and get subject recommendations.
                     </p>
                 </div>

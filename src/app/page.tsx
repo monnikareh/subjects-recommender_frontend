@@ -135,7 +135,7 @@ export default function Home() {
         <div className="min-h-screen p-6">
             {/* T-Shape Visualizer */}
             <div className="bg-white rounded-lg shadow-lg p-4">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4 font-muni">
+                <h2 className="text-xl font-bold text-gray-900 mb-4 font-muni">
                     Generate your T-Shape or design from scratch
                 </h2>
                 <div className="flex flex-wrap gap-3">
@@ -162,7 +162,7 @@ export default function Home() {
 
                 {showUpload && (
                     <div className="bg-white rounded-lg shadow-lg p-6 mt-4">
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4 font-muni">
+                        <h2 className="text-xl font-medium text-gray-900 mb-4 font-muni">
                             📄 Upload Syllabus
                         </h2>
                         <p className="text-gray-600 mb-4 text-sm font-sans">
@@ -196,7 +196,7 @@ export default function Home() {
                 {showInstructions && (
                     <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                     <div className="text-center text-sm text-yellow-800">
-                    <p className="font-semibold mb-3">💡 How to build your T-shape:</p>
+                    <h4 className="font-muni font-bold mb-3">💡 How to build your T-shape:</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div className="flex items-center justify-center space-x-2">
                     <div className="w-3 h-3 bg-sky-500 rounded"></div>
@@ -243,7 +243,7 @@ export default function Home() {
                             {/* Original T-Shape - Smaller */}
                             <div className="space-y-2">
                                 <div className="flex justify-center">
-                                    <h3 className="text-lg font-semibold text-slate-800 font-muni">
+                                    <h3 className="text-lg font-medium text-slate-800 font-muni">
                                         Your T-Shape
                                     </h3>
                                 </div>
@@ -255,7 +255,7 @@ export default function Home() {
                             {/* Recommended T-Shape */}
                             <div className="space-y-2">
                                 <div className="flex justify-center">
-                                    <h3 className="text-lg font-semibold text-slate-800 font-muni">Recommended T-Shape</h3>
+                                    <h3 className="text-lg font-medium text-slate-800 font-muni">Recommended T-Shape</h3>
                                 </div>
                                 <div className="max-w-md mx-auto">
                                     <RecommendedTShapeVisualizer isComparisonMode={true}/>
@@ -267,7 +267,7 @@ export default function Home() {
                         <div className="flex justify-center">
                             <div className="space-y-2 w-full">
                                 <div className="flex justify-center">
-                                    <h3 className="text-2xl font-semibold text-slate-800 font-muni">
+                                    <h3 className="text-2xl font-medium text-slate-800 font-muni">
                                         Your T-Shape
                                     </h3>
                                 </div>
@@ -283,7 +283,7 @@ export default function Home() {
             <div className="mt-8">
                 <div className="bg-white rounded-lg shadow-lg p-6">
                     <h2 className="text-2xl font-semibold text-gray-900 mb-6 font-muni">
-                        🎯 Get Course Recommendations
+                        Get Course Recommendations
                     </h2>
                     <RecommendationForm
                         onRecommendationsGenerated={handleRecommendationsGenerated}

@@ -150,7 +150,7 @@ export default function FromMandatorySubjectsButton({
                         </button>
                         <div className="flex justify-between gap-3">
                             <div>
-                                <h2 className="text-lg text-gray-700 font-semibold">Paste yours mandatory subjects</h2>
+                                <h2 className="text-lg text-gray-700 font-muni font-bold">Paste yours mandatory subjects</h2>
                                 <p className="mt-1 text-gray-700">
                                     Click <strong>Open IS MUNI</strong> to open the IS page. Click on <strong>Check studies</strong> (Zkontrolovat studium)
                                     Copy the mandatory courses, paste it here and click <strong>Submit</strong>.
