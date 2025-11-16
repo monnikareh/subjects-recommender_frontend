@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import './globals.css'
 import localFont from 'next/font/local'
 import { TShapeProvider } from "@/contexts/TShapeContext";
-import Image from 'next/image'; // Next.js Image component
+import Image from 'next/image';
 
 export const metadata: Metadata = {
   title: "T-Shape Subject Recommender",
@@ -11,14 +11,15 @@ export const metadata: Metadata = {
 // Muni font for headings/titles
 const muni = localFont({
     src: [
-        { path: '../../public/fonts/WOFF/Muni-Light.woff', weight: '300', style: 'normal' },
-        { path: '../../public/fonts/WOFF/Muni-Regular.woff', weight: '400', style: 'normal' },
-        { path: '../../public/fonts/WOFF/Muni-Medium.woff', weight: '500', style: 'normal' },
-        { path: '../../public/fonts/WOFF/Muni-Bold.woff', weight: '700', style: 'normal' },
+        { path: '../../public/fonts/WOFF 2/Muni-Light.woff2', weight: '300', style: 'normal' },
+        { path: '../../public/fonts/WOFF 2/Muni-Regular.woff2', weight: '400', style: 'normal' },
+        { path: '../../public/fonts/WOFF 2/Muni-Medium.woff2', weight: '500', style: 'normal' },
+        { path: '../../public/fonts/WOFF 2/Muni-Bold.woff2', weight: '700', style: 'normal' },
     ],
     variable: '--font-muni',
     display: 'swap',
 })
+
 
 export default function RootLayout({
   children,
@@ -26,8 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-    <body className={`${muni.variable} font-sans antialiased`}>
+    <html lang="en" className={muni.variable}>
+    <body className="font-sans antialiased">
         <TShapeProvider>
             <div className="bg-gradient-to-br from-blue-50 to-indigo-100">
                 <div className="flex items-center justify-between">
@@ -41,7 +42,7 @@ export default function RootLayout({
                         />
                     </div>
 
-                    <h1 className="text-4xl font-bold text-gray-900 font-muni text-center flex-1">
+                    <h1 className="font-muni text-4xl font-bold text-gray-900 text-center flex-1">
                         T-Shape Subject Recommender
                     </h1>
 
