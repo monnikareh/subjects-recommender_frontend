@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { FeedbackCreate } from '@/types/feedback';
+import {MessageCircleMore} from "lucide-react";
 
 interface FeedbackFormProps {
   onFeedbackSubmitted?: () => void;
@@ -83,9 +84,10 @@ export default function FeedbackForm({ onFeedbackSubmitted }: FeedbackFormProps)
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
-      <h3 className="text-lg font-muni font-bold text-gray-900 mb-4 font-muni">
-        💬 Share Your Feedback
-      </h3>
+        <h3 className="text-lg font-muni font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <MessageCircleMore className="w-6 h-6" />
+            Share Your Feedback
+        </h3>
       <p className="text-gray-600 text-sm mb-4">
         Something course has wrong category? The recommendation recommended wrong courses? Help us improve the T-Shape Subject Recommender by sharing your thoughts, suggestions, or reporting any issues.
       </p>

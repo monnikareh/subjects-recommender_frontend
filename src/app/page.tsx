@@ -10,7 +10,7 @@ import {RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
 import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 import FeedbackForm from "@/app/components/FeedbackForm";
-import {FileText, Grid3x3, PenTool} from "lucide-react";
+import {FileText, Grid3x3, Lightbulb, PenTool} from "lucide-react";
 
 export default function Home() {
     const {
@@ -196,40 +196,43 @@ export default function Home() {
                 )}
 
                 {showInstructions && (
-                    <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <div className="text-center text-sm text-yellow-800">
-                    <h4 className="font-muni font-bold mb-3">💡 How to build your T-shape:</h4>
+                    <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div className="text-center text-sm text-gray-700">
+                    <h4 className="font-muni font-bold mb-3 flex items-center justify-center gap-2">
+                        <Lightbulb className="w-5 h-5 text-blue-700" />
+                        How to build your T-shape:
+                    </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-sky-500 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-700 rounded"></div>
                     <span><strong>Top bar (Breadth):</strong> Drag categories here for broad knowledge</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-green-500 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-700 rounded"></div>
                     <span><strong>Vertical stem (Depth):</strong> Drag categories here for deep expertise</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-violet-500 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-700 rounded"></div>
                     <span>Search and select from real university course categories</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-slate-500 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-700 rounded"></div>
                     <span>Use buttons or drag from search results to add categories</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-pink-600 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-700 rounded"></div>
                     <span><strong>Custom descriptions:</strong> Add natural language descriptions for AI processing</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-orange-400 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-700 rounded"></div>
                     <span><strong>Faculty filter:</strong> Filter categories by university faculty (FI, PřF, FF, FSS, LF, PrF, PdF, ESF)</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-red-400 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-700 rounded"></div>
                     <span><strong>Target text filters:</strong> Click &#34;+ Add Filters&#34; on any category to add specific keywords</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
-                    <div className="w-3 h-3 bg-amber-500 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-700 rounded"></div>
                     <span>Mix traditional categories with custom descriptions for best results</span>
                     </div>
                     </div>

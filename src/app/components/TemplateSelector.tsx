@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { RoleTemplate } from '@/types/t-shape';
-import {Grid, Target, UnfoldHorizontal} from "lucide-react";
+import {Target, UnfoldHorizontal} from "lucide-react";
 
 interface TemplateSelectorProps {
   isOpen: boolean;
@@ -54,7 +54,7 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
         <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b flex-shrink-0">
-                <h2 className="text-2xl text-gray-900 font-muni font-bold">Select a Role Template</h2>
+                <h2 className="text-2xl text-gray-700 font-muni font-bold">Select a Role Template</h2>
                 <button
                     onClick={onClose}
                     className="text-gray-400 hover:text-gray-600 text-2xl"
@@ -102,7 +102,7 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
                         onClick={() => handleTemplateSelect(template)}
                     >
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-lg text-gray-900 capitalize font-muni font-bold">
+                    <h3 className="text-lg text-gray-700 capitalize font-muni font-bold">
                       {template.role}
                     </h3>
                     <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">

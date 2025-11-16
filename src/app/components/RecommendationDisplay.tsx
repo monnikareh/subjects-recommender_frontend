@@ -223,7 +223,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
   return (
     <div className="space-y-6">
       {/* Summary Statistics */}
-      <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg p-6">
+      <div className="bg-gradient-to-r from-blue-50 to-yellow-50 border border-blue-200 rounded-lg p-6">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-xl font-muni font-bold text-gray-900">📊 Recommendation Summary</h3>
           <button
@@ -249,15 +249,15 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
             <div className="text-gray-600">Total Courses</div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-green-600">{recommendations.total_recommended_credits}</div>
+            <div className="text-2xl font-bold text-yellow-600">{recommendations.total_recommended_credits}</div>
             <div className="text-gray-600">Total Credits</div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-purple-600">{recommendations.depth_categories.length}</div>
+            <div className="text-2xl font-bold text-blue-600">{recommendations.depth_categories.length}</div>
             <div className="text-gray-600">Depth Categories</div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-orange-600">{recommendations.breadth_categories.length}</div>
+            <div className="text-2xl font-bold text-yellow-600">{recommendations.breadth_categories.length}</div>
             <div className="text-gray-600">Breadth Categories</div>
           </div>
         </div>
@@ -281,9 +281,9 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                   className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
                     isActive
                       ? isDepth
-                        ? 'border-green-500 text-green-600'
-                        : isBreadth
                         ? 'border-blue-500 text-blue-600'
+                        : isBreadth
+                        ? 'border-yellow-500 text-yellow-600'
                         : 'border-gray-500 text-gray-600'
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
@@ -292,12 +292,12 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                     <span className="truncate">{category}</span>
                     <div className="flex space-x-1 flex-shrink-0">
                       {isDepth && (
-                        <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                        <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
                           Depth
                         </span>
                       )}
                       {isBreadth && (
-                        <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
+                        <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full">
                           Breadth
                         </span>
                       )}
@@ -390,7 +390,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                         )}
 
                         <div className="flex flex-wrap gap-2 text-xs mb-3">
-                          <span className="px-2 py-1 bg-gray-100 text-gray-800 rounded">
+                          <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded">
                             {course.study_type}
                           </span>
                           {course.schedule && (
