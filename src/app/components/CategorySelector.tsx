@@ -104,7 +104,7 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
       onCustomCategoryAdd(customCategoryInput.trim());
       setCustomCategoryInput('');
       setShowCustomInput(false);
-      setIsOpen(false);
+      setIsOpen(true);
     }
   };
 
@@ -189,15 +189,14 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
           {!showCustomInput ? (
             <div
               onClick={() => setShowCustomInput(true)}
-              className="w-full text-left px-3 py-2 hover:bg-purple-50 focus:bg-purple-50 focus:outline-none text-sm cursor-pointer border-b border-gray-200"
+              className="w-full text-left px-3 py-2 focus:outline-none text-sm cursor-pointer border-b border-gray-200"
             >
               <div className="flex items-center justify-between">
                 <span className="text-blue-700 font-medium">+ Add Custom Category</span>
-                <span className="text-purple-400 text-xs">✨</span>
               </div>
             </div>
           ) : (
-            <div className="px-3 py-2 border-b border-gray-200 bg-purple-50">
+            <div className="px-3 py-2">
               <div className="flex gap-2">
                 <input
                   type="text"
