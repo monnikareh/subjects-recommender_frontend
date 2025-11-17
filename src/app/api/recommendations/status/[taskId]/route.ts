@@ -1,16 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { API_CONFIG } from '@/config/api';
 
-interface Params {
-    taskId: string;
-}
-
-export async function GET(
-    request: NextRequest,
-    { params }: { params: Params }
-) {
-    const awaitedParams = await params;
-    const { taskId } = awaitedParams;
+export async function GET(request: NextRequest) {
+    const { pathname } = new URL(request.url);
+    const match = pathname.match(/\/api\/recommendations\/status\/([^/]+)$/);
+    const taskId = match?.[1];
 
     if (!taskId) {
         return NextResponse.json({ error: 'taskId is required' }, { status: 400 });
@@ -38,7 +32,6 @@ export async function GET(
         console.log('Task status fetched successfully:', taskStatus);
 
         return NextResponse.json({ task: taskStatus });
-
     } catch (error) {
         console.error('Status API error:', error);
         return NextResponse.json(
