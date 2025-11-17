@@ -47,6 +47,8 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
         category_target_texts: {} as Record<string, string>
     });
 
+    const MAX_DEPTH = 4;
+
     const studyTypes = [
         'magisterský navazující',
         'bakalářský',
@@ -64,6 +66,9 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
         { value: 'PdF', label: 'PdF (Faculty of Education)' },
         { value: 'ESF', label: 'ESF (Faculty of Economics and Administration)' }
     ];
+
+    const depthItemCount = depthCategories.length + depthSentences.length;
+    const isDepthOverLimit = depthItemCount > MAX_DEPTH;
 
     // Update form data based on T-shape
     useEffect(() => {
@@ -134,6 +139,11 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             return;
         }
 
+        if (isDepthOverLimit) {
+            alert(`Maximum of ${MAX_DEPTH} depth items allowed. You currently have ${depthItemCount}. Please remove extra depth categories/sentences before generating recommendations.`);
+            return;
+        }
+
         setIsLoading(true);
 
         const mergedCategoryTargetTexts = {
@@ -190,20 +200,28 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
         <div className="space-y-6">
             {/* Current T-Shape Categories and Sentences */}
             {(breadthCategories.length > 0 || depthCategories.length > 0 || breadthSentences.length > 0 || depthSentences.length > 0) && (
-                <div className="bg-gradient-to-r from-blue-50 to-yellow-50 border border-blue-200 rounded-lg p-4">
+                <div className="bg-gradient-to-r from-blue-50 to-yellow-50 border border-blue-200 rounded-lg p-4 relative">
                     <h3 className="text-lg font-muni font-bold text-gray-900 mb-3">Current T-Shape Configuration</h3>
+
+                    {/* Over-limit top banner */}
+                    {isDepthOverLimit && (
+                        <div className="mb-3 w-full text-sm text-red-800 bg-red-100 border border-red-300 px-3 py-2 rounded">
+                            <strong>Maximum of {MAX_DEPTH} depth items allowed.</strong> You currently have <strong>{depthItemCount}</strong>. Please remove extra depth categories or descriptions — recommendations cannot be generated while over the limit.
+                        </div>
+                    )}
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <h4 className="text-sm font-muni font-bold text-blue-700 mb-2">Depth ({depthCategories.length + depthSentences.length})</h4>
-                            <div className="space-y-2">
+                            <h4 className="text-sm font-muni font-bold text-blue-700 mb-2">Depth ({depthItemCount})</h4>
+                            <div className={`space-y-2 p-3 rounded ${isDepthOverLimit ? 'border-2 border-red-500 bg-red-50' : ''}`}>
                                 {depthCategories.length > 0 && (
                                     <div>
                                         <div className="text-xs text-blue-600 font-medium mb-1">Categories:</div>
                                         <div className="flex flex-wrap gap-1">
                                             {depthCategories.map(category => (
                                                 <span key={category} className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                          {category}
-                        </span>
+                                                  {category}
+                                                </span>
                                             ))}
                                         </div>
                                     </div>
@@ -220,6 +238,9 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                                         </div>
                                     </div>
                                 )}
+                                {depthItemCount === 0 && (
+                                    <div className="text-xs text-gray-500">No depth categories or descriptions selected.</div>
+                                )}
                             </div>
                         </div>
                         <div>
@@ -231,8 +252,8 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                                         <div className="flex flex-wrap gap-1">
                                             {breadthCategories.map(category => (
                                                 <span key={category} className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
-                          {category}
-                        </span>
+                                                  {category}
+                                                </span>
                                             ))}
                                         </div>
                                     </div>
@@ -248,6 +269,9 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                                             ))}
                                         </div>
                                     </div>
+                                )}
+                                {breadthCategories.length + breadthSentences.length === 0 && (
+                                    <div className="text-xs text-gray-500">No breadth categories or descriptions selected.</div>
                                 )}
                             </div>
                         </div>
@@ -317,20 +341,20 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                     <Button
                         type="submit"
                         variant="blue"
-                        disabled={isLoading}
+                        disabled={isLoading || isDepthOverLimit}
                         className="flex-1 bg-blue-700 hover:bg-blue-800 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
                     >
                         {isLoading ? (
                             <span className="flex items-center justify-center gap-2">
                                 <Hourglass className="w-5 h-5 animate-spin" />
                                 Generating Recommendations...
-                              </span>
-                                                ) : (
-                                                    <span className="flex items-center justify-center gap-2">
+                            </span>
+                        ) : (
+                            <span className="flex items-center justify-center gap-2">
                                 <Search className="w-5 h-5" />
                                 Get Recommendations
-                              </span>
-                            )}
+                            </span>
+                        )}
                     </Button>
 
                     <Button

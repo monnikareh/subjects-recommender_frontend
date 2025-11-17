@@ -51,7 +51,6 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
     fetchCategories();
   }, [facultyFilter]);
 
-  // Filter categories based on search term
   useEffect(() => {
     if (searchTerm.trim() === '') {
       setFilteredCategories(categories);
@@ -63,7 +62,6 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
     }
   }, [searchTerm, categories]);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -151,10 +149,8 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
                 onClick={() => {
                     if (!disabled && !isLoading) {
                         if (isOpen) {
-                            // close it if already open (optional)
                             setIsOpen(false);
                         } else {
-                            // mimic input focus behavior
                             handleInputFocus();
                         }
                     }
