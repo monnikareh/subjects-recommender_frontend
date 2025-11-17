@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {RequestSubject} from "@/types/t-shape";
 import {useTShape} from "@/contexts/TShapeContext";
 import {BadgeCheck} from "lucide-react";
+import {Button} from "@/app/components/Button";
 
 type Props = {
     analyzeTShapeFromSubjects: (subjectsToAnalyze: RequestSubject[]) => Promise<void>;
@@ -112,7 +113,6 @@ export default function FromMandatorySubjectsButton({
             closeModal();
         } catch (error) {
             console.error("Error analyzing T-shape:", error);
-            // You might want to show an error message to the user here
         } finally {
             setIsLoading(false);
         }
@@ -123,25 +123,24 @@ export default function FromMandatorySubjectsButton({
 
     return (
         <>
-            <button
+            <Button
                 onClick={openModal}
-                className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center gap-1"
+                className="flex items-center gap-1"
             >
                 <BadgeCheck className="w-5 h-5" /> From Mandatory Courses
-            </button>
+            </Button>
 
             {modalOpen && (
                 <div
                     role="dialog"
                     aria-modal="true"
                     aria-label="IS helper"
-                    className="fixed inset-0 flex items-center justify-center z-50 bg-black/50 p-4"
+                    className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 p-4"
                     onMouseDown={(e) => {
                         if (e.target === e.currentTarget) closeModal();
                     }}
                 >
                     <div className="relative w-full max-w-4xl max-h-[90vh] overflow-auto bg-white rounded-xl p-6 shadow-xl">
-                        {/* Close button — now positioned relative to the container and visible */}
                         <button
                             onClick={closeModal}
                             aria-label="Close modal"
@@ -151,8 +150,8 @@ export default function FromMandatorySubjectsButton({
                         </button>
                         <div className="flex justify-between gap-3">
                             <div>
-                                <h2 className="text-lg text-gray-700 font-muni font-bold">Paste yours mandatory subjects</h2>
-                                <p className="mt-1 text-gray-700">
+                                <h2 className="text-lg md:text-xl text-gray-700 font-muni font-bold">Paste yours mandatory subjects</h2>
+                                <p className="mt-1 text-gray-700 text-xs md:text-lg">
                                     Click <strong>Open IS MUNI</strong> to open the IS page. Click on <strong>Check studies</strong> (Zkontrolovat studium)
                                     Copy the mandatory courses, paste it here and click <strong>Submit</strong>.
                                 </p>
@@ -160,12 +159,11 @@ export default function FromMandatorySubjectsButton({
 
                         </div>
 
-                        <button
+                        <Button
                             onClick={openIsPopup}
-                            className="bg-slate-500 hover:bg-blue-700 text-white  rounded-md px-3 py-1.5 font-medium transition-colors"
                         >
                             Open IS MUNI
-                        </button>
+                        </Button>
 
                         <textarea
                             ref={textareaRef}
@@ -184,25 +182,25 @@ export default function FromMandatorySubjectsButton({
                         />
 
                         <div className="flex justify-end gap-2 mt-3">
-                            <button
+                            <Button
                                 onClick={handleClear}
                                 disabled={isLoading}
                                 className={`${
                                     isLoading 
                                         ? 'bg-gray-300 cursor-not-allowed' 
                                         : 'bg-gray-400 hover:bg-gray-500'
-                                } text-white rounded-md px-3 py-1.5 font-medium transition-colors`}
+                                }`}
                             >
                                 Clear
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 onClick={handleSubmit}
                                 disabled={isLoading}
                                 className={`${
                                     isLoading 
                                         ? 'bg-gray-400 cursor-not-allowed' 
                                         : 'bg-slate-500 hover:bg-blue-700'
-                                } text-white rounded-md px-3 py-1.5 font-medium transition-colors flex items-center gap-2`}
+                                }`}
                             >
                                 {isLoading && (
                                     <svg 
@@ -227,7 +225,7 @@ export default function FromMandatorySubjectsButton({
                                     </svg>
                                 )}
                                 {isLoading ? 'Generating T-shape...' : 'Submit'}
-                            </button>
+                            </Button>
                         </div>
 
                         <p className="mt-3 text-gray-500 text-sm">

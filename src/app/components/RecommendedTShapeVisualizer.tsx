@@ -165,17 +165,21 @@ export default function RecommendedTShapeVisualizer({ isComparisonMode = false }
           {/* T-Shape Container */}
           <div className="relative">
             {/* Top Horizontal Bar (Breadth) */}
-            <div
-                className={`bg-slate-200 rounded-md p-2 w-250 h-36 relative z-20 ${isComparisonMode ? 'max-w-2xl' : 'max-w-250'}`}
-              onDragOver={handleDragOver}
-              onDrop={(e) => handleDrop(e, 'top')}
-            >
+              <div
+                  className={`
+                bg-slate-200 rounded-md p-2 relative z-20 
+                w-screen max-w-[90vw] lg:max-w-[70vw] xl:max-w-[50vw] min-w-[20rem] h-36
+                ${isComparisonMode ? 'max-w-4xl' : 'max-w-6xl'}
+              `}
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, 'top')}
+              >
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
                 {recommendedTopCategories.map((subject, index) => {
                   return (
                       <div
                           key={subject.id}
-                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-40 h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
+                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
                       >
                           {/* Subject Name */}
                           <div className="font-medium text-black text-center break-words overflow-auto">
@@ -207,7 +211,7 @@ export default function RecommendedTShapeVisualizer({ isComparisonMode = false }
                     return (
                         <div
                             key={subject.id}
-                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-40 h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
+                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
                         >
                             {/* Subject Name */}
                             <div className="font-medium text-black text-center break-words overflow-auto">

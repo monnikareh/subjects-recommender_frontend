@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { RoleTemplate } from '@/types/t-shape';
 import {Target, UnfoldHorizontal} from "lucide-react";
+import {Button} from "@/app/components/Button";
 
 interface TemplateSelectorProps {
   isOpen: boolean;
@@ -54,7 +55,7 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
         <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b flex-shrink-0">
-                <h2 className="text-2xl text-gray-700 font-muni font-bold">Select a Role Template</h2>
+                <h2 className="text-xl md:text-2xl text-gray-700 font-muni font-bold">Select a Role Template</h2>
                 <button
                     onClick={onClose}
                     className="text-gray-400 hover:text-gray-600 text-2xl"
@@ -102,17 +103,17 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
                         onClick={() => handleTemplateSelect(template)}
                     >
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-lg text-gray-700 capitalize font-muni font-bold">
+                    <h3 className="text-sm md:text-lg text-gray-700 capitalize font-muni font-bold">
                       {template.role}
                     </h3>
-                    <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                    <button className="text-blue-600 hover:text-blue-800 text-xs md:text-sm font-medium">
                       Select →
                     </button>
                   </div>
 
                   <div className="space-y-3">
                     <div>
-                        <h4 className="flex items-center text-sm text-amber-700 mb-2 font-muni font-bold gap-1">
+                        <h4 className="flex items-center text-xs md:text-sm text-amber-700 mb-2 font-muni font-bold gap-1">
                             <Target className="w-4 h-4" />
                             Depth Categories ({template.depth_categories.length})
                         </h4>
@@ -159,12 +160,11 @@ export default function TemplateSelector({ isOpen, onClose, onTemplateSelect }: 
 
         {/* Footer */}
         <div className="border-t bg-gray-50 flex-shrink-0 p-6 flex justify-end">
-            <button
+            <Button
                 onClick={onClose}
-                className="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg transition-colors"
             >
                 Cancel
-            </button>
+            </Button>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import {FileText} from "lucide-react";
+import {Button} from "@/app/components/Button";
 
 interface FileUploadProps {
   onFileUpload: (file: File) => void;
@@ -76,16 +77,18 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
         
         <div className="space-y-4">
             <div className="flex justify-center">
-                <FileText className="w-24 h-24 text-gray-600" />
+                <FileText className="w-12 h-12 md:w-24 md:h-24 text-gray-600" />
             </div>
           
           {uploadedFile ? (
             <div>
-              <h3 className="text-lg font-bold text-green-700 mb-2 font-muni">
+                <h3 className="text-lg font-bold text-green-700 mb-2 font-muni">
                 File Uploaded Successfully!
               </h3>
-              <p className="text-green-600 mb-2">{uploadedFile.name}</p>
-              <p className="text-sm text-gray-600">
+                <p className="text-green-600 mb-2 max-w-full truncate sm:max-w-md mx-auto">
+                    {uploadedFile.name}
+                </p>
+                <p className="text-sm text-gray-600">
                 Size: {(uploadedFile.size / 1024 / 1024).toFixed(2)} MB
               </p>
             </div>
@@ -97,12 +100,10 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
               <p className="text-gray-600 mb-4">
                 Drag and drop your PDF syllabus here, or click to browse
               </p>
-              <button
-                type="button"
-                className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors"
-              >
+              <Button
+                type="button">
                 Choose File
-              </button>
+              </Button>
             </div>
           )}
         </div>

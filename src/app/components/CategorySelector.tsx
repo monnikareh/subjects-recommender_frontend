@@ -189,7 +189,7 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
           {!showCustomInput ? (
             <div
               onClick={() => setShowCustomInput(true)}
-              className="w-full text-left px-3 py-2 focus:outline-none text-sm cursor-pointer border-b border-gray-200"
+              className="w-full text-left px-3 py-2 focus:outline-none text-xs md:text-sm cursor-pointer border-b border-gray-200"
             >
               <div className="flex items-center justify-between">
                 <span className="text-blue-700 font-medium">+ Add Custom Category</span>
@@ -204,7 +204,7 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
                   onChange={(e) => setCustomCategoryInput(e.target.value)}
                   onKeyDown={handleCustomInputKeyDown}
                   placeholder="Enter custom category name..."
-                  className="flex-1 px-2 py-1 text-sm border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-700"
+                  className="flex-1 px-2 py-1 text-xs md:text-sm border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-700"
                   autoFocus
                 />
                 <button
@@ -242,7 +242,7 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
                     draggable={!!onCategoryDragStart}
                     onDragStart={() => handleCustomCategoryDragStart(category)}
                     onClick={() => handleCategorySelect(category)}
-                    className={`w-full text-left px-2 py-1 hover:bg-blue-100 focus:bg-blue-100 focus:outline-none text-sm rounded ${
+                    className={`w-full text-left px-2 py-1 hover:bg-blue-100 focus:bg-blue-100 focus:outline-none text-xs md:text-sm rounded ${
                       onCategoryDragStart ? 'cursor-move hover:bg-blue-200' : 'cursor-pointer'
                     }`}
                   >
@@ -259,7 +259,7 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
 
           {/* Regular Categories */}
           {filteredCategories.length === 0 ? (
-            <div className="px-3 py-2 text-gray-500 text-sm">
+            <div className="px-3 py-2 text-gray-500 text-xs md:text-sm">
               {isLoading ? 'Loading...' : 'No categories found'}
             </div>
           ) : (
@@ -269,7 +269,7 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
                 draggable={!!onCategoryDragStart}
                 onDragStart={() => onCategoryDragStart?.(category)}
                 onClick={() => handleCategorySelect(category)}
-                className={`w-full text-left px-3 py-2 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none text-sm ${
+                className={`w-full text-left px-3 py-2 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none text-xs md:text-sm ${
                   onCategoryDragStart ? 'cursor-move hover:bg-blue-100' : 'cursor-pointer'
                 }`}
               >
@@ -287,8 +287,8 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
 
       {selectedCategory && (
         <div className="mt-2 flex items-center space-x-2">
-          <span className="text-sm text-gray-600">Selected:</span>
-          <span className="text-sm font-medium text-blue-700 bg-blue-100 px-2 py-1 rounded">
+          <span className="text-xs md:text-sm text-gray-600">Selected:</span>
+          <span className="text-xs md:text-sm font-medium text-blue-700 bg-blue-100 px-2 py-1 rounded">
             {selectedCategory}
           </span>
           <button

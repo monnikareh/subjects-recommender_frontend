@@ -154,8 +154,7 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
     
     // Calculate credits based on distance from center (closer = more credits)
     const centerX = rect.width / 2;
-    const distanceFromCenter = Math.abs(x - centerX);
-    const maxDistance = rect.width / 2;
+      Math.abs(x - centerX);
       const newSubject: SelectedCategory = {
       id: Date.now(),
       name: draggedCategory,
@@ -297,7 +296,7 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                           onDragEnd={handleSubjectDragEnd}
                           onDragOver={(e) => e.preventDefault()}
                           onDrop={(e) => handleSubjectDrop(e, index, 'top')}
-                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-40 h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
+                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
                       >
                           {/* Subject Name */}
                           <div className="font-medium text-black text-center break-words overflow-auto">
@@ -360,7 +359,7 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                             onDragEnd={handleSubjectDragEnd}
                             onDragOver={(e) => e.preventDefault()}
                             onDrop={(e) => handleSubjectDrop(e, index, 'bottom')}
-                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-40 h-24 p-2 text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
+                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
                         >
                             {/* Subject Name */}
                             <div className="font-medium text-black text-center break-words overflow-auto">
@@ -416,20 +415,20 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                   <div className="space-y-2">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                           <span className="text-sm font-medium text-gray-700">Add Category:</span>
-                          <div className="flex items-center gap-2">
+
+                          <div className="flex items-center gap-2 flex-wrap">
                               <label className="text-xs text-gray-600">Faculty:</label>
+
                               {facultyFilter !== 'all' && (
-                                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                    {facultyFilter}
-                  </span>
+                                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded flex-shrink-0">
+                                    {facultyFilter}
+                                  </span>
                               )}
+
                               <select
                                   value={facultyFilter}
-                                  onChange={(e) => {
-                                      const newFaculty = e.target.value;
-                                      setFacultyFilter(newFaculty);
-                                  }}
-                                  className="text-xs px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                  onChange={(e) => setFacultyFilter(e.target.value)}
+                                  className="text-xs px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 flex-shrink w-full sm:w-auto"
                               >
                                   <option value="all">All</option>
                                   <option value="LF">LF (Medicine)</option>
@@ -455,17 +454,18 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                       {selectedCategoryFromAPI && (
                           <div className="flex gap-2 flex-wrap">
                               <button
-                                  onClick={() => addCategoryStringToTShape(selectedCategoryFromAPI, 'top')}
-                                  className="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-xs font-medium"
-                              >
-                                  Add to Breadth
-                              </button>
-                              <button
                                   onClick={() => addCategoryStringToTShape(selectedCategoryFromAPI, 'bottom')}
-                                  className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-xs font-medium"
+                                  className="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-xs font-medium"
                               >
                                   Add to Depth
                               </button>
+                              <button
+                                  onClick={() => addCategoryStringToTShape(selectedCategoryFromAPI, 'top')}
+                                  className="bg-yellow-600 hover:bg-yellow-700 text-white px-2 py-1 rounded text-xs font-medium"
+                              >
+                                  Add to Breadth
+                              </button>
+
                               <button
                                   onClick={() => setSelectedCategoryFromAPI('')}
                                   className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs font-medium"

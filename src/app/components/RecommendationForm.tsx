@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import RecommendationDisplay from './RecommendationDisplay';
 import { useTShape } from '@/contexts/TShapeContext';
 import {ArrowRightLeft, Hourglass, Search} from "lucide-react";
+import {Button} from "@/app/components/Button";
 
 interface RecommendationFormProps {
     onRecommendationsGenerated: (recommendations: any) => void;
@@ -312,33 +313,36 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex space-x-3">
-                    <button
+                <div className="flex flex-col md:flex-row md:space-x-3 space-y-3 md:space-y-0">
+                    <Button
                         type="submit"
+                        variant="blue"
                         disabled={isLoading}
                         className="flex-1 bg-blue-700 hover:bg-blue-800 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
                     >
                         {isLoading ? (
                             <span className="flex items-center justify-center gap-2">
-                              <Hourglass className="w-5 h-5 animate-spin" />
-                              Generating Recommendations...
-                            </span>
+                                <Hourglass className="w-5 h-5 animate-spin" />
+                                Generating Recommendations...
+                              </span>
                                                 ) : (
                                                     <span className="flex items-center justify-center gap-2">
-                              <Search className="w-5 h-5" />
-                              Get Recommendations
-                            </span>
-                        )}
-                    </button>
-                    <button
+                                <Search className="w-5 h-5" />
+                                Get Recommendations
+                              </span>
+                            )}
+                    </Button>
+
+                    <Button
                         type="button"
                         onClick={resetForm}
-                        className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-lg transition-colors flex items-center gap-2"
+                        className="flex items-center gap-2"
                     >
                         <ArrowRightLeft className="w-5 h-5" />
                         Reset
-                    </button>
+                    </Button>
                 </div>
+
             </form>
 
             {recommendations && (

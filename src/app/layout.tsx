@@ -33,7 +33,7 @@ export default function RootLayout({
             <div className="bg-gradient-to-br from-blue-50 to-indigo-100">
                 <div className="flex items-center justify-between">
 
-                    <div className="w-48 h-24 relative mt-2">
+                    <div className="w-24 h-12 md:w-48 md:h-24 relative md:mt-2">
                         <Image
                             src="/seslab-logo/EN_logo_color.png"
                             alt="Left Logo"
@@ -42,11 +42,11 @@ export default function RootLayout({
                         />
                     </div>
 
-                    <h1 className="font-muni text-4xl font-bold text-gray-900 text-center flex-1">
+                    <h1 className="font-muni text-2xl md:text-4xl font-bold text-gray-900 text-center flex-1 mt-2 md:mt-0">
                         T-Shape Subject Recommender
                     </h1>
 
-                    <div className="w-48 h-24 relative mt-2">
+                    <div className="w-24 h-12 md:w-48 md:h-24 relative mt-2">
                         <Image
                             src="/muni-fi-logo.png"
                             alt="Right Logo"
@@ -57,7 +57,7 @@ export default function RootLayout({
                 </div>
 
                 <div className="text-center">
-                    <p className="text-lg text-gray-600 max-w-2xl mx-auto font-sans mb34">
+                    <p className="text-sm md:text-lg text-gray-600 max-w-2xl mx-auto font-sans mb34">
                         Create your personalized T-shaped skill profile and get subject recommendations.
                     </p>
                 </div>

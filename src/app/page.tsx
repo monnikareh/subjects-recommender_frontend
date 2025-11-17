@@ -11,6 +11,7 @@ import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 import FeedbackForm from "@/app/components/FeedbackForm";
 import {FileText, Grid3x3, Lightbulb, PenTool} from "lucide-react";
+import {Button} from "@/app/components/Button";
 
 export default function Home() {
     const {
@@ -135,52 +136,52 @@ export default function Home() {
         <div className="min-h-screen p-6">
             {/* T-Shape Visualizer */}
             <div className="bg-white rounded-lg shadow-lg p-4">
-                <h2 className="text-xl font-bold text-gray-900 mb-4 font-muni">
+                <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4 font-muni">
                     Generate your T-Shape or design from scratch
                 </h2>
                 <div className="flex flex-wrap gap-3">
-                    <button
+                    <Button
                         onClick={() => setShowUpload(!showUpload)}
-                        className="bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center gap-1"
+                        className="flex items-center gap-1"
                     >
                         <FileText className="w-4 h-4" />
                         From Syllabus
-                    </button>
+                    </Button>
                     <FromMandatorySubjectsButton setSubjects={setSubjects} analyzeTShapeFromSubjects={analyzeTShapeFromSubjects} />
-                    <button
+                    <Button
                         onClick={() => setIsTemplateModalOpen(true)}
-                        className="flex items-center gap-1 bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                        className="flex items-center gap-1"
                     >
                         <Grid3x3 className="w-4 h-4"  />From Template
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         onClick={() => setShowInstructions(!showInstructions)}
-                        className="flex items-center gap-1 bg-slate-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                        className="flex items-center gap-1"
                     >
                         <PenTool className="w-4 h-4" />
                         Design from Scratch
-                    </button>
+                    </Button>
                 </div>
 
                 {showUpload && (
                     <div className="bg-white rounded-lg shadow-lg p-6 mt-4">
-                        <h2 className="text-xl font-medium text-gray-900 mb-4 font-muni">
+                        <h2 className="text-lg md:text-xl font-medium text-gray-900 mb-4 font-muni">
                             Upload Syllabus
                         </h2>
-                        <p className="text-gray-600 mb-4 text-sm font-sans">
+                        <p className="text-gray-600 mb-4 text-xs md:text-sm font-sans">
                             Upload your PDF syllabus to automatically generate a T-shape.
                         </p>
-                        <button
+                        <Button
                             onClick={openIsPopup}
-                            className="bg-slate-500 hover:bg-blue-700 text-white font-bold rounded-md px-3 py-1.5 transition-colors mb-2"
+                            className="flex items-center gap-1 mb-1"
                         >
                             Generate your syllabus
-                        </button>
+                        </Button>
                         <FileUpload onFileUpload={handleFileUpload} />
                         {uploadedFile && (
                             <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                                <p className="text-green-700 text-sm">
-                                    ✅ Syllabus uploaded: {uploadedFile.name}
+                                <p className="text-green-700 text-sm max-w-full truncate sm:max-w-md">
+                                    Syllabus uploaded: {uploadedFile.name}
                                 </p>
                             </div>
                         )}
@@ -245,10 +246,10 @@ export default function Home() {
                     {recommendedTshapeAnalysis ? (
                         // Show both Original and Recommended side by side
                         <div className="grid grid-cols-1 lg:grid-cols-2">
-                            {/* Original T-Shape - Smaller */}
+                            {/* Original T-Shape */}
                             <div className="space-y-2">
                                 <div className="flex justify-center">
-                                    <h3 className="text-lg font-medium text-slate-800 font-muni">
+                                    <h3 className="text-sm md:text-lg font-medium text-slate-800 font-muni">
                                         Your T-Shape
                                     </h3>
                                 </div>
@@ -260,7 +261,7 @@ export default function Home() {
                             {/* Recommended T-Shape */}
                             <div className="space-y-2">
                                 <div className="flex justify-center">
-                                    <h3 className="text-lg font-medium text-slate-800 font-muni">Recommended T-Shape</h3>
+                                    <h3 className="text-sm md:text-lg font-medium text-slate-800 font-muni">Recommended T-Shape</h3>
                                 </div>
                                 <div className="max-w-md mx-auto">
                                     <RecommendedTShapeVisualizer isComparisonMode={true}/>
@@ -272,7 +273,7 @@ export default function Home() {
                         <div className="flex justify-center">
                             <div className="space-y-2 w-full">
                                 <div className="flex justify-center">
-                                    <h3 className="text-2xl font-medium text-slate-800 font-muni">
+                                    <h3 className="text-xl md:text-2xl font-medium text-slate-800 font-muni">
                                         Your T-Shape
                                     </h3>
                                 </div>
@@ -287,7 +288,7 @@ export default function Home() {
             {/* Recommendations Section */}
             <div className="mt-8">
                 <div className="bg-white rounded-lg shadow-lg p-6">
-                    <h2 className="text-2xl font-semibold text-gray-900 mb-6 font-muni">
+                    <h2 className="text-xl md:text-2xl font-semibold text-gray-900 mb-6 font-muni">
                         Get Course Recommendations
                     </h2>
                     <RecommendationForm

@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useTShape } from '@/contexts/TShapeContext';
 import { RequestSubject } from '@/types/t-shape';
+import {Button} from "@/app/components/Button";
 
 interface Course {
   id: number;
@@ -221,43 +222,44 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
   const paginatedCourses = currentCourses.slice(startIndex, endIndex);
 
   return (
-    <div className="space-y-6">
-      {/* Summary Statistics */}
-      <div className="bg-gradient-to-r from-blue-50 to-yellow-50 border border-blue-200 rounded-lg p-6">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-muni font-bold text-gray-900">📊 Recommendation Summary</h3>
-          <button
-            onClick={generateTShapeFromRecommendations}
-            disabled={isGeneratingTShape}
-            className="bg-blue-700 hover:bg-blue-800 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center space-x-2"
-          >
-            {isGeneratingTShape ? (
-              <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                <span>Generating T-Shape...</span>
-              </>
-            ) : (
-              <>
-                <span>Generate T-Shape from Recommendations</span>
-              </>
-            )}
-          </button>
-        </div>
+      <div className="space-y-6">
+          {/* Summary Statistics */}
+          <div className="bg-gradient-to-r from-blue-50 to-yellow-50 border border-blue-200 rounded-lg p-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
+                  <h3 className="text-xl font-muni font-bold text-gray-900">Recommendation Summary</h3>
+
+                  <Button
+                      onClick={generateTShapeFromRecommendations}
+                      variant="blue"
+                      disabled={isGeneratingTShape}
+                      className="flex flex-col sm:flex-row items-center justify-center w-full sm:w-auto px-6 py-2 space-y-1 sm:space-y-0 sm:space-x-2 text-center"
+                  >
+                      {isGeneratingTShape ? (
+                          <>
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                              <span className="whitespace-normal break-words">Generating T-Shape...</span>
+                          </>
+                      ) : (
+                          <span className="whitespace-normal break-words text-xs md:text-sm">Generate T-Shape from Recommendations</span>
+                      )}
+                  </Button>
+
+              </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div className="text-center">
-            <div className="text-2xl font-bold text-blue-600">{recommendations.recommended_courses.length}</div>
+            <div className="text-lg md:text-2xl font-bold text-blue-600">{recommendations.recommended_courses.length}</div>
             <div className="text-gray-600">Total Courses</div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-yellow-600">{recommendations.total_recommended_credits}</div>
+            <div className="text-lg md:text-2xl font-bold text-yellow-600">{recommendations.total_recommended_credits}</div>
             <div className="text-gray-600">Total Credits</div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-blue-600">{recommendations.depth_categories.length}</div>
+            <div className="text-lg md:text-2xl font-bold text-blue-600">{recommendations.depth_categories.length}</div>
             <div className="text-gray-600">Depth Categories</div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-yellow-600">{recommendations.breadth_categories.length}</div>
+            <div className="text-lg md:text-2xl font-bold text-yellow-600">{recommendations.breadth_categories.length}</div>
             <div className="text-gray-600">Breadth Categories</div>
           </div>
         </div>
@@ -319,17 +321,17 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
               {/* Category Header */}
               <div className="mb-6">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-xl font-muni font-bold text-gray-900">
+                  <h3 className="text-md md:text-xl font-muni font-bold text-gray-900">
                     {activeTab}
                   </h3>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-gray-900">
+                    <div className="text-lg md:text-2xl font-bold text-gray-900">
                       {creditsByCategory[activeTab] || 0}
                     </div>
-                    <div className="text-sm text-gray-600">credits</div>
+                    <div className="text-xs md:text-sm text-gray-600">credits</div>
                   </div>
                 </div>
-                <div className="text-sm text-gray-600">
+                <div className="text-xs md:text-sm text-gray-600">
                   {currentCourses.length} course{currentCourses.length !== 1 ? 's' : ''}
                 </div>
               </div>
@@ -351,9 +353,9 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                       <div key={course.id || index} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex-1">
-                            <h4 className="font-muni font-bold text-gray-900 text-lg">{course.course_name}</h4>
+                            <h4 className="font-muni font-bold text-gray-900 text-md md:text-lg">{course.course_name}</h4>
                             {course.course_name_en && (
-                              <p className="text-sm text-gray-600 italic mt-1">{course.course_name_en}</p>
+                              <p className="text-xs md:text-sm text-gray-600 italic mt-1">{course.course_name_en}</p>
                             )}
                           </div>
                           <div className="text-right ml-4">
@@ -362,7 +364,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-gray-600 mb-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm text-gray-600 mb-3">
                           <div>
                             <span className="font-medium">Code:</span> {course.course_code}
                           </div>
@@ -384,7 +386,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                         </div>
 
                         {course.goals && (
-                          <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                          <p className="text-xs md:text-sm text-gray-600 mb-3 line-clamp-2">
                             {course.goals.substring(0, 200)}...
                           </p>
                         )}
@@ -407,10 +409,10 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
 
                         {course.prerequisites_text && (
                           <details className="mt-3">
-                            <summary className="text-sm font-medium text-gray-700 cursor-pointer hover:text-gray-900">
+                            <summary className="text-xs md:text-sm font-medium text-gray-700 cursor-pointer hover:text-gray-900">
                               Prerequisites
                             </summary>
-                            <p className="text-sm text-gray-600 mt-1 pl-4">
+                            <p className="text-xs md:text-sm text-gray-600 mt-1 pl-4">
                               {course.prerequisites_text.substring(0, 300)}...
                             </p>
                           </details>
@@ -422,7 +424,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                   {/* Pagination */}
                   {totalPages > 1 && (
                     <div className="mt-6 flex items-center justify-between">
-                      <div className="text-sm text-gray-700">
+                        <div className="hidden md:block text-sm text-gray-700">
                         Showing {startIndex + 1} to {Math.min(endIndex, currentCourses.length)} of {currentCourses.length} courses
                       </div>
                       <div className="flex space-x-2">
