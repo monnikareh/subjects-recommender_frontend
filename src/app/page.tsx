@@ -253,7 +253,7 @@ export default function Home() {
                                         Your T-Shape
                                     </h3>
                                 </div>
-                                <div className="max-w-md mx-auto">
+                                <div className="mx-auto">
                                     <TShapeVisualizer isComparisonMode={true} />
                                 </div>
                             </div>
@@ -263,7 +263,7 @@ export default function Home() {
                                 <div className="flex justify-center">
                                     <h3 className="text-sm md:text-lg font-medium text-slate-800 font-muni">Recommended T-Shape</h3>
                                 </div>
-                                <div className="max-w-md mx-auto">
+                                <div className="mx-auto">
                                     <RecommendedTShapeVisualizer isComparisonMode={true}/>
                                 </div>
                             </div>

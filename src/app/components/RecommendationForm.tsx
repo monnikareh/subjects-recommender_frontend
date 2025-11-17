@@ -34,6 +34,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     const [isLoading, setIsLoading] = useState(false);
     const [recommendations, setRecommendations] = useState<RecommendationData | null>(null);
     const [, setTaskId] = useState<string | null>(null);
+    const [isFocused, setIsFocused] = useState(false);
 
     const [formData, setFormData] = useState({
         depth_categories: [] as string[],
@@ -287,12 +288,21 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                         </label>
                         <input
                             type="number"
-                            min="1"
-                            max="500"
-                            value={formData.max_credits}
-                            onChange={(e) => setFormData(prev => ({ ...prev, max_credits: parseInt(e.target.value) || 0 }))}
+                            min={1}
+                            max={500}
+                            onFocus={() => setIsFocused(true)}
+                            onBlur={() => setIsFocused(false)}
+                            value={isFocused ? (formData.max_credits === 0 ? '' : formData.max_credits) : formData.max_credits === 0 ? 30 : formData.max_credits}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                setFormData(prev => ({
+                                    ...prev,
+                                    max_credits: value === '' ? 0 : parseInt(value),
+                                }));
+                            }}
                             className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
+
                     </div>
 
                     <div>

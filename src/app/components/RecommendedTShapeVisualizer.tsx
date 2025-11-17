@@ -158,82 +158,86 @@ export default function RecommendedTShapeVisualizer({ isComparisonMode = false }
   };
 
   return (
-    <div>
-      {/* T-Shape Visualization */}
       <div>
-        <div className="relative flex flex-col items-center">
-          {/* T-Shape Container */}
-          <div className="relative">
-            {/* Top Horizontal Bar (Breadth) */}
-              <div
-                  className={`
-                bg-slate-200 rounded-md p-2 relative z-20 
-                w-screen max-w-[90vw] lg:max-w-[70vw] xl:max-w-[50vw] min-w-[20rem] h-36
-                ${isComparisonMode ? 'max-w-4xl' : 'max-w-6xl'}
-              `}
-                  onDragOver={handleDragOver}
-                  onDrop={(e) => handleDrop(e, 'top')}
-              >
-              <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
-                {recommendedTopCategories.map((subject, index) => {
-                  return (
-                      <div
-                          key={subject.id}
-                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
-                      >
-                          {/* Subject Name */}
-                          <div className="font-medium text-black text-center break-words overflow-auto">
-                              {subject.name}
-                          </div>
+          <div className="relative flex flex-col items-center">
+              {/* T-Shape Container */}
+              <div className="relative w-full">
+                  {/* Top Horizontal Bar (Breadth) */}
+                  <div
+                      className={`
+    bg-slate-200 rounded-md p-2 relative z-20 
+    w-11/12 h-36 min-w-0 mx-auto
+    ${isComparisonMode
+                          ? 'max-w-[90vw]'
+                          : 'max-w-[90vw] sm:max-w-[80vw] lg:max-w-[70vw] xl:max-w-[50vw]'
+                      }
+  `}
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, 'top')}
+                  >
+                      <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
+                          {recommendedTopCategories.map((subject, index) => {
+                              return (
+                                  <div
+                                      key={subject.id}
+                                      className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
+                                  >
+                                      {/* Subject Name */}
+                                      <div className="font-medium text-black text-center break-words overflow-auto">
+                                          {subject.name}
+                                      </div>
 
-                          {/* Remove Button */}
-                          <button
-                              onClick={() => subject.id && removeSubject(subject.id, 'top')}
-                              className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
-                          >
-                              ×
-                          </button>
+                                      {/* Remove Button */}
+                                      <button
+                                          onClick={() => subject.id && removeSubject(subject.id, 'top')}
+                                          className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
+                                      >
+                                          ×
+                                      </button>
+                                  </div>
+                              );
+                          })}
                       </div>
-                  );
-                })}
-              </div>
-            </div>
+                  </div>
 
-            {/* Vertical Stem (Depth) */}
-            <div className="flex justify-center mt-6">
-              <div
-                  className="bg-slate-200 rounded-md p-4 h-[600px] w-54 transition-colors relative"
-                onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, 'bottom')}
-              >
-                <div className="flex flex-col gap-2 justify-start items-center h-full overflow-y-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100">
-                  {recommendedBottomCategories.map((subject, index) => {
-                    return (
-                        <div
-                            key={subject.id}
-                            className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
-                        >
-                            {/* Subject Name */}
-                            <div className="font-medium text-black text-center break-words overflow-auto">
-                                {subject.name}
-                            </div>
+                  {/* Vertical Stem (Depth) */}
+                  <div className="flex justify-center mt-6">
+                      <div
+                          className="bg-slate-200 rounded-md p-4 h-[600px] w-54 transition-colors relative"
+                          onDragOver={handleDragOver}
+                          onDrop={(e) => handleDrop(e, 'bottom')}
+                      >
+                          <div className="flex flex-col gap-2 justify-start items-center h-full overflow-y-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100">
+                              {recommendedBottomCategories.map((subject, index) => {
+                                  return (
+                                      <div
+                                          key={subject.id}
+                                          className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
+                                      >
+                                          {/* Subject Name */}
+                                          <div className="font-medium text-black text-center break-words overflow-auto">
+                                              {subject.name}
+                                          </div>
 
-                            {/* Remove Button */}
-                            <button
-                                onClick={() => subject.id && removeSubject(subject.id, 'bottom')}
-                                className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
-                            >
-                                ×
-                            </button>
-                        </div>
-                    );
-                  })}
-                </div>
+                                          {/* Remove Button */}
+                                          <button
+                                              onClick={() => subject.id && removeSubject(subject.id, 'bottom')}
+                                              className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs hover:bg-red-600 flex items-center justify-center"
+                                          >
+                                              ×
+                                          </button>
+                                      </div>
+                                  );
+                              })}
+                          </div>
+                      </div>
+                  </div>
+
+                  <div className="max-w-2xl mx-auto mt-4 mb-2 px-4 text-sm text-gray-700 text-center">
+                      The order of categories in Recommended T-Shape can differ because no efficient number of courses in that category could be found.
+                  </div>
               </div>
-            </div>
           </div>
-        </div>
       </div>
-    </div>
   );
 }
