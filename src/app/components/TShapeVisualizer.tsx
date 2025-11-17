@@ -272,19 +272,20 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
       {/* T-Shape Visualization */}
       <div>
 
-        <div className="relative flex flex-col items-center">
+          <div className="relative flex flex-col items-center">
           {/* T-Shape Container */}
-          <div className="relative">
+              <div className="relative w-full">
             {/* Top Horizontal Bar (Breadth) */}
             <div
                 className={`
-                bg-slate-200 rounded-md p-2 relative z-20 
-                w-screen max-w-[90vw] lg:max-w-[70vw] xl:max-w-[50vw] min-w-[20rem] h-36
-                ${isComparisonMode ? 'max-w-4xl' : 'max-w-6xl'}
-              `}
-              onDragOver={handleDragOver}
-              onDrop={(e) => handleDrop(e, 'top')}
-            >
+                    bg-slate-200 rounded-md p-2 relative z-20 
+                    w-full h-36 min-w-0 mx-auto
+                    max-w-[90vw] sm:max-w-[80vw] lg:max-w-[70vw] xl:max-w-[50vw]
+                    ${isComparisonMode ? 'lg:max-w-4xl xl:max-w-4xl' : ''}
+                  `}
+                onDragOver={handleDragOver}
+                onDrop={(e) => handleDrop(e, 'top')}
+                >
               <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
                 {topCategories.map((subject, index) => {
                   const isCustomCategory = customCategories.includes(subject.category);
