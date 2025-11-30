@@ -445,6 +445,8 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                                     <option value="PrF">PrF (Law)</option>
                                     <option value="PdF">PdF (Education)</option>
                                     <option value="ESF">ESF (Economics)</option>
+                                    <option value="FaF">FaF (Pharmacy)</option>
+                                    <option value="FSpS">FSpS (Sports)</option>
                                 </select>
                             </div>
                         </div>

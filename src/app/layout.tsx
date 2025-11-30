@@ -43,7 +43,7 @@ export default function RootLayout({
                     </div>
 
                     <h1 className="font-muni text-3xl md:text-4xl font-bold text-gray-900 text-center flex-1 mt-2 mb-2 md:mb-0 md:mt-0">
-                        T-Shape Subject Recommender
+                        T-Shape Courses Recommender
                     </h1>
 
                     <div className="w-24 h-12 md:w-48 md:h-24 relative mt-2">
@@ -58,7 +58,7 @@ export default function RootLayout({
 
                 <div className="text-center">
                     <p className="text-sm md:text-lg text-gray-600 max-w-2xl mx-auto font-sans px-18 md:px-0">
-                        Create your personalized T-shaped skill profile and get subject recommendations.
+                        Create your personalized T-shaped skill profile and get recommendations of courses.
                     </p>
                 </div>
 

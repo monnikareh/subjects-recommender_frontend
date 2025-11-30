@@ -226,7 +226,7 @@ export default function Home() {
                     </div>
                     <div className="flex items-center justify-center space-x-2">
                     <div className="w-3 h-3 bg-blue-700 rounded"></div>
-                    <span><strong>Faculty filter:</strong> Filter categories by university faculty (FI, PřF, FF, FSS, LF, PrF, PdF, ESF)</span>
+                    <span><strong>Faculty filter:</strong> Filter categories by university faculty (FI, PřF, FF, FSS, LF, PrF, PdF, ESF, FaF, FSpS)</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
                     <div className="w-3 h-3 bg-blue-700 rounded"></div>

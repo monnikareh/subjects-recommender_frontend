@@ -65,7 +65,9 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
         { value: 'LF', label: 'LF (Faculty of Medicine)' },
         { value: 'PrF', label: 'PrF (Faculty of Law)' },
         { value: 'PdF', label: 'PdF (Faculty of Education)' },
-        { value: 'ESF', label: 'ESF (Faculty of Economics and Administration)' }
+        { value: 'ESF', label: 'ESF (Faculty of Economics and Administration)' },
+        { value: 'FaF', label: 'FaF (Faculty of Pharmacy)' },
+        { value: 'FSpS', label: 'FSpS (Faculty of Sport Studies)' }
     ];
 
     const depthItemCount = depthCategories.length + depthSentences.length;
