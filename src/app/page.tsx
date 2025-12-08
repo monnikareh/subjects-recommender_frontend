@@ -10,7 +10,7 @@ import {RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
 import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 import FeedbackForm from "@/app/components/FeedbackForm";
-import {FileText, Grid3x3, Lightbulb, PenTool} from "lucide-react";
+import {FileText, Grid3x3, Lightbulb, Info} from "lucide-react";
 import {Button} from "@/app/components/Button";
 
 export default function Home() {
@@ -158,8 +158,8 @@ export default function Home() {
                         onClick={() => setShowInstructions(!showInstructions)}
                         className="flex items-center gap-1"
                     >
-                        <PenTool className="w-4 h-4" />
-                        Design from Scratch
+                        <Info className="w-4 h-4" />
+                        How to design T-shape
                     </Button>
                 </div>
 
