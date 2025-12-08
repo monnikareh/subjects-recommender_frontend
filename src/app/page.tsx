@@ -169,7 +169,7 @@ export default function Home() {
                             Upload Syllabus
                         </h2>
                         <p className="text-gray-600 mb-4 text-xs md:text-sm font-sans">
-                            Upload your PDF syllabus to automatically generate a T-shape.
+                            Upload your PDF syllabus <b>(in English!)</b> to automatically generate a T-shape.
                         </p>
                         <Button
                             onClick={openIsPopup}
