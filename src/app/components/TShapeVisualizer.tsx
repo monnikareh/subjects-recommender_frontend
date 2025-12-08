@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { SelectedCategory } from "@/types/t-shape";
 import CategorySelector from './CategorySelector';
 import { useTShape } from '@/contexts/TShapeContext';
@@ -18,6 +18,8 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         setBottomCategories,
         setBreadthCategories,
         setDepthCategories,
+        breadthSentences,
+        depthSentences,
         setBreadthSentences,
         setDepthSentences,
         categoryTargetTexts,
@@ -34,12 +36,20 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
     const [availableCategories, setAvailableCategories] = useState<string[]>([]);
     const [draggedCategory, setDraggedCategory] = useState<string | null>(null);
     const [draggedSubject, setDraggedSubject] = useState<SelectedCategory | null>(null);
+    const [draggedSubjectSourcePosition, setDraggedSubjectSourcePosition] = useState<'top' | 'bottom' | null>(null);
     const [selectedCategoryFromAPI, setSelectedCategoryFromAPI] = useState('');
     const [customCategories, setCustomCategories] = useState<string[]>([]);
     const [showInput, setShowInput] = useState<{ [key: number]: boolean }>({});
 
-    // UI state for over-limit
     const [isDepthOverLimit, setIsDepthOverLimit] = useState(false);
+
+    const breadthSentencesRef = useRef(breadthSentences);
+    const depthSentencesRef = useRef(depthSentences);
+
+    useEffect(() => {
+        breadthSentencesRef.current = breadthSentences;
+        depthSentencesRef.current = depthSentences;
+    }, [breadthSentences, depthSentences]);
 
     console.log('TShapeVisualizer render with tshapeAnalysis:', tshapeAnalysis);
 
@@ -72,7 +82,6 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         console.log('TShapeVisualizer: tshapeAnalysis prop changed:', tshapeAnalysis);
     }, [tshapeAnalysis]);
 
-    // When analysis arrives, populate top/bottom (do not trim automatically)
     useEffect(() => {
         if (tshapeAnalysis && tshapeAnalysis.all_categories) {
             console.log('TShapeVisualizer: Processing tshapeAnalysis', tshapeAnalysis);
@@ -80,6 +89,7 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
 
             const topSubjectsFromAnalysis: SelectedCategory[] = [];
             const bottomSubjectsFromAnalysis: SelectedCategory[] = [];
+            const newCustomCategories: string[] = [];
 
             categories.forEach((category: { name: string; credits: number; is_depth: boolean }, index: number) => {
                 const subject: SelectedCategory = {
@@ -87,6 +97,15 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                     name: category.name,
                     category: category.name
                 };
+
+                // Check if this category matches any custom sentences
+                const isCustom = breadthSentencesRef.current.includes(category.name) ||
+                                 depthSentencesRef.current.includes(category.name) ||
+                                 category.name.startsWith('TEMPLATE_');
+                
+                if (isCustom && !newCustomCategories.includes(category.name)) {
+                    newCustomCategories.push(category.name);
+                }
 
                 if (category.name !== "Uncategorized" && category.is_depth) {
                     bottomSubjectsFromAnalysis.push(subject);
@@ -97,7 +116,18 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
 
             console.log('TShapeVisualizer: Generated subjects from analysis', { topSubjectsFromAnalysis, bottomSubjectsFromAnalysis });
 
-            // Update the T-shape with analysis data (no trimming — user asked to mark visually instead)
+            if (newCustomCategories.length > 0) {
+                setCustomCategories(prev => {
+                    const combined = [...prev];
+                    newCustomCategories.forEach(cat => {
+                        if (!combined.includes(cat)) {
+                            combined.push(cat);
+                        }
+                    });
+                    return combined;
+                });
+            }
+
             setTopCategories(topSubjectsFromAnalysis);
             setBottomCategories(bottomSubjectsFromAnalysis);
 
@@ -114,7 +144,6 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
     };
 
     const addCategoryStringToTShape = (category: string, position: 'top' | 'bottom') => {
-        // Check if category already exists in the target position
         const targetSubjects = position === 'top' ? topCategories : bottomCategories;
         const categoryExists = targetSubjects.some(subject => subject.category === category);
 
@@ -131,7 +160,6 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
 
         addCategoryToTShape(newSubject, position);
 
-        // Remove from available categories
         setAvailableCategories(availableCategories.filter(cat => cat !== category));
     };
 
@@ -202,30 +230,97 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
     };
 
     // Drag handlers for reordering
-    const handleSubjectDragStart = (subject: SelectedCategory) => {
+    const handleSubjectDragStart = (subject: SelectedCategory, sourcePosition: 'top' | 'bottom') => {
         setDraggedSubject(subject);
+        setDraggedSubjectSourcePosition(sourcePosition);
     };
 
     const handleSubjectDragEnd = () => {
         setDraggedSubject(null);
+        setDraggedSubjectSourcePosition(null);
     };
 
     const handleSubjectDrop = (e: React.DragEvent, targetIndex: number, position: 'top' | 'bottom') => {
         e.preventDefault();
-        if (!draggedSubject) return;
+        e.stopPropagation();
+        if (!draggedSubject || !draggedSubjectSourcePosition) return;
 
         const targetSubjects = position === 'top' ? topCategories : bottomCategories;
+        const sourceSubjects = draggedSubjectSourcePosition === 'top' ? topCategories : bottomCategories;
 
-        // Don't reorder if dropping on the same position
-        const currentIndex = targetSubjects.findIndex(s => s.id === draggedSubject.id);
-        if (currentIndex === targetIndex) {
-            setDraggedSubject(null);
-            return;
+        // Check if moving between different sections (top <-> bottom)
+        if (draggedSubjectSourcePosition !== position) {
+            // Moving between sections: remove from source and add to target
+            const currentIndex = sourceSubjects.findIndex(s => s.id === draggedSubject.id);
+            if (currentIndex === -1 || draggedSubject.id === undefined) {
+                setDraggedSubject(null);
+                setDraggedSubjectSourcePosition(null);
+                return;
+            }
+
+            // Remove from source position
+            removeCategoryFromTShape(draggedSubject.id, draggedSubjectSourcePosition);
+
+            // Add to target position at the specified index
+            const updatedSubject = { ...draggedSubject };
+            if (position === 'top') {
+                const newArray = [...topCategories];
+                newArray.splice(targetIndex, 0, updatedSubject);
+                setTopCategories(newArray);
+            } else {
+                const newArray = [...bottomCategories];
+                newArray.splice(targetIndex, 0, updatedSubject);
+                setBottomCategories(newArray);
+            }
+        } else {
+            // Same section: just reorder
+            const currentIndex = targetSubjects.findIndex(s => s.id === draggedSubject.id);
+            if (currentIndex === targetIndex) {
+                setDraggedSubject(null);
+                setDraggedSubjectSourcePosition(null);
+                return;
+            }
+
+            // Reorder the subject
+            reorderCategoryInTShape(draggedSubject.id, targetIndex, position);
         }
 
-        // Reorder the subject
-        reorderCategoryInTShape(draggedSubject.id, targetIndex, position);
         setDraggedSubject(null);
+        setDraggedSubjectSourcePosition(null);
+    };
+
+    const handleContainerDrop = (e: React.DragEvent, position: 'top' | 'bottom') => {
+        e.preventDefault();
+        e.stopPropagation();
+        // Only handle if dragging a subject (not a category from selector)
+        if (!draggedSubject || !draggedSubjectSourcePosition) return;
+
+        const sourceSubjects = draggedSubjectSourcePosition === 'top' ? topCategories : bottomCategories;
+
+        // Check if moving between different sections (top <-> bottom)
+        if (draggedSubjectSourcePosition !== position) {
+            // Moving between sections: remove from source and add to target at the end
+            const currentIndex = sourceSubjects.findIndex(s => s.id === draggedSubject.id);
+            if (currentIndex === -1 || draggedSubject.id === undefined) {
+                setDraggedSubject(null);
+                setDraggedSubjectSourcePosition(null);
+                return;
+            }
+
+            // Remove from source position
+            removeCategoryFromTShape(draggedSubject.id, draggedSubjectSourcePosition);
+
+            // Add to target position at the end
+            const updatedSubject = { ...draggedSubject };
+            if (position === 'top') {
+                setTopCategories([...topCategories, updatedSubject]);
+            } else {
+                setBottomCategories([...bottomCategories, updatedSubject]);
+            }
+        }
+
+        setDraggedSubject(null);
+        setDraggedSubjectSourcePosition(null);
     };
 
     // Update categories in context whenever T-shape changes
@@ -285,16 +380,25 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                         }
   `}
                         onDragOver={handleDragOver}
-                        onDrop={(e) => handleDrop(e, 'top')}
+                        onDrop={(e) => {
+                            // If dragging a subject, use container drop handler; otherwise use category drop handler
+                            if (draggedSubject) {
+                                handleContainerDrop(e, 'top');
+                            } else {
+                                handleDrop(e, 'top');
+                            }
+                        }}
                     >
                         <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
                             {topCategories.map((subject, index) => {
-                                const isCustomCategory = customCategories.includes(subject.category);
+                                const isCustomCategory = customCategories.includes(subject.category) ||
+                                                         breadthSentences.includes(subject.category) ||
+                                                         (subject.category && subject.category.startsWith('TEMPLATE_'));
                                 return (
                                     <div
                                         key={subject.id}
                                         draggable
-                                        onDragStart={() => handleSubjectDragStart(subject)}
+                                        onDragStart={() => handleSubjectDragStart(subject, 'top')}
                                         onDragEnd={handleSubjectDragEnd}
                                         onDragOver={(e) => e.preventDefault()}
                                         onDrop={(e) => handleSubjectDrop(e, index, 'top')}
@@ -346,16 +450,25 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                             className={`rounded-md p-4 h-[600px] w-54 transition-colors relative
                   ${isDepthOverLimit ? 'border-2 border-red-500 bg-red-50' : 'bg-slate-200'}`}
                             onDragOver={handleDragOver}
-                            onDrop={(e) => handleDrop(e, 'bottom')}
+                            onDrop={(e) => {
+                                // If dragging a subject, use container drop handler; otherwise use category drop handler
+                                if (draggedSubject) {
+                                    handleContainerDrop(e, 'bottom');
+                                } else {
+                                    handleDrop(e, 'bottom');
+                                }
+                            }}
                         >
                             <div className="flex flex-col gap-2 justify-start items-center h-full overflow-y-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100">
                                 {bottomCategories.map((subject, index) => {
-                                    const isCustomCategory = customCategories.includes(subject.category);
+                                    const isCustomCategory = customCategories.includes(subject.category) ||
+                                                             depthSentences.includes(subject.category) ||
+                                                             (subject.category && subject.category.startsWith('TEMPLATE_'));
                                     return (
                                         <div
                                             key={subject.id}
                                             draggable
-                                            onDragStart={() => handleSubjectDragStart(subject)}
+                                            onDragStart={() => handleSubjectDragStart(subject, 'bottom')}
                                             onDragEnd={handleSubjectDragEnd}
                                             onDragOver={(e) => e.preventDefault()}
                                             onDrop={(e) => handleSubjectDrop(e, index, 'bottom')}
