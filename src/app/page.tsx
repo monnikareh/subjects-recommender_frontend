@@ -136,9 +136,38 @@ export default function Home() {
         <div className="min-h-screen p-6">
             {/* T-Shape Visualizer */}
             <div className="bg-white rounded-lg shadow-lg p-4">
-                <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4 font-muni">
-                    Generate your T-Shape or design from scratch
-                </h2>
+                <div className="border-l-4 border-blue-700 pl-4 mb-6">
+                    <h2 className="text-xl md:text-2xl font-bold text-gray-900 font-muni">
+                        What is a T-shaped profile?
+                    </h2>
+                </div>
+
+                <div className="space-y-4 mb-6">
+                    <p className="text-base md:text-lg text-gray-700 leading-relaxed font-sans">
+                        A <span className="font-semibold text-gray-900">T-shaped profile</span> describes how your skills are distributed.
+                    </p>
+
+                    <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                        <p className="text-sm md:text-base text-gray-700">
+                            <span className="font-semibold text-gray-900">Depth</span>
+                            <span className="text-gray-600"> (the vertical stem)</span> — your main area of expertise.
+                        </p>
+                        <p className="text-sm md:text-base text-gray-700">
+                            <span className="font-semibold text-gray-900">Breadth</span>
+                            <span className="text-gray-600"> (the top bar)</span> — basic knowledge across other areas.
+                        </p>
+                    </div>
+
+                    <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                        This tool helps you decide which courses to take in order to build your
+                        desired T-shaped skill profile.
+                    </p>
+                </div>
+                <div className="border-l-4 border-blue-700 pl-4 mb-6">
+                    <h2 className="text-xl md:text-2xl font-bold text-gray-900 font-muni">
+                        Generate your T-Shape or design from scratch
+                    </h2>
+                </div>
                 <div className="flex flex-wrap gap-3">
                     <Button
                         onClick={() => setShowUpload(!showUpload)}

@@ -188,7 +188,7 @@ export default function CategorySelector({ onCategorySelect, facultyFilter, disa
               className="w-full text-left px-3 py-2 focus:outline-none text-xs md:text-sm cursor-pointer border-b border-gray-200"
             >
               <div className="flex items-center justify-between">
-                <span className="text-blue-700 font-medium">+ Add Custom Category</span>
+                <span className="text-blue-700 font-medium">+ Specify a category</span>
               </div>
             </div>
           ) : (
