@@ -240,7 +240,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                               <span className="whitespace-normal break-words">Generating T-Shape...</span>
                           </>
                       ) : (
-                          <span className="whitespace-normal break-words text-xs md:text-sm">Generate T-Shape from Recommendations</span>
+                          <span className="whitespace-normal break-words text-xs md:text-sm">Compare your T-shape with the recommended T-shape</span>
                       )}
                   </Button>
 

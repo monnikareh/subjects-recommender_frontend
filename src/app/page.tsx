@@ -162,6 +162,9 @@ export default function Home() {
                         This tool helps you decide which courses to take in order to build your
                         desired T-shaped skill profile.
                     </p>
+                    <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                        To learn more, click on <strong>How to design T-shape</strong>.
+                    </p>
                 </div>
                 <div className="border-l-4 border-blue-700 pl-4 mb-6">
                     <h2 className="text-xl md:text-2xl font-bold text-gray-900 font-muni">
@@ -259,7 +262,7 @@ export default function Home() {
                     </div>
                     <div className="flex items-center justify-center space-x-2">
                     <div className="w-3 h-3 bg-blue-700 rounded"></div>
-                    <span><strong>Target text filters:</strong> Click &#34;+ Add Filters&#34; on any category to add specific keywords</span>
+                    <span><strong>Target text filters:</strong> Click &#34;+ Add Filter&#34; on any category to add specific keywords</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
                     <div className="w-3 h-3 bg-blue-700 rounded"></div>
