@@ -28,7 +28,9 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
         breadthSentences,
         depthSentences,
         categoryTargetTexts,
-        originalSubjects
+        originalSubjects,
+        topCategories,
+        bottomCategories
     } = useTShape();
 
     const [isLoading, setIsLoading] = useState(false);
@@ -50,11 +52,11 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
 
     const MAX_DEPTH = 4;
 
-    const studyTypes = [
-        'magisterský navazující',
-        'bakalářský',
-        'doktorský',
-    ];
+    const studyTypes = {
+        bachelor: "bakalářský",
+        master: "magisterský navazující",
+        doctoral: "doktorský",
+    };
 
     const faculties = [
         { value: 'All', label: 'All faculties' },
@@ -83,17 +85,43 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     }, [breadthCategories, depthCategories]);
 
     useEffect(() => {
+        // Build sentences objects with correct indices based on actual position
+        // in the topCategories/bottomCategories arrays
         const breadthObj: Record<number, string> = {};
-        breadthSentences.forEach((s, i) => { breadthObj[i] = s });
         const depthObj: Record<number, string> = {};
-        depthSentences.forEach((s, i) => { depthObj[i] = s });
+        
+        // Track sentence index in the sentences arrays
+        let breadthSentenceIndex = 0;
+        let depthSentenceIndex = 0;
+        
+        // Process topCategories to find sentence positions
+        topCategories.forEach((subject, index) => {
+            const isSentence = !subject.category || subject.category === '' || 
+                              subject.category.startsWith('TEMPLATE_');
+            if (isSentence && subject.name && breadthSentenceIndex < breadthSentences.length) {
+                const sentenceText = breadthSentences[breadthSentenceIndex];
+                breadthObj[index] = sentenceText;
+                breadthSentenceIndex++;
+            }
+        });
+        
+        // Process bottomCategories to find sentence positions
+        bottomCategories.forEach((subject, index) => {
+            const isSentence = !subject.category || subject.category === '' || 
+                              subject.category.startsWith('TEMPLATE_');
+            if (isSentence && subject.name && depthSentenceIndex < depthSentences.length) {
+                const sentenceText = depthSentences[depthSentenceIndex];
+                depthObj[index] = sentenceText;
+                depthSentenceIndex++;
+            }
+        });
 
         setFormData(prev => ({
             ...prev,
             breadth_sentences: breadthObj,
             depth_sentences: depthObj
         }));
-    }, [breadthSentences, depthSentences]);
+    }, [breadthSentences, depthSentences, topCategories, bottomCategories]);
 
     useEffect(() => {
         if (Object.keys(categoryTargetTexts).length > 0) {
@@ -320,9 +348,10 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                             className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >
                             <option value="">-- None --</option>
-                            {studyTypes.map(type => (
-                                <option key={type} value={type}>
-                                    {type}
+
+                            {Object.entries(studyTypes).map(([key, label]) => (
+                                <option key={label} value={label}>
+                                    {key}
                                 </option>
                             ))}
                         </select>
