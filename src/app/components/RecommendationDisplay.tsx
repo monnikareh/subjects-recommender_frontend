@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useTShape } from '@/contexts/TShapeContext';
 import { RequestSubject } from '@/types/t-shape';
 import {Button} from "@/app/components/Button";
@@ -119,6 +119,17 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
   const isBreadthCategory = (category: string) => 
     recommendations?.breadth_categories?.includes(category) || false;
 
+  // Reset activeTab and currentPage when recommendations change
+  useEffect(() => {
+    if (orderedCategories.length > 0) {
+      setActiveTab(orderedCategories[0]);
+      setCurrentPage(1);
+    } else {
+      setActiveTab('');
+      setCurrentPage(1);
+    }
+  }, [orderedCategories]);
+
   // Reset page when changing tabs
   const handleTabChange = (category: string) => {
     setActiveTab(category);
@@ -211,9 +222,6 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     return <div className="text-center text-red-500">Invalid recommendations data structure</div>;
   }
 
-  if (!activeTab && orderedCategories.length > 0) {
-    setActiveTab(orderedCategories[0]);
-  }
 
   const currentCourses = activeTab ? coursesByCategory[activeTab] || [] : [];
   const totalPages = Math.ceil(currentCourses.length / COURSES_PER_PAGE);
