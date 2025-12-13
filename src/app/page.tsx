@@ -10,7 +10,7 @@ import {RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
 import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 import FeedbackForm from "@/app/components/FeedbackForm";
-import {FileText, Grid3x3, Lightbulb, Info} from "lucide-react";
+import {FileText, Grid3x3, Lightbulb, Info, ExternalLink} from "lucide-react";
 import {Button} from "@/app/components/Button";
 
 export default function Home() {
@@ -332,6 +332,37 @@ export default function Home() {
             {/* Feedback Section */}
             <div className="mt-8">
                 <FeedbackForm />
+            </div>
+
+            {/* About This Project Section */}
+            <div className="mt-8">
+                <div className="bg-white rounded-lg shadow-lg p-6">
+                    <h2 className="text-xl md:text-2xl font-semibold text-gray-900 mb-4 font-muni">
+                        About This Project
+                    </h2>
+                    <div className="space-y-4 text-gray-700 font-sans">
+                        <p className="text-base md:text-lg leading-relaxed">
+                            This project is a Master&#39;s thesis at Masaryk University. Its aim is to assist students in creating a personalized syllabus that complements their mandatory study plan, tailored to their chosen T-shape profile.
+                        </p>
+                        <div>
+                            <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2 font-muni">
+                                Author
+                            </h3>
+                            <p className="text-base md:text-lg flex items-center gap-2">
+                                Monika Reháková
+                                <a 
+                                    href="https://www.linkedin.com/in/monika-reh%C3%A1kov%C3%A1-328896246/" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="text-blue-600 hover:text-blue-800 transition-colors"
+                                    aria-label="Monika Reháková's LinkedIn profile"
+                                >
+                                    <ExternalLink className="w-5 h-5 mb-1" />
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {/* Template Selector Modal */}
