@@ -138,13 +138,13 @@ export default function Home() {
             <div className="bg-white rounded-lg shadow-lg p-4">
                 <div className="border-l-4 border-blue-700 pl-4 mb-6">
                     <h2 className="text-xl md:text-2xl font-bold text-gray-900 font-muni">
-                        What is a T-shaped profile?
+                        What is a T-shape profile?
                     </h2>
                 </div>
 
                 <div className="space-y-4 mb-6">
                     <p className="text-base md:text-lg text-gray-700 leading-relaxed font-sans">
-                        A <span className="font-semibold text-gray-900">T-shaped profile</span> describes how your skills are distributed.
+                        A <span className="font-semibold text-gray-900">T-shape profile</span> describes how your skills are distributed.
                     </p>
 
                     <div className="bg-gray-50 rounded-lg p-4 space-y-2">
@@ -160,7 +160,7 @@ export default function Home() {
 
                     <p className="text-sm md:text-base text-gray-600 leading-relaxed">
                         This tool helps you decide which courses to take in order to build your
-                        desired T-shaped skill profile.
+                        desired T-shape skill profile.
                     </p>
                     <p className="text-sm md:text-base text-gray-600 leading-relaxed">
                         To learn more, click on <strong>How to design T-shape</strong>.
