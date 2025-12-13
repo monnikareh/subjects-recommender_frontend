@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import {useEffect, useState} from 'react';
 import RecommendationDisplay from './RecommendationDisplay';
-import { useTShape } from '@/contexts/TShapeContext';
+import {useTShape} from '@/contexts/TShapeContext';
 import {ArrowRightLeft, Hourglass, Search} from "lucide-react";
 import {Button} from "@/app/components/Button";
 
@@ -99,8 +99,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             const isSentence = !subject.category || subject.category === '' || 
                               subject.category.startsWith('TEMPLATE_');
             if (isSentence && subject.name && breadthSentenceIndex < breadthSentences.length) {
-                const sentenceText = breadthSentences[breadthSentenceIndex];
-                breadthObj[index] = sentenceText;
+                breadthObj[index] = breadthSentences[breadthSentenceIndex];
                 breadthSentenceIndex++;
             }
         });
@@ -110,8 +109,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             const isSentence = !subject.category || subject.category === '' || 
                               subject.category.startsWith('TEMPLATE_');
             if (isSentence && subject.name && depthSentenceIndex < depthSentences.length) {
-                const sentenceText = depthSentences[depthSentenceIndex];
-                depthObj[index] = sentenceText;
+                depthObj[index] = depthSentences[depthSentenceIndex];
                 depthSentenceIndex++;
             }
         });
@@ -142,12 +140,12 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             const task = response_data.task;
             console.log(task);
 
-            if (task.status === 'completed') {
+            if (task.status && task.status === 'completed') {
                 setRecommendations(task.result);
                 onRecommendationsGenerated(task.result);
                 setIsLoading(false);
                 setTaskId(null);
-            } else if (task.status === 'failed') {
+            } else if (task.status && task.status === 'failed') {
                 alert(`Recommendation task failed: ${task.error}`);
                 setIsLoading(false);
                 setTaskId(null);
