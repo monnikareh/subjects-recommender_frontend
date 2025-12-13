@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommender
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recommender
+  template:
+    metadata:
+      labels:
+        app: recommender
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: recommender
+        image: cerit.io/xrehako1/recommender-image
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        env:
+          - name: FASTAPI_URL
+            value: https://recommender-api.dyn.cloud.e-infra.cz
+          - name: NEXT_PUBLIC_API_URL
+            value: http:/0.0.0.0:3000
+
+        ports:
+        - containerPort: 3000
+        volumeMounts:
+        - mountPath: /app/.next/cache
+          name: recommender-next
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "1"
+          limits:
+            memory: "1Gi"
+            cpu: "1"
+      volumes:
+      - name: recommender-next
+        persistentVolumeClaim:
+          claimName: recommender-pvc
