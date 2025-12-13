@@ -526,7 +526,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
 
             {recommendations && (
                 <div className="mt-6">
-                    <RecommendationDisplay recommendations={recommendations} />
+                    <RecommendationDisplay recommendations={recommendations} completedCourses={completedCourses} />
                 </div>
             )}
         </div>
