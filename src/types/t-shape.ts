@@ -39,6 +39,7 @@ export type TShapeRequest = {
     subjects: RequestSubject[];
     faculty_filter?: string;
     min_percentage?: number;
+    completed_courses?: string[];
 }
 
 interface CategoryInfo {
