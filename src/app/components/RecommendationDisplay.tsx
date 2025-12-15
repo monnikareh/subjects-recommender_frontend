@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useTShape } from '@/contexts/TShapeContext';
 import { RequestSubject } from '@/types/t-shape';
 import {Button} from "@/app/components/Button";
@@ -28,7 +28,7 @@ interface Course {
   teaching_methods?: string;
   learning_outcomes?: string;
   keywords?: string;
-  description?: string; // Add this field in case it exists
+  description?: string;
 }
 
 interface RecommendationData {
@@ -43,14 +43,16 @@ interface RecommendationData {
 
 interface RecommendationDisplayProps {
   recommendations: RecommendationData;
+  completedCourses?: string[];
 }
 
 const COURSES_PER_PAGE = 5;
 
-export default function RecommendationDisplay({ recommendations }: RecommendationDisplayProps) {
+export default function RecommendationDisplay({ recommendations, completedCourses = [] }: RecommendationDisplayProps) {
   const [activeTab, setActiveTab] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isGeneratingTShape, setIsGeneratingTShape] = useState(false);
+  const [showCompletedCoursesModal, setShowCompletedCoursesModal] = useState(false);
   
   const {
     setRecommendedTshapeAnalysis,
@@ -119,6 +121,17 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
   const isBreadthCategory = (category: string) => 
     recommendations?.breadth_categories?.includes(category) || false;
 
+  // Reset activeTab and currentPage when recommendations change
+  useEffect(() => {
+    if (orderedCategories.length > 0) {
+      setActiveTab(orderedCategories[0]);
+      setCurrentPage(1);
+    } else {
+      setActiveTab('');
+      setCurrentPage(1);
+    }
+  }, [orderedCategories]);
+
   // Reset page when changing tabs
   const handleTabChange = (category: string) => {
     setActiveTab(category);
@@ -148,7 +161,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     });
   };
 
-  const generateTShapeFromRecommendations = async () => {
+  const generateTShapeFromRecommendations = async (includeCompletedCourses: boolean = false) => {
     if (!recommendations?.recommended_courses || recommendations.recommended_courses.length === 0) {
       alert('No recommended courses available to generate T-shape');
       return;
@@ -163,7 +176,6 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     clearRecommendedTShape();
 
     try {
-      // First try the T-shape analysis API
       const subjects = convertCoursesToSubjects(recommendations.recommended_courses);
       console.log('Converted subjects for T-shape analysis:', subjects);
       
@@ -171,6 +183,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
         subjects: subjects,
         facultyFilter: null,
         minPercentage: null,
+        ...(includeCompletedCourses && completedCourses && completedCourses.length > 0 && { completedCourses: completedCourses }),
       };
       console.log('Sending request to analyze-tshape API (matching original format):', requestData);
       
@@ -202,6 +215,19 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     }
   };
 
+  const handleCompareButtonClick = () => {
+    if (completedCourses && completedCourses.length > 0) {
+      setShowCompletedCoursesModal(true);
+    } else {
+      generateTShapeFromRecommendations(false);
+    }
+  };
+
+  const handleModalResponse = (include: boolean) => {
+    setShowCompletedCoursesModal(false);
+    generateTShapeFromRecommendations(include);
+  };
+
   if (!recommendations) {
     return <div className="text-center text-gray-500">No recommendations available</div>;
   }
@@ -211,9 +237,6 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
     return <div className="text-center text-red-500">Invalid recommendations data structure</div>;
   }
 
-  if (!activeTab && orderedCategories.length > 0) {
-    setActiveTab(orderedCategories[0]);
-  }
 
   const currentCourses = activeTab ? coursesByCategory[activeTab] || [] : [];
   const totalPages = Math.ceil(currentCourses.length / COURSES_PER_PAGE);
@@ -229,7 +252,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                   <h3 className="text-xl font-muni font-bold text-gray-900">Recommendation Summary</h3>
 
                   <Button
-                      onClick={generateTShapeFromRecommendations}
+                      onClick={handleCompareButtonClick}
                       variant="blue"
                       disabled={isGeneratingTShape}
                       className="flex flex-col sm:flex-row items-center justify-center w-full sm:w-auto px-6 py-2 space-y-1 sm:space-y-0 sm:space-x-2 text-center"
@@ -240,7 +263,7 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
                               <span className="whitespace-normal break-words">Generating T-Shape...</span>
                           </>
                       ) : (
-                          <span className="whitespace-normal break-words text-xs md:text-sm">Generate T-Shape from Recommendations</span>
+                          <span className="whitespace-normal break-words text-xs md:text-sm">Compare your T-shape with the recommended T-shape</span>
                       )}
                   </Button>
 
@@ -466,6 +489,36 @@ export default function RecommendationDisplay({ recommendations }: Recommendatio
           )}
         </div>
       </div>
+
+      {/* Completed Courses Modal */}
+      {showCompletedCoursesModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 className="text-xl font-muni font-bold text-gray-900 mb-4">
+              Include Completed Courses?
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Do you want to include completed courses in the T-shape generated from recommendations?
+            </p>
+            <div className="flex gap-3 justify-end">
+              <Button
+                onClick={() => handleModalResponse(false)}
+                variant="secondary"
+                className="px-6 py-2"
+              >
+                No
+              </Button>
+              <Button
+                onClick={() => handleModalResponse(true)}
+                variant="blue"
+                className="px-6 py-2"
+              >
+                Yes
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

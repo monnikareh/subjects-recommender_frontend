@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import {useEffect, useState} from 'react';
 import RecommendationDisplay from './RecommendationDisplay';
-import { useTShape } from '@/contexts/TShapeContext';
-import {ArrowRightLeft, Hourglass, Search} from "lucide-react";
+import {useTShape} from '@/contexts/TShapeContext';
+import {ArrowRightLeft, Hourglass, Search, X, Plus, Trash2} from "lucide-react";
 import {Button} from "@/app/components/Button";
 
 interface RecommendationFormProps {
@@ -28,13 +28,18 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
         breadthSentences,
         depthSentences,
         categoryTargetTexts,
-        originalSubjects
+        originalSubjects,
+        topCategories,
+        bottomCategories
     } = useTShape();
 
     const [isLoading, setIsLoading] = useState(false);
     const [recommendations, setRecommendations] = useState<RecommendationData | null>(null);
     const [, setTaskId] = useState<string | null>(null);
     const [isFocused, setIsFocused] = useState(false);
+    const [completedCourses, setCompletedCourses] = useState<string[]>([]);
+    const [newCourseCode, setNewCourseCode] = useState('');
+    const [excludeCompletedCourses, setExcludeCompletedCourses] = useState(true);
 
     const [formData, setFormData] = useState({
         depth_categories: [] as string[],
@@ -50,11 +55,11 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
 
     const MAX_DEPTH = 4;
 
-    const studyTypes = [
-        'magisterský navazující',
-        'bakalářský',
-        'doktorský',
-    ];
+    const studyTypes = {
+        bachelor: "bakalářský",
+        master: "magisterský navazující",
+        doctoral: "doktorský",
+    };
 
     const faculties = [
         { value: 'All', label: 'All faculties' },
@@ -83,17 +88,41 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
     }, [breadthCategories, depthCategories]);
 
     useEffect(() => {
+        // Build sentences objects with correct indices based on actual position
+        // in the topCategories/bottomCategories arrays
         const breadthObj: Record<number, string> = {};
-        breadthSentences.forEach((s, i) => { breadthObj[i] = s });
         const depthObj: Record<number, string> = {};
-        depthSentences.forEach((s, i) => { depthObj[i] = s });
+        
+        // Track sentence index in the sentences arrays
+        let breadthSentenceIndex = 0;
+        let depthSentenceIndex = 0;
+        
+        // Process topCategories to find sentence positions
+        topCategories.forEach((subject, index) => {
+            const isSentence = !subject.category || subject.category === '' || 
+                              subject.category.startsWith('TEMPLATE_');
+            if (isSentence && subject.name && breadthSentenceIndex < breadthSentences.length) {
+                breadthObj[index] = breadthSentences[breadthSentenceIndex];
+                breadthSentenceIndex++;
+            }
+        });
+        
+        // Process bottomCategories to find sentence positions
+        bottomCategories.forEach((subject, index) => {
+            const isSentence = !subject.category || subject.category === '' || 
+                              subject.category.startsWith('TEMPLATE_');
+            if (isSentence && subject.name && depthSentenceIndex < depthSentences.length) {
+                depthObj[index] = depthSentences[depthSentenceIndex];
+                depthSentenceIndex++;
+            }
+        });
 
         setFormData(prev => ({
             ...prev,
             breadth_sentences: breadthObj,
             depth_sentences: depthObj
         }));
-    }, [breadthSentences, depthSentences]);
+    }, [breadthSentences, depthSentences, topCategories, bottomCategories]);
 
     useEffect(() => {
         if (Object.keys(categoryTargetTexts).length > 0) {
@@ -107,6 +136,13 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
         }
     }, [categoryTargetTexts]);
 
+    // Initialize completed courses from originalSubjects when they change
+    useEffect(() => {
+        if (originalSubjects && originalSubjects.length > 0) {
+            setCompletedCourses([...originalSubjects]);
+        }
+    }, [originalSubjects]);
+
     const pollTaskStatus = async (taskId: string) => {
         try {
             const response = await fetch(`/api/recommendations/status/${taskId}`);
@@ -114,12 +150,12 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             const task = response_data.task;
             console.log(task);
 
-            if (task.status === 'completed') {
+            if (task.status && task.status === 'completed') {
                 setRecommendations(task.result);
                 onRecommendationsGenerated(task.result);
                 setIsLoading(false);
                 setTaskId(null);
-            } else if (task.status === 'failed') {
+            } else if (task.status && task.status === 'failed') {
                 alert(`Recommendation task failed: ${task.error}`);
                 setIsLoading(false);
                 setTaskId(null);
@@ -154,9 +190,11 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
             ...formData.category_target_texts
         };
 
+        const coursesToSend = excludeCompletedCourses ? completedCourses : [];
+
         const requestData = {
             ...formData,
-            completed_courses: originalSubjects,
+            completed_courses: coursesToSend,
             category_target_texts: mergedCategoryTargetTexts,
             database_courses_used: tshapeAnalysis?.database_courses_used || 0
         };
@@ -320,9 +358,10 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                             className="w-full px-3 py-2 border text-gray-600 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >
                             <option value="">-- None --</option>
-                            {studyTypes.map(type => (
-                                <option key={type} value={type}>
-                                    {type}
+
+                            {Object.entries(studyTypes).map(([key, label]) => (
+                                <option key={label} value={label}>
+                                    {key}
                                 </option>
                             ))}
                         </select>
@@ -347,6 +386,110 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                         </select>
                     </div>
                 </div>
+
+                {/* Completed Courses Section */}
+                {((originalSubjects && originalSubjects.length > 0) || completedCourses.length > 0) && (
+                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-3">
+                            <h3 className="text-lg font-muni font-bold text-gray-900">
+                                Completed Courses ({completedCourses.length})
+                            </h3>
+                            <div className="flex items-center gap-3">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={excludeCompletedCourses}
+                                        onChange={(e) => setExcludeCompletedCourses(e.target.checked)}
+                                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                    />
+                                    <span className="text-sm font-medium text-gray-700">
+                                        Exclude from recommendations
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                        <p className="text-xs text-gray-600 mb-3">
+                            {excludeCompletedCourses 
+                                ? 'These courses will be excluded from recommendations (won\'t be recommended again).'
+                                : 'These courses will be included in recommendations (may be recommended again).'}
+                        </p>
+                        
+                        {/* Add Course Input */}
+                        <div className="flex gap-2 mb-3">
+                            <input
+                                type="text"
+                                value={newCourseCode}
+                                onChange={(e) => setNewCourseCode(e.target.value.toUpperCase())}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        if (newCourseCode.trim() && !completedCourses.includes(newCourseCode.trim())) {
+                                            setCompletedCourses([...completedCourses, newCourseCode.trim()]);
+                                            setNewCourseCode('');
+                                        }
+                                    }
+                                }}
+                                placeholder="Enter course code (e.g., PB001)"
+                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            />
+                            <Button
+                                type="button"
+                                onClick={() => {
+                                    if (newCourseCode.trim() && !completedCourses.includes(newCourseCode.trim())) {
+                                        setCompletedCourses([...completedCourses, newCourseCode.trim()]);
+                                        setNewCourseCode('');
+                                    }
+                                }}
+                                disabled={!newCourseCode.trim() || completedCourses.includes(newCourseCode.trim())}
+                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-2"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Add
+                            </Button>
+                        </div>
+
+                        {/* Course List */}
+                        <div className="space-y-2">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-gray-700">Course Codes:</span>
+                                {completedCourses.length > 0 && (
+                                    <Button
+                                        type="button"
+                                        onClick={() => {
+                                            if (confirm('Are you sure you want to delete all completed courses?')) {
+                                                setCompletedCourses([]);
+                                            }
+                                        }}
+                                        className="px-3 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1"
+                                    >
+                                        <Trash2 className="w-3 h-3" />
+                                        Clear All
+                                    </Button>
+                                )}
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {completedCourses.map((course, index) => (
+                                    <div
+                                        key={index}
+                                        className="flex items-center gap-1 bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+                                    >
+                                        <span className="text-gray-800">{course}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setCompletedCourses(completedCourses.filter((_, i) => i !== index));
+                                            }}
+                                            className="text-gray-500 hover:text-red-600 transition-colors"
+                                            aria-label={`Remove ${course}`}
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Action Buttons */}
                 <div className="flex flex-col md:flex-row md:space-x-3 space-y-3 md:space-y-0">
@@ -383,7 +526,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
 
             {recommendations && (
                 <div className="mt-6">
-                    <RecommendationDisplay recommendations={recommendations} />
+                    <RecommendationDisplay recommendations={recommendations} completedCourses={completedCourses} />
                 </div>
             )}
         </div>

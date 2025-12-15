@@ -4,7 +4,7 @@ import { TShapeRequest } from '@/types/t-shape';
 
 export async function POST(request: NextRequest) {
   try {
-    const { subjects, facultyFilter, minPercentage } = await request.json();
+    const { subjects, facultyFilter, minPercentage, completedCourses } = await request.json();
 
     if (!subjects || !Array.isArray(subjects)) {
       return NextResponse.json({ error: 'Invalid subjects data' }, { status: 400 });
@@ -13,7 +13,8 @@ export async function POST(request: NextRequest) {
     const tshapeRequest: TShapeRequest = {
       subjects: subjects,
       faculty_filter: facultyFilter || null,
-      min_percentage: minPercentage || null
+      min_percentage: minPercentage || null,
+      completed_courses: completedCourses || null
     };
 
     try {

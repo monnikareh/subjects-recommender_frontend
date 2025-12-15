@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { SelectedCategory } from "@/types/t-shape";
 import CategorySelector from './CategorySelector';
 import { useTShape } from '@/contexts/TShapeContext';
@@ -18,6 +18,8 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         setBottomCategories,
         setBreadthCategories,
         setDepthCategories,
+        breadthSentences,
+        depthSentences,
         setBreadthSentences,
         setDepthSentences,
         categoryTargetTexts,
@@ -34,12 +36,20 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
     const [availableCategories, setAvailableCategories] = useState<string[]>([]);
     const [draggedCategory, setDraggedCategory] = useState<string | null>(null);
     const [draggedSubject, setDraggedSubject] = useState<SelectedCategory | null>(null);
+    const [draggedSubjectSourcePosition, setDraggedSubjectSourcePosition] = useState<'top' | 'bottom' | null>(null);
     const [selectedCategoryFromAPI, setSelectedCategoryFromAPI] = useState('');
     const [customCategories, setCustomCategories] = useState<string[]>([]);
     const [showInput, setShowInput] = useState<{ [key: number]: boolean }>({});
 
-    // UI state for over-limit
     const [isDepthOverLimit, setIsDepthOverLimit] = useState(false);
+
+    const breadthSentencesRef = useRef(breadthSentences);
+    const depthSentencesRef = useRef(depthSentences);
+
+    useEffect(() => {
+        breadthSentencesRef.current = breadthSentences;
+        depthSentencesRef.current = depthSentences;
+    }, [breadthSentences, depthSentences]);
 
     console.log('TShapeVisualizer render with tshapeAnalysis:', tshapeAnalysis);
 
@@ -72,7 +82,6 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         console.log('TShapeVisualizer: tshapeAnalysis prop changed:', tshapeAnalysis);
     }, [tshapeAnalysis]);
 
-    // When analysis arrives, populate top/bottom (do not trim automatically)
     useEffect(() => {
         if (tshapeAnalysis && tshapeAnalysis.all_categories) {
             console.log('TShapeVisualizer: Processing tshapeAnalysis', tshapeAnalysis);
@@ -80,12 +89,22 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
 
             const topSubjectsFromAnalysis: SelectedCategory[] = [];
             const bottomSubjectsFromAnalysis: SelectedCategory[] = [];
+            const newCustomCategories: string[] = [];
 
             categories.forEach((category: { name: string; credits: number; is_depth: boolean }, index: number) => {
+                const cleanName = category.name.startsWith('TEMPLATE_') ? category.name.substring(9) : category.name;
+                const isCustom = breadthSentencesRef.current.includes(cleanName) ||
+                                 depthSentencesRef.current.includes(cleanName) ||
+                                 category.name.startsWith('TEMPLATE_');
+                
+                if (isCustom && !newCustomCategories.includes(cleanName)) {
+                    newCustomCategories.push(cleanName);
+                }
+
                 const subject: SelectedCategory = {
                     id: Date.now() + index,
-                    name: category.name,
-                    category: category.name
+                    name: cleanName,
+                    category: isCustom ? '' : category.name
                 };
 
                 if (category.name !== "Uncategorized" && category.is_depth) {
@@ -97,7 +116,18 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
 
             console.log('TShapeVisualizer: Generated subjects from analysis', { topSubjectsFromAnalysis, bottomSubjectsFromAnalysis });
 
-            // Update the T-shape with analysis data (no trimming — user asked to mark visually instead)
+            if (newCustomCategories.length > 0) {
+                setCustomCategories(prev => {
+                    const combined = [...prev];
+                    newCustomCategories.forEach(cat => {
+                        if (!combined.includes(cat)) {
+                            combined.push(cat);
+                        }
+                    });
+                    return combined;
+                });
+            }
+
             setTopCategories(topSubjectsFromAnalysis);
             setBottomCategories(bottomSubjectsFromAnalysis);
 
@@ -114,9 +144,12 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
     };
 
     const addCategoryStringToTShape = (category: string, position: 'top' | 'bottom') => {
-        // Check if category already exists in the target position
         const targetSubjects = position === 'top' ? topCategories : bottomCategories;
-        const categoryExists = targetSubjects.some(subject => subject.category === category);
+        const isCustom = customCategories.includes(category);
+        
+        const categoryExists = isCustom
+            ? targetSubjects.some(subject => subject.name === category)
+            : targetSubjects.some(subject => subject.category === category);
 
         if (categoryExists) {
             console.log('Category already exists in T-shape:', category);
@@ -126,12 +159,11 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         const newSubject: SelectedCategory = {
             id: Date.now(),
             name: category,
-            category: category
+            category: isCustom ? '' : category
         };
 
         addCategoryToTShape(newSubject, position);
 
-        // Remove from available categories
         setAvailableCategories(availableCategories.filter(cat => cat !== category));
     };
 
@@ -147,9 +179,12 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         e.preventDefault();
         if (!draggedCategory) return;
 
-        // Check if category already exists in the target position
+        const isCustom = customCategories.includes(draggedCategory);
         const targetSubjects = position === 'top' ? topCategories : bottomCategories;
-        const categoryExists = targetSubjects.some(subject => subject.category === draggedCategory);
+        
+        const categoryExists = isCustom
+            ? targetSubjects.some(subject => subject.name === draggedCategory)
+            : targetSubjects.some(subject => subject.category === draggedCategory);
 
         if (categoryExists) {
             console.log('Category already exists in T-shape:', draggedCategory);
@@ -161,11 +196,11 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        // Calculate coordinates as percentage (used in your app)
+        // Custom categories should have empty category field (like category sentences)
         const newSubject: SelectedCategory = {
             id: Date.now(),
             name: draggedCategory,
-            category: draggedCategory,
+            category: isCustom ? '' : draggedCategory,
             position,
             x: x / rect.width * 100,
             y: y / rect.height * 100
@@ -178,16 +213,46 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         setDraggedCategory(null);
     };
 
+    const handleCustomCategoryNameChange = (subjectId: number, newName: string, position: 'top' | 'bottom') => {
+        const subjects = position === 'top' ? topCategories : bottomCategories;
+        const subject = subjects.find(s => s.id === subjectId);
+        
+        if (subject) {
+            const oldName = subject.name || '';
+            
+            if (position === 'top') {
+                setTopCategories(topCategories.map(s => 
+                    s.id === subjectId ? { ...s, name: newName } : s
+                ));
+            } else {
+                setBottomCategories(bottomCategories.map(s => 
+                    s.id === subjectId ? { ...s, name: newName } : s
+                ));
+            }
+            
+            if (oldName && customCategories.includes(oldName)) {
+                setCustomCategories(customCategories.map(cat => cat === oldName ? newName : cat));
+            } else if (newName && !customCategories.includes(newName)) {
+                setCustomCategories([...customCategories, newName]);
+            }
+        }
+    };
+
     const removeSelectedCategory = (subjectId: number, position: 'top' | 'bottom') => {
         const subjects = position === 'top' ? topCategories : bottomCategories;
         const subject = subjects.find(s => s.id === subjectId);
-        if (subject && subject.category) {
-            // Only add back to available categories if it's not a custom category
-            if (!customCategories.includes(subject.category)) {
-                setAvailableCategories([...availableCategories, subject.category]);
-            } else {
-                // If it's a custom category, remove it from customCategories array
-                setCustomCategories(customCategories.filter(cat => cat !== subject.category));
+        if (subject) {
+            const isCustom = !subject.category || subject.category === '' ||
+                           (subject.name && customCategories.includes(subject.name));
+            
+            if (isCustom && subject.name) {
+                setCustomCategories(customCategories.filter(cat => cat !== subject.name));
+            } else if (subject.category) {
+                if (!customCategories.includes(subject.category)) {
+                    setAvailableCategories([...availableCategories, subject.category]);
+                } else {
+                    setCustomCategories(customCategories.filter(cat => cat !== subject.category));
+                }
             }
 
             removeCategoryFromTShape(subjectId, position);
@@ -201,68 +266,122 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
         }
     };
 
-    // Drag handlers for reordering
-    const handleSubjectDragStart = (subject: SelectedCategory) => {
+    const handleSubjectDragStart = (subject: SelectedCategory, sourcePosition: 'top' | 'bottom') => {
         setDraggedSubject(subject);
+        setDraggedSubjectSourcePosition(sourcePosition);
     };
 
     const handleSubjectDragEnd = () => {
         setDraggedSubject(null);
+        setDraggedSubjectSourcePosition(null);
     };
 
     const handleSubjectDrop = (e: React.DragEvent, targetIndex: number, position: 'top' | 'bottom') => {
         e.preventDefault();
-        if (!draggedSubject) return;
+        e.stopPropagation();
+        if (!draggedSubject || !draggedSubjectSourcePosition) return;
 
         const targetSubjects = position === 'top' ? topCategories : bottomCategories;
+        const sourceSubjects = draggedSubjectSourcePosition === 'top' ? topCategories : bottomCategories;
 
-        // Don't reorder if dropping on the same position
-        const currentIndex = targetSubjects.findIndex(s => s.id === draggedSubject.id);
-        if (currentIndex === targetIndex) {
-            setDraggedSubject(null);
-            return;
+        if (draggedSubjectSourcePosition !== position) {
+            const currentIndex = sourceSubjects.findIndex(s => s.id === draggedSubject.id);
+            if (currentIndex === -1 || draggedSubject.id === undefined) {
+                setDraggedSubject(null);
+                setDraggedSubjectSourcePosition(null);
+                return;
+            }
+
+            removeCategoryFromTShape(draggedSubject.id, draggedSubjectSourcePosition);
+
+            const updatedSubject = { ...draggedSubject };
+            if (position === 'top') {
+                const newArray = [...topCategories];
+                newArray.splice(targetIndex, 0, updatedSubject);
+                setTopCategories(newArray);
+            } else {
+                const newArray = [...bottomCategories];
+                newArray.splice(targetIndex, 0, updatedSubject);
+                setBottomCategories(newArray);
+            }
+        } else {
+            const currentIndex = targetSubjects.findIndex(s => s.id === draggedSubject.id);
+            if (currentIndex === targetIndex) {
+                setDraggedSubject(null);
+                setDraggedSubjectSourcePosition(null);
+                return;
+            }
+
+            reorderCategoryInTShape(draggedSubject.id, targetIndex, position);
         }
 
-        // Reorder the subject
-        reorderCategoryInTShape(draggedSubject.id, targetIndex, position);
         setDraggedSubject(null);
+        setDraggedSubjectSourcePosition(null);
     };
 
-    // Update categories in context whenever T-shape changes
+    const handleContainerDrop = (e: React.DragEvent, position: 'top' | 'bottom') => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!draggedSubject || !draggedSubjectSourcePosition) return;
+
+        const sourceSubjects = draggedSubjectSourcePosition === 'top' ? topCategories : bottomCategories;
+
+        if (draggedSubjectSourcePosition !== position) {
+            const currentIndex = sourceSubjects.findIndex(s => s.id === draggedSubject.id);
+            if (currentIndex === -1 || draggedSubject.id === undefined) {
+                setDraggedSubject(null);
+                setDraggedSubjectSourcePosition(null);
+                return;
+            }
+
+            removeCategoryFromTShape(draggedSubject.id, draggedSubjectSourcePosition);
+
+            const updatedSubject = { ...draggedSubject };
+            if (position === 'top') {
+                setTopCategories([...topCategories, updatedSubject]);
+            } else {
+                setBottomCategories([...bottomCategories, updatedSubject]);
+            }
+        }
+
+        setDraggedSubject(null);
+        setDraggedSubjectSourcePosition(null);
+    };
+
     useEffect(() => {
         console.log('TShapeVisualizer: Current state', { topSubjects: topCategories, bottomSubjects: bottomCategories, availableCategories });
 
-        const newBreadthCategories = topCategories.map(subject => subject.category).filter((category): category is string => Boolean(category));
-        const newDepthCategories = bottomCategories.map(subject => subject.category).filter((category): category is string => Boolean(category));
-
-        // Separate custom categories from regular categories
         const newRegularBreadthCategories: string[] = [];
         const newRegularDepthCategories: string[] = [];
         const newBreadthSentences: string[] = [];
         const newDepthSentences: string[] = [];
 
-        // Process breadth categories
-        newBreadthCategories.forEach((category) => {
-            if (customCategories.includes(category) || category.startsWith('TEMPLATE_')) {
-                // Remove TEMPLATE_ prefix if present
-                const cleanCategory = category.startsWith('TEMPLATE_') ? category.substring(9) : category;
+        topCategories.forEach((subject) => {
+            if (!subject.category || subject.category === '') {
+                if (subject.name) {
+                    newBreadthSentences.push(subject.name);
+                }
+            } else if (customCategories.includes(subject.category) || subject.category.startsWith('TEMPLATE_')) {
+                const cleanCategory = subject.category.startsWith('TEMPLATE_') ? subject.category.substring(9) : subject.category;
                 newBreadthSentences.push(cleanCategory);
             } else {
-                newRegularBreadthCategories.push(category);
+                newRegularBreadthCategories.push(subject.category);
             }
         });
 
-        // Process depth categories
-        newDepthCategories.forEach((category) => {
-            if (customCategories.includes(category) || category.startsWith('TEMPLATE_')) {
-                const cleanCategory = category.startsWith('TEMPLATE_') ? category.substring(9) : category;
+        bottomCategories.forEach((subject) => {
+            if (!subject.category || subject.category === '') {
+                if (subject.name) {
+                    newDepthSentences.push(subject.name);
+                }
+            } else if (customCategories.includes(subject.category) || subject.category.startsWith('TEMPLATE_')) {
+                const cleanCategory = subject.category.startsWith('TEMPLATE_') ? subject.category.substring(9) : subject.category;
                 newDepthSentences.push(cleanCategory);
             } else {
-                newRegularDepthCategories.push(category);
+                newRegularDepthCategories.push(subject.category);
             }
         });
 
-        // Update context with new categories and sentences
         setBreadthCategories(newRegularBreadthCategories);
         setDepthCategories(newRegularDepthCategories);
         setBreadthSentences(newBreadthSentences);
@@ -285,44 +404,73 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                         }
   `}
                         onDragOver={handleDragOver}
-                        onDrop={(e) => handleDrop(e, 'top')}
+                        onDrop={(e) => {
+                            if (draggedSubject) {
+                                handleContainerDrop(e, 'top');
+                            } else {
+                                handleDrop(e, 'top');
+                            }
+                        }}
                     >
                         <div className="flex gap-3 items-center h-full overflow-x-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 px-2">
                             {topCategories.map((subject, index) => {
-                                const isCustomCategory = customCategories.includes(subject.category);
+
+                                const cleanCategory = subject.category?.startsWith('TEMPLATE_') 
+                                    ? subject.category.substring(9) 
+                                    : subject.category;
+                                const isCustomCategory = !subject.category || subject.category === '' ||
+                                                         customCategories.includes(subject.name || '') ||
+                                                         breadthSentences.includes(subject.name || '') ||
+                                                         breadthSentences.includes(cleanCategory || '') ||
+                                                         (subject.category && subject.category.startsWith('TEMPLATE_'));
                                 return (
                                     <div
                                         key={subject.id}
                                         draggable
-                                        onDragStart={() => handleSubjectDragStart(subject)}
+                                        onDragStart={() => handleSubjectDragStart(subject, 'top')}
                                         onDragEnd={handleSubjectDragEnd}
                                         onDragOver={(e) => e.preventDefault()}
                                         onDrop={(e) => handleSubjectDrop(e, index, 'top')}
                                         className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
                                     >
-                                        <div className="font-medium text-black text-center break-words overflow-auto">
-                                            {subject.name}
-                                        </div>
-
-                                        {!isCustomCategory && subject.id != null && (
+                                        {isCustomCategory ? (
+                                            <input
+                                                type="text"
+                                                value={subject.name || ""}
+                                                onChange={(e) => subject.id && handleCustomCategoryNameChange(subject.id, e.target.value, 'top')}
+                                                onMouseDown={(e) => e.stopPropagation()}
+                                                onFocus={(e) => e.stopPropagation()}
+                                                className="w-full flex-1 box-border px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300 bg-transparent resize-none"
+                                                placeholder="Enter custom category..."
+                                                style={{ minHeight: '60px' }}
+                                            />
+                                        ) : (
                                             <>
-                                                <div
-                                                    onClick={() =>
-                                                        setShowInput(prev => ({ ...prev, [subject.id!]: !prev[subject.id!] }))
-                                                    }
-                                                    className="mt-2 text-xs text-slate-800 cursor-pointer self-start select-none"
-                                                >
-                                                    {showInput[subject.id!] ? '− Filters' : '+ Add Filters'}
+                                                <div className="font-medium text-black text-center break-words overflow-auto">
+                                                    {subject.name}
                                                 </div>
 
-                                                {showInput[subject.id!] && (
-                                                    <input
-                                                        type="text"
-                                                        value={categoryTargetTexts[subject.category] || ""}
-                                                        onChange={(e) => updateCategoryTargetText(subject.category, e.target.value)}
-                                                        placeholder="Add filters..."
-                                                        className="mt-1 w-full box-border px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
-                                                    />
+                                                {subject.id != null && (
+                                                    <>
+                                                        <div
+                                                            onClick={() =>
+                                                                setShowInput(prev => ({ ...prev, [subject.id!]: !prev[subject.id!] }))
+                                                            }
+                                                            className="mt-2 text-xs text-slate-800 cursor-pointer self-start select-none"
+                                                        >
+                                                            {showInput[subject.id!] ? '− Filter' : '+ Add Filter'}
+                                                        </div>
+
+                                                        {showInput[subject.id!] && (
+                                                            <input
+                                                                type="text"
+                                                                value={categoryTargetTexts[subject.category] || ""}
+                                                                onChange={(e) => updateCategoryTargetText(subject.category, e.target.value)}
+                                                                placeholder="Add filter..."
+                                                                className="mt-1 w-full box-border px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
+                                                            />
+                                                        )}
+                                                    </>
                                                 )}
                                             </>
                                         )}
@@ -346,44 +494,73 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                             className={`rounded-md p-4 h-[600px] w-54 transition-colors relative
                   ${isDepthOverLimit ? 'border-2 border-red-500 bg-red-50' : 'bg-slate-200'}`}
                             onDragOver={handleDragOver}
-                            onDrop={(e) => handleDrop(e, 'bottom')}
+                            onDrop={(e) => {
+                                // If dragging a subject, use container drop handler; otherwise use category drop handler
+                                if (draggedSubject) {
+                                    handleContainerDrop(e, 'bottom');
+                                } else {
+                                    handleDrop(e, 'bottom');
+                                }
+                            }}
                         >
                             <div className="flex flex-col gap-2 justify-start items-center h-full overflow-y-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100">
                                 {bottomCategories.map((subject, index) => {
-                                    const isCustomCategory = customCategories.includes(subject.category);
+                                    const cleanCategory = subject.category?.startsWith('TEMPLATE_') 
+                                        ? subject.category.substring(9) 
+                                        : subject.category;
+                                    const isCustomCategory = !subject.category || subject.category === '' ||
+                                                             customCategories.includes(subject.name || '') ||
+                                                             depthSentences.includes(subject.name || '') ||
+                                                             depthSentences.includes(cleanCategory || '') ||
+                                                             (subject.category && subject.category.startsWith('TEMPLATE_'));
                                     return (
                                         <div
                                             key={subject.id}
                                             draggable
-                                            onDragStart={() => handleSubjectDragStart(subject)}
+                                            onDragStart={() => handleSubjectDragStart(subject, 'bottom')}
                                             onDragEnd={handleSubjectDragEnd}
                                             onDragOver={(e) => e.preventDefault()}
                                             onDrop={(e) => handleSubjectDrop(e, index, 'bottom')}
                                             className="bg-white border-2 border-black text-black rounded-lg shadow-sm flex-shrink-0 w-32 md:w-40 h-24 p-2 text-xs md:text-sm relative group flex flex-col break-words transition-all duration-200 cursor-move hover:shadow-md"
                                         >
-                                            <div className="font-medium text-black text-center break-words overflow-auto">
-                                                {subject.name}
-                                            </div>
-
-                                            {!isCustomCategory && subject.id != null && (
+                                            {isCustomCategory ? (
+                                                <input
+                                                    type="text"
+                                                    value={subject.name || ""}
+                                                    onChange={(e) => subject.id && handleCustomCategoryNameChange(subject.id, e.target.value, 'bottom')}
+                                                    onMouseDown={(e) => e.stopPropagation()}
+                                                    onFocus={(e) => e.stopPropagation()}
+                                                    className="w-full flex-1 box-border px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300 bg-transparent resize-none"
+                                                    placeholder="Enter custom category..."
+                                                    style={{ minHeight: '60px' }}
+                                                />
+                                            ) : (
                                                 <>
-                                                    <div
-                                                        onClick={() =>
-                                                            setShowInput(prev => ({ ...prev, [subject.id!]: !prev[subject.id!] }))
-                                                        }
-                                                        className="mt-2 text-xs text-slate-800 cursor-pointer self-start select-none"
-                                                    >
-                                                        {showInput[subject.id!] ? '− Filters' : '+ Add Filters'}
+                                                    <div className="font-medium text-black text-center break-words overflow-auto">
+                                                        {subject.name}
                                                     </div>
 
-                                                    {showInput[subject.id!] && (
-                                                        <input
-                                                            type="text"
-                                                            value={categoryTargetTexts[subject.category] || ""}
-                                                            onChange={(e) => updateCategoryTargetText(subject.category, e.target.value)}
-                                                            placeholder="Add filters..."
-                                                            className="mt-1 w-full box-border px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
-                                                        />
+                                                    {subject.id != null && (
+                                                        <>
+                                                            <div
+                                                                onClick={() =>
+                                                                    setShowInput(prev => ({ ...prev, [subject.id!]: !prev[subject.id!] }))
+                                                                }
+                                                                className="mt-2 text-xs text-slate-800 cursor-pointer self-start select-none"
+                                                            >
+                                                                {showInput[subject.id!] ? '− Filter' : '+ Add filter'}
+                                                            </div>
+
+                                                            {showInput[subject.id!] && (
+                                                                <input
+                                                                    type="text"
+                                                                    value={categoryTargetTexts[subject.category] || ""}
+                                                                    onChange={(e) => updateCategoryTargetText(subject.category, e.target.value)}
+                                                                    placeholder="Add filter..."
+                                                                    className="mt-1 w-full box-border px-2 py-1 rounded text-black text-xs border focus:ring focus:ring-blue-300"
+                                                                />
+                                                            )}
+                                                        </>
                                                     )}
                                                 </>
                                             )}
@@ -399,7 +576,6 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                                 })}
                             </div>
 
-                            {/* Over-limit message */}
                             {isDepthOverLimit && (
                                 <div className="absolute left-1/2 -translate-x-1/2 bottom-2 w-[90%] bg-red-100 border border-red-300 text-red-800 text-xs px-3 py-2 rounded-md shadow-sm text-center">
                                     Maximum of {MAX_DEPTH} categories can be in depth — you currently have {bottomCategories.length}.
@@ -414,9 +590,7 @@ export default function TShapeVisualizer({ isComparisonMode = false }: TShapeVis
                 The order of categories in T-shape matters! The ones that are more left on the top bar or more top on the bottom bar will get a bit more credits in the recommendations.
             </div>
 
-            {/* Available Categories - Compact */}
             <div className="bg-gray-50 rounded-lg p-3 mt-2 max-w-2xl mx-auto">
-                {/* Category Selection */}
                 <div className="p-3 bg-white rounded-lg border text-gray-800">
                     <div className="space-y-2">
                         <div className="flex items-center justify-between flex-wrap gap-2">

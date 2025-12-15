@@ -10,7 +10,7 @@ import {RequestSubject, RoleTemplate, TShape} from '@/types/t-shape';
 import {useTShape} from '@/contexts/TShapeContext';
 import FromMandatorySubjectsButton from "@/app/components/FromMandatorySubjectsButton";
 import FeedbackForm from "@/app/components/FeedbackForm";
-import {FileText, Grid3x3, Lightbulb, PenTool} from "lucide-react";
+import {FileText, Grid3x3, Lightbulb, Info, ExternalLink} from "lucide-react";
 import {Button} from "@/app/components/Button";
 
 export default function Home() {
@@ -136,9 +136,41 @@ export default function Home() {
         <div className="min-h-screen p-6">
             {/* T-Shape Visualizer */}
             <div className="bg-white rounded-lg shadow-lg p-4">
-                <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4 font-muni">
-                    Generate your T-Shape or design from scratch
-                </h2>
+                <div className="border-l-4 border-blue-700 pl-4 mb-6">
+                    <h2 className="text-xl md:text-2xl font-bold text-gray-900 font-muni">
+                        What is a T-shape profile?
+                    </h2>
+                </div>
+
+                <div className="space-y-4 mb-6">
+                    <p className="text-base md:text-lg text-gray-700 leading-relaxed font-sans">
+                        A <span className="font-semibold text-gray-900">T-shape profile</span> describes how your skills are distributed.
+                    </p>
+
+                    <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                        <p className="text-sm md:text-base text-gray-700">
+                            <span className="font-semibold text-gray-900">Depth</span>
+                            <span className="text-gray-600"> (the vertical stem)</span> — your main area of expertise.
+                        </p>
+                        <p className="text-sm md:text-base text-gray-700">
+                            <span className="font-semibold text-gray-900">Breadth</span>
+                            <span className="text-gray-600"> (the top bar)</span> — basic knowledge across other areas.
+                        </p>
+                    </div>
+
+                    <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                        This tool helps you decide which courses to take in order to build your
+                        desired T-shape skill profile.
+                    </p>
+                    <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                        To learn more, click on <strong>How to design T-shape</strong>.
+                    </p>
+                </div>
+                <div className="border-l-4 border-blue-700 pl-4 mb-6">
+                    <h2 className="text-xl md:text-2xl font-bold text-gray-900 font-muni">
+                        Generate your T-Shape or design from scratch
+                    </h2>
+                </div>
                 <div className="flex flex-wrap gap-3">
                     <Button
                         onClick={() => setShowUpload(!showUpload)}
@@ -158,8 +190,8 @@ export default function Home() {
                         onClick={() => setShowInstructions(!showInstructions)}
                         className="flex items-center gap-1"
                     >
-                        <PenTool className="w-4 h-4" />
-                        Design from Scratch
+                        <Info className="w-4 h-4" />
+                        How to design T-shape
                     </Button>
                 </div>
 
@@ -169,7 +201,7 @@ export default function Home() {
                             Upload Syllabus
                         </h2>
                         <p className="text-gray-600 mb-4 text-xs md:text-sm font-sans">
-                            Upload your PDF syllabus to automatically generate a T-shape.
+                            Upload your PDF syllabus <b>(in English!)</b> to automatically generate a T-shape.
                         </p>
                         <Button
                             onClick={openIsPopup}
@@ -230,7 +262,7 @@ export default function Home() {
                     </div>
                     <div className="flex items-center justify-center space-x-2">
                     <div className="w-3 h-3 bg-blue-700 rounded"></div>
-                    <span><strong>Target text filters:</strong> Click &#34;+ Add Filters&#34; on any category to add specific keywords</span>
+                    <span><strong>Target text filters:</strong> Click &#34;+ Add Filter&#34; on any category to add specific keywords</span>
                     </div>
                     <div className="flex items-center justify-center space-x-2">
                     <div className="w-3 h-3 bg-blue-700 rounded"></div>
@@ -300,6 +332,37 @@ export default function Home() {
             {/* Feedback Section */}
             <div className="mt-8">
                 <FeedbackForm />
+            </div>
+
+            {/* About This Project Section */}
+            <div className="mt-8">
+                <div className="bg-white rounded-lg shadow-lg p-6">
+                    <h2 className="text-xl md:text-2xl font-semibold text-gray-900 mb-4 font-muni">
+                        About This Project
+                    </h2>
+                    <div className="space-y-4 text-gray-700 font-sans">
+                        <p className="text-base md:text-lg leading-relaxed">
+                            This project is a Master&#39;s thesis at Masaryk University. Its aim is to assist students in creating a personalized syllabus that complements their mandatory study plan, tailored to their chosen T-shape profile.
+                        </p>
+                        <div>
+                            <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2 font-muni">
+                                Author
+                            </h3>
+                            <p className="text-base md:text-lg flex items-center gap-2">
+                                Monika Reháková
+                                <a 
+                                    href="https://www.linkedin.com/in/monika-reh%C3%A1kov%C3%A1-328896246/" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="text-blue-600 hover:text-blue-800 transition-colors"
+                                    aria-label="Monika Reháková's LinkedIn profile"
+                                >
+                                    <ExternalLink className="w-5 h-5 mb-1" />
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {/* Template Selector Modal */}
