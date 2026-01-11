@@ -390,7 +390,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                 {/* Completed Courses Section */}
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-lg font-muni font-bold text-gray-900">
+                        <h3 className="text-md md:text-lg font-muni font-bold text-gray-900">
                             Completed Courses ({completedCourses.length})
                         </h3>
                         <div className="flex items-center gap-3">
@@ -401,7 +401,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                                     onChange={(e) => setExcludeCompletedCourses(e.target.checked)}
                                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                                 />
-                                <span className="text-sm font-medium text-gray-700">
+                                <span className="text-xs md:text-sm font-medium text-gray-700">
                                     Exclude from recommendations
                                 </span>
                             </label>
@@ -414,7 +414,7 @@ export default function RecommendationForm({ onRecommendationsGenerated }: Recom
                     </p>
 
                     {/* Add Course Input */}
-                    <div className="flex gap-2 mb-3">
+                    <div className="flex flex-col md:flex-row gap-2 mb-3">
                         <input
                             type="text"
                             value={newCourseCode}
